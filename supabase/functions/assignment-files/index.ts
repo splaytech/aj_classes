@@ -15,7 +15,7 @@ import { fail, respond, succeed } from '../_shared/responses.ts';
 import type { ActionResult } from '../_shared/responses.ts';
 import { isUuid } from '../_shared/validation.ts';
 
-import { removeObjects } from './remove.ts';
+import { cleanUpAfterDelete } from './remove.ts';
 
 const BUCKET = 'assignment-files';
 
@@ -37,32 +37,27 @@ async function deleteAssignment(assignmentId: string, caller: Caller): Promise<A
   if (deleted.error) throw deleted.error;
   if (!deleted.data) return fail('not_allowed'); // refused: the secret key is never used
 
-  // Listed after the delete, by folder, so it also finds objects that were never registered.
+  // Only now the secret key: list the folder (registered or not; Storage keeps the objects after
+  // the rows cascade) and remove what's there. Nothing that fails here undoes the delete.
   const service = serviceClient();
-  const objects = await service.rpc('assignment_storage_objects', {
-    target_assignment: assignmentId,
-  });
-  if (objects.error) throw objects.error;
-
-  const outcome = await removeObjects(objects.data as string[], async (batch) => {
-    const { data, error } = await service.storage.from(BUCKET).remove(batch);
-    if (error) throw error;
-    return data.length;
-  });
-  if (outcome.lastFailure) {
-    // Enough to find them in Storage later; never the paths (Security item 2, S5).
-    console.error(
-      'assignment-files: objects left',
-      outcome.leftoverObjects,
-      assignmentId,
-      outcome.lastFailure.name,
-      outcome.lastFailure.statusCode,
-    );
-  }
-  return succeed({
-    removedObjects: outcome.removedObjects,
-    leftoverObjects: outcome.leftoverObjects,
-  });
+  const outcome = await cleanUpAfterDelete(
+    assignmentId,
+    async () => {
+      const { data, error } = await service.rpc('assignment_storage_objects', {
+        target_assignment: assignmentId,
+      });
+      if (error) throw error;
+      return data as string[];
+    },
+    async (batch) => {
+      const { data, error } = await service.storage.from(BUCKET).remove(batch);
+      if (error) throw error;
+      return data.length;
+    },
+    (count, id, failure) =>
+      console.error('assignment-files: objects left', count, id, failure.name, failure.statusCode),
+  );
+  return succeed(outcome);
 }
 
 const ACTIONS: Record<string, (assignmentId: string, caller: Caller) => Promise<ActionResult>> = {

@@ -8,7 +8,13 @@
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
-import { BATCH_SIZE, inBatches, removeObjects } from '../functions/assignment-files/remove.ts';
+import {
+  BATCH_SIZE,
+  LEFTOVER_UNKNOWN,
+  cleanUpAfterDelete,
+  inBatches,
+  removeObjects,
+} from '../functions/assignment-files/remove.ts';
 import { API, adminTwoStepToken, api, check, finish, signIn, sql } from './local-test-helpers.mjs';
 
 const BUCKET = 'assignment-files';
@@ -63,6 +69,47 @@ const run = Date.now();
     JSON.stringify(twice.lastFailure) ===
       JSON.stringify({ name: 'StorageApiError', statusCode: '503' }),
     JSON.stringify(twice.lastFailure),
+  );
+}
+
+{
+  // After a successful delete, a failed list is logged and reported, never a 500 (review round 2).
+  const logged = [];
+  const failedList = await cleanUpAfterDelete(
+    'a1',
+    async () => {
+      throw Object.assign(new Error('permission denied for a/secret/path.pdf'), {
+        name: 'PostgrestError',
+        code: '42501',
+      });
+    },
+    async () => 0,
+    (...entry) => logged.push(entry),
+  );
+  check(
+    'A failed list after the delete reports 0 removed and an unknown leftover (-1)',
+    failedList.removedObjects === 0 &&
+      failedList.leftoverObjects === LEFTOVER_UNKNOWN &&
+      LEFTOVER_UNKNOWN === -1,
+    JSON.stringify(failedList),
+  );
+  check(
+    'It logs the count, the assignment id and the error name and code, never a path',
+    JSON.stringify(logged) ===
+      JSON.stringify([[-1, 'a1', { name: 'PostgrestError', statusCode: '42501' }]]),
+    JSON.stringify(logged),
+  );
+
+  const quiet = [];
+  const clean = await cleanUpAfterDelete(
+    'a2',
+    async () => ['a2/x.pdf'],
+    async (batch) => batch.length,
+    (...entry) => quiet.push(entry),
+  );
+  check(
+    'A clean removal logs nothing',
+    clean.removedObjects === 1 && clean.leftoverObjects === 0 && quiet.length === 0,
   );
 }
 
@@ -351,6 +398,41 @@ try {
     byAdminWithoutTwoStep.json?.code === 'not_found' && objectCount() === before,
     JSON.stringify(byAdminWithoutTwoStep.json),
   );
+
+  // Review round 2: the delete went through but the folder can't be listed → still a success.
+  const brokenId = sql(
+    `insert into public.assignments (class_id, title, is_file_handin, status) values ('${classId}', 'test-files-list-${run}', true, 'published') returning id`,
+  ).split('\n')[0];
+  const brokenOrphan = await upload(
+    tutor,
+    newPath(`${brokenId}/attachments`, 'pdf'),
+    pdfBytes(),
+    'application/pdf',
+  );
+  try {
+    sql('revoke execute on function public.assignment_storage_objects(uuid) from service_role');
+    const brokenList = await deleteAssignment(tutor, brokenId);
+    check(
+      'A delete whose clean-up can’t list the folder still succeeds, with leftoverObjects -1',
+      brokenOrphan.status === 200 &&
+        brokenList.status === 200 &&
+        brokenList.json?.ok === true &&
+        brokenList.json.data.removedObjects === 0 &&
+        brokenList.json.data.leftoverObjects === -1,
+      JSON.stringify(brokenList),
+    );
+    check(
+      'The assignment is deleted anyway',
+      sql(`select count(*) from public.assignments where id = '${brokenId}'`) === '0',
+    );
+    check('Its object is left for the sweep', objectCount(`${brokenId}/`) === 1);
+  } finally {
+    sql('grant execute on function public.assignment_storage_objects(uuid) to service_role');
+    sql(`delete from public.assignments where id = '${brokenId}'`);
+    sql(
+      `set storage.allow_delete_query = 'true'; delete from storage.objects where bucket_id = '${BUCKET}' and name like '${brokenId}/%'`,
+    );
+  }
 
   const byTutor = await deleteAssignment(tutor);
   check(

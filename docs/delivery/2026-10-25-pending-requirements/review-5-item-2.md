@@ -45,3 +45,20 @@ CHANGES_REQUESTED
 
 ## Release note for Saurabh
 `deleteAssignment` now calls the `assignment-files` function. Deploy the migration and the function together, before the web app.
+
+---
+
+# Round 2 — APPROVED (`2cf8598..a36e1bb`)
+The worktree run of `format:check`, `lint`, `typecheck` and `pnpm test` (468/468) is clean. Every round 1 finding and security finding is fixed and tested:
+- **R1-5:** the service role can still list by prefix once the row is gone, and the new order closes the list-then-upload race.
+- **R1-6:** the change doesn't block any legitimate removal.
+- **S1a:** the SQL and browser checks for unsafe file names cover the same ranges.
+
+Non-blocking findings:
+1. `assignment-files/index.ts:41-45`: if listing fails after the delete, the function returns a 500 and logs no `assignmentId`. It should catch the error, log it in the S5 format, and return success with `leftoverObjects`. Needs a function test.
+2. `03-design.md` §2.5 steps still show the list-then-delete order and the old log line.
+3. The ADR-0003 amendment gives the wrong reason. It should state the real gains and the downside from finding 1.
+4. `FileHandInForm.tsx:63`: Hand in stays enabled while a file is being removed (optional fix).
+5. `downloadName` treats anything after the last dot as an extension, so "Chapter 3.2 notes" downloads as "Chapter 3.docx" (optional fix).
+
+**Team-lead disposition:** the Developer does all five now, plus the online-work Hand-in busy gap the 6a review flagged (`MyFilesCard` at `student-assignment.tsx:121`), so the build under test is final.

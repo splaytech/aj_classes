@@ -1,5 +1,6 @@
 // Removes many storage objects in batches, retrying the batches that failed once (03-design
-// §2.5 step 4). The Storage call is passed in, so this runs under Node in the script test too.
+// §2.5 steps 3–4), and the clean-up after an assignment's delete. Storage and the log are passed
+// in, so this runs under Node in the script test too.
 
 export const BATCH_SIZE = 100;
 
@@ -24,10 +25,12 @@ export function inBatches(paths: string[], size = BATCH_SIZE): string[][] {
 }
 
 function describeFailure(error: unknown): RemoveFailure {
-  const details = (error ?? {}) as { name?: unknown; statusCode?: unknown };
+  // Storage errors carry statusCode; database (PostgREST) errors carry code instead.
+  const details = (error ?? {}) as { name?: unknown; statusCode?: unknown; code?: unknown };
+  const code = details.statusCode ?? details.code;
   return {
     name: typeof details.name === 'string' ? details.name : 'unknown',
-    statusCode: typeof details.statusCode === 'string' ? details.statusCode : '',
+    statusCode: typeof code === 'string' ? code : '',
   };
 }
 
@@ -56,4 +59,34 @@ export async function removeObjects(
     lastFailure = retried;
   }
   return { removedObjects: paths.length - leftover, leftoverObjects: leftover, lastFailure };
+}
+
+/** leftoverObjects when the folder couldn't even be listed: how many are left isn't known. */
+export const LEFTOVER_UNKNOWN = -1;
+
+/** Logs what was left behind: never a path or anything a person typed (Security item 2, S5). */
+export type LeftoverLog = (count: number, assignmentId: string, failure: RemoveFailure) => void;
+
+/**
+ * After the assignment row is deleted: list its folder and remove everything in it. The delete
+ * has already happened, so nothing here fails the request; whatever is left is logged and
+ * reported, and the Later sweep of folders with no assignment row picks it up.
+ */
+export async function cleanUpAfterDelete(
+  assignmentId: string,
+  listObjects: () => Promise<string[]>,
+  removeBatch: RemoveBatch,
+  logLeftover: LeftoverLog,
+): Promise<{ removedObjects: number; leftoverObjects: number }> {
+  let paths: string[];
+  try {
+    paths = await listObjects();
+  } catch (error) {
+    logLeftover(LEFTOVER_UNKNOWN, assignmentId, describeFailure(error));
+    return { removedObjects: 0, leftoverObjects: LEFTOVER_UNKNOWN };
+  }
+
+  const outcome = await removeObjects(paths, removeBatch);
+  if (outcome.lastFailure) logLeftover(outcome.leftoverObjects, assignmentId, outcome.lastFailure);
+  return { removedObjects: outcome.removedObjects, leftoverObjects: outcome.leftoverObjects };
 }
