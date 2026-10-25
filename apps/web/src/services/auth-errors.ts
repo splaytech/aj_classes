@@ -57,6 +57,7 @@ const ERROR_KEYS_BY_DATABASE_CODE: Record<string, ErrorKey> = {
 const ERROR_KEYS_BY_OWN_KEY: Record<string, ErrorKey> = {
   not_admin: 'notAllowed',
   not_allowed: 'notAllowed',
+  not_signed_in: 'notAllowed',
   not_found: 'notFound',
   last_admin: 'lastAdmin',
   cannot_deactivate_self: 'cannotDeactivateSelf',

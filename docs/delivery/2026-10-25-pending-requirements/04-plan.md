@@ -394,7 +394,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   `pnpm typecheck && pnpm test`.
 - [x] **T2.8 Parent view.** File: #36 `parent-child-assignment.tsx`. Browser (AC-2.10): files
   after submit, read only, no Remove; none before. Run: `pnpm typecheck && pnpm test`.
-- [ ] **T2.9 Delete through the edge function.** Files: #3 `functions/assignment-files/index.ts`,
+- [x] **T2.9 Delete through the edge function.** Files: #3 `functions/assignment-files/index.ts`,
   #4 `_shared/auth.ts` (`requireSignedIn`), #5 `config.toml`, #12 `deleteAssignment` →
   `callEdgeFunction`, #7 `deploy.sh` (append only `assignment-files`). Browser: delete an
   assignment with files; it's gone and the delete flow looks unchanged. Run: `bash -n supabase/scripts/deploy.sh && pnpm typecheck`.

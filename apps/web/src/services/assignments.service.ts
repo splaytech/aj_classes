@@ -3,6 +3,7 @@
 // mark limits (R3a design §3–§4, R3b §3). Questions and online submissions are in
 // questions.service.ts and submissions.service.ts.
 
+import { callEdgeFunction } from './account-admin.client';
 import { listAssignmentFiles } from './assignment-files.service';
 import { toErrorKey } from './auth-errors';
 import { toStudentSummary } from './classes.service';
@@ -201,19 +202,13 @@ export async function setAssignmentPublished(
   });
 }
 
-/** Deletes an assignment and all its marks (R3a review H16). */
+/**
+ * Deletes an assignment, all its marks (R3a review H16) and every file stored for it (item 2,
+ * AC-2.14). Storage objects don't cascade, so the assignment-files edge function does both.
+ */
 export async function deleteAssignment(assignmentId: string): Promise<Result> {
-  return attempt(async () => {
-    const supabase = await getSupabase();
-    const { data, error } = await supabase
-      .from('assignments')
-      .delete()
-      .eq('id', assignmentId)
-      .select('id')
-      .maybeSingle();
-    if (error) return fail(toErrorKey(error));
-    return data ? succeed() : fail('notAllowed');
-  });
+  const result = await callEdgeFunction('assignment-files', 'delete-assignment', { assignmentId });
+  return result.ok ? succeed() : result;
 }
 
 /**
