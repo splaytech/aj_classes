@@ -205,3 +205,64 @@ offered, a real iPhone photo) is release step 5.
 - **Dev server:** stopped.
 - **Test files** (in the scratchpad `files/` folder, not the repo): the synthetic photos,
   `IMG_4021.heic` and `worksheet.pdf`.
+
+## 8. Round 1 review fixes (review-5-item-2.md, 06-security-item-2.md, Tester)
+
+| # | Finding | Fix | Proof |
+|---|---|---|---|
+| R1-1 [blocking] | A transparent PNG turned black as JPEG | `prepareWorkPhoto` fills the canvas with `WORK_FILE_LIMITS.imageBackground` (`#ffffff`) before `drawImage` | `photo.test.ts`: the fill runs before the draw, over the full 2000 × 1500. Chrome: a transparent 800 × 600 PNG with a black square is stored with a white corner `[255,255,255]` and a black middle `[0,0,0]` |
+| R1-2 | Download and remove failures said "…already handed in, or it has 5 files" | `uploadErrorKey` (uploads only: 413 / 415 / other → `fileNotAllowed`). `fileAccessErrorKey` for signing and removal: 404 → `notFound`, other → `notAllowed` | New `assignment-files.service.test.ts` (12) |
+| R1-3 | The delete warning didn't mention files | `MARKING_PAGE.confirmDeleteText` now says the attachments and every handed-in file go too | Chrome: the dialog shows it |
+| R1-4 | Hand in was enabled during an upload | `FilesCard` reports `onBusyChange`; `FileHandInForm` disables Hand in while uploading | `FilesCard.test` (+1), new `FileHandInForm.test.tsx` (2). Chrome, with the upload slowed down: disabled, then enabled again |
+| R1-5 | The function listed objects before deleting | Delete first. Only after it succeeds, list the folder and remove with the service key. ADR-0003 decision 6 amended | Script: student and aal1 admin → `not_found`, nothing removed; tutor delete removes every object, orphans included |
+| R1-6 (Tester) | A student removed from the class could still remove in-progress files | `student_remove_file` and `can_remove_assignment_object` check `assignment_visible_to`, as uploads already did. Confirmed first: the new pgTAP cases failed before the fix | pgTAP (+4): removed student → `not_found` on the RPC, Storage delete affects 0 rows, upload refused, file still stored |
+| R1-7 (Tester) | A 0-byte file said "This file is too large." | `check_work_file` raises `file_empty`, which maps to `fileEmpty` with `WORK_FILES.errors.empty`. The browser refuses an empty file before upload, photos included | pgTAP (+1); `work-files.test` (+1); `auth-errors.test` (+1) |
+| S1a | Names with controls, bidi characters or slashes | `register_assignment_file` refuses C0/C1 (U+0001–001F, U+007F–009F), U+200E–200F, U+202A–202E, U+2066–2069, `/` and `\` with `invalid_input`. Browser: `hasUnsafeNameCharacter` (ranges in `WORK_FILE_LIMITS.unsafeNameRanges`, must match) with `WORK_FILES.errors.unsafeName` | pgTAP (+6: RLO, LRI, U+0085, tab, `/`, `\`); `work-files.test` (+3, accented and Cyrillic names pass). Chrome: `answers‮fdp.pdf` is refused before upload |
+| S1b | The download name could carry any extension | `getFileDownloadUrl(path, name, mimeType)` downloads as base name + `fileExtension(mimeType)`; `FilesCard` passes `mimeType` | `downloadName` unit tests; service test. Chrome: `answers.exe` holding a PDF downloads as `answers.pdf` |
+| S3 | Privacy wording | Security's text, without "cleared out periodically" (no sweep yet). Still a B17 draft | `privacy.test.tsx` checks the four sentences and that "cleared out" is absent |
+| S5 | The leftover log said too little, and the error was swallowed | `removeObjects` returns `lastFailure` (`name`, `statusCode`). The function logs the count, `assignmentId`, name and code, never paths | Script unit check |
+| S6 | Uploads were cached for an hour | `cacheControl: '0'` on every upload | Script: a supabase-js upload with `'0'` is stored as `max-age=0` (a default upload stores `max-age=3600`); the signed download has no `max-age=3600`. **Locally the signed route sends no `Cache-Control` header at all**, either way, so the hosted header stays a release check |
+| S4, S6 runbook | Release boxes | `release-2/go-live.md` **§7b** (new, item 2): release order (migration + `assignment-files` before the web app), spend cap on, hosted signed-download header check, weekly Storage usage | Docs |
+
+**Deviations this round:**
+- The go-live boxes are in a new **§7b** next to §7a, not inside it. §7a is headed for item 3, and its release preconditions differ.
+- 03 §2.5 still shows the old "list, then delete" order. ADR-0003 carries the change.
+- The script's HTML-name case is now `<img src=x onerror=alert(1)>Working.pdf`, because `<b>…</b>` contains a `/`, which names now refuse.
+- To be sure the local runtime was serving the reordered function, I restarted only the edge runtime container (`docker restart supabase_edge_runtime_aj_classes`).
+
+**Not done:** none of the requested items. **Not verified:**
+- A hosted signed download's `Cache-Control` (now a §7b box).
+- The S6 header behaviour on any storage-api other than the local v1.80.2.
+
+**Commits:**
+1. `1a62f44` R1-1
+2. `7ff4736` R1-2, S1b, S6
+3. `a8add27` R1-3
+4. `7a90c98` R1-4
+5. `58267fd` R1-5, S5
+6. `54e65d1` S1a
+7. `f4519b4` S6 test
+8. `2dcb3e1` S3
+9. `80392eb` go-live §7b
+10. `b005750` R1-6
+11. `e178b17` R1-7
+12. This section (docs commit)
+
+**Checks:** after `pnpm db:reset`, with the local post re-added and the local exports, the full check exits 0.
+
+| Step | Result |
+|---|---|
+| `test` | 55 files, 468 tests |
+| Production build | Pass; no hosted ref in the built JS |
+| Bundle check | `done` |
+| `db:test` | 14 files, 612 tests, PASS |
+| `test:functions` | 203 `ok`, 0 failed: account-admin 49, leads 30, notifications 90, assignment-files 34 |
+| E2E | 9/9, 0 `e2e-%` rows left |
+
+The browser checks this round were scripted in Chrome (`pw/r1.mjs` in the scratchpad) on a temporary assignment, which was then removed.
+
+**Local state:**
+- Database: seed plus the local post.
+- `assignment-files` bucket: empty.
+- Cron: both jobs active.
+- Dev server: stopped.
