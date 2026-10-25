@@ -392,7 +392,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   exists; Return works without a mark and the student then sees no mark; online return
   unchanged; "No files handed in" on a submitted online assignment with none (AC-2.13). Run:
   `pnpm typecheck && pnpm test`.
-- [ ] **T2.8 Parent view.** File: #36 `parent-child-assignment.tsx`. Browser (AC-2.10): files
+- [x] **T2.8 Parent view.** File: #36 `parent-child-assignment.tsx`. Browser (AC-2.10): files
   after submit, read only, no Remove; none before. Run: `pnpm typecheck && pnpm test`.
 - [ ] **T2.9 Delete through the edge function.** Files: #3 `functions/assignment-files/index.ts`,
   #4 `_shared/auth.ts` (`requireSignedIn`), #5 `config.toml`, #12 `deleteAssignment` →

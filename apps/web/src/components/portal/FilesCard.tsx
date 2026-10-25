@@ -33,8 +33,8 @@ type FilesCardProps = {
   onAdd?: (file: PreparedFile) => Promise<Result<AssignmentFile>>;
   onRemove?: (file: AssignmentFile) => Promise<Result>;
   onRemoveUnfinished?: (upload: UnfinishedUpload) => Promise<Result>;
-  /** The page reloads its data. */
-  onChanged: () => void;
+  /** The page reloads its data (needed only when files can be added or removed). */
+  onChanged?: () => void;
 };
 
 /** A file picked in this visit that isn't in the list yet. */
@@ -100,7 +100,7 @@ export function FilesCard({
       return false;
     }
     setState(key, { kind: 'uploaded', fileId: result.data.id });
-    onChanged();
+    onChanged?.();
     return true;
   }
 
@@ -161,7 +161,7 @@ export function FilesCard({
     if (!request) return;
     const removed = await removeAction.run(() => request);
     setRemoving(null);
-    if (removed) onChanged();
+    if (removed) onChanged?.();
   }
 
   const removingName = removing?.kind === 'file' ? removing.file.name : WORK_FILES.unfinishedName;

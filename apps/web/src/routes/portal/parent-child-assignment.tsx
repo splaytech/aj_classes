@@ -1,6 +1,7 @@
-// One of a child's assignments, read-only, for a parent (R3b story FP2): the questions, the
-// child's answers once handed in, and the marks, feedback and comment once returned. Draft
-// answers stay private to the child (the database doesn't send them).
+// One of a child's assignments, read-only, for a parent (R3b story FP2; item 2): the tutor's
+// attachments, the questions, the child's answers and files once handed in, and the marks,
+// feedback and comment once returned. Draft answers and files stay private to the child (the
+// database doesn't send them).
 
 import Alert from '@mui/material/Alert';
 import Chip from '@mui/material/Chip';
@@ -12,6 +13,7 @@ import type { ClientLoaderFunctionArgs } from 'react-router';
 import {
   AnswersList,
   DueChip,
+  FilesCard,
   LoadError,
   NotFoundPanel,
   PageHeader,
@@ -24,8 +26,10 @@ import {
   PORTAL_SEO,
   RESULTS_TEXT,
   SOLVE_PAGE,
+  WORK_FILES,
   parentChildPath,
 } from '@/constants';
+import { acceptsStudentWork, assignmentKind } from '@/lib/assignments';
 import { formatDateTime } from '@/lib/format';
 import { firstName } from '@/lib/labels';
 import { isToDo } from '@/lib/family-progress';
@@ -56,6 +60,11 @@ export default function ParentChildAssignmentPage() {
   const childName =
     (children.ok && children.data.find((child) => child.id === studentId)?.fullName) || '';
   const work = view.data;
+  const kind = assignmentKind({
+    isFileHandin: work.isFileHandin,
+    questionCount: work.questions.length,
+  });
+  const handedIn = work.status === 'submitted' || work.status === 'returned';
 
   return (
     <>
@@ -83,13 +92,24 @@ export default function ParentChildAssignmentPage() {
             {work.instructions || SOLVE_PAGE.noInstructions}
           </Typography>
         </SectionCard>
+        <FilesCard
+          title={WORK_FILES.attachmentsHeading}
+          files={work.attachments}
+          emptyText={WORK_FILES.noAttachments}
+        />
         {work.status === 'returned' && (
           <ResultsCard view={work} heading={RESULTS_TEXT.headingFor(firstName(childName))} />
         )}
-        {(work.status === 'submitted' || work.status === 'returned') &&
-          work.questions.length > 0 && (
-            <AnswersList questions={work.questions} answerLabel={RESULTS_TEXT.theirAnswer} />
-          )}
+        {handedIn && acceptsStudentWork(kind) && (
+          <FilesCard
+            title={WORK_FILES.theirFilesHeading}
+            files={work.files}
+            emptyText={WORK_FILES.noFilesHandedIn}
+          />
+        )}
+        {handedIn && work.questions.length > 0 && (
+          <AnswersList questions={work.questions} answerLabel={RESULTS_TEXT.theirAnswer} />
+        )}
       </Stack>
     </>
   );
