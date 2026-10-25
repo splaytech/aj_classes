@@ -32,9 +32,11 @@ a public URL.
    be deleted by anyone through the API.
 5. Signed URLs last **60 s**, are created on Download click, and use the `download` option.
 6. Deleting an assignment goes through the edge function `assignment-files`
-   (`delete-assignment`): the caller's RLS check, then a list of every object under the
-   `{assignment}/` prefix, then the cascade delete, then removal with the service key (retried
-   once). Anything left is covered by the Later sweep of folders with no `assignments` row.
+   (`delete-assignment`): the caller's RLS check, then the cascade delete, then a list of every
+   object under the `{assignment}/` prefix, then removal with the service key (retried once).
+   Anything left is covered by the Later sweep of folders with no `assignments` row.
+   *Amended 26 Oct 2026 (review-5 item 2):* the list runs after a successful delete, so a refused
+   delete never uses the service key.
 7. Staff RLS on `assignment_files` hides student rows until the work is Submitted or Returned,
    the same rule as the storage SELECT policy (one `private.can_read_assignment_file`).
 8. Images are compressed in the browser by `prepareWorkPhoto` in `lib/photo.ts`: long edge

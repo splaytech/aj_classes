@@ -34,14 +34,22 @@ const run = Date.now();
   const once = await removeObjects(paths, flakyOnce);
   check(
     'A batch that fails once is retried and removed',
-    once.removedObjects === 250 && once.leftoverObjects === 0 && calls === 4,
+    once.removedObjects === 250 &&
+      once.leftoverObjects === 0 &&
+      once.lastFailure === null &&
+      calls === 4,
     JSON.stringify({ ...once, calls }),
   );
 
   calls = 0;
   const alwaysFailsFirst = async (batch) => {
     calls += 1;
-    if (batch[0] === 'a/0.pdf') throw new Error('down');
+    if (batch[0] === 'a/0.pdf') {
+      throw Object.assign(new Error(`down ${batch[0]}`), {
+        name: 'StorageApiError',
+        statusCode: '503',
+      });
+    }
     return batch.length;
   };
   const twice = await removeObjects(paths, alwaysFailsFirst);
@@ -49,6 +57,12 @@ const run = Date.now();
     'A batch that fails twice is counted as left over, the rest still go',
     twice.removedObjects === 150 && twice.leftoverObjects === 100 && calls === 4,
     JSON.stringify({ ...twice, calls }),
+  );
+  check(
+    'The failure is reported by name and status code only, never a path (S5)',
+    JSON.stringify(twice.lastFailure) ===
+      JSON.stringify({ name: 'StorageApiError', statusCode: '503' }),
+    JSON.stringify(twice.lastFailure),
   );
 }
 

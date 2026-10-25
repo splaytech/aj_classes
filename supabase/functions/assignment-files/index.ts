@@ -3,8 +3,9 @@
 // POST { action: 'delete-assignment', assignmentId } with the person's own session token.
 //
 // Every request: CORS for the site's origins only → POST only → signed in → the caller's own
-// database rules decide whether they may see and delete the assignment. Only the object list
-// and the object removal use the secret key, and only after the caller's delete went through.
+// database rules decide whether they may see and delete the assignment. The secret key is used
+// only after the caller's delete went through: to list the objects left under the assignment
+// (registered or not; Storage keeps them after the rows cascade) and to remove them.
 
 import { requireSignedIn } from '../_shared/auth.ts';
 import type { Caller } from '../_shared/auth.ts';
@@ -27,13 +28,6 @@ async function deleteAssignment(assignmentId: string, caller: Caller): Promise<A
   if (visible.error) throw visible.error;
   if (!visible.data) return fail('not_found');
 
-  // Listed before the delete: the list also finds objects that were never registered.
-  const service = serviceClient();
-  const objects = await service.rpc('assignment_storage_objects', {
-    target_assignment: assignmentId,
-  });
-  if (objects.error) throw objects.error;
-
   const deleted = await caller.client
     .from('assignments')
     .delete()
@@ -41,17 +35,34 @@ async function deleteAssignment(assignmentId: string, caller: Caller): Promise<A
     .select('id')
     .maybeSingle();
   if (deleted.error) throw deleted.error;
-  if (!deleted.data) return fail('not_allowed'); // nothing was removed from Storage either
+  if (!deleted.data) return fail('not_allowed'); // refused: the secret key is never used
+
+  // Listed after the delete, by folder, so it also finds objects that were never registered.
+  const service = serviceClient();
+  const objects = await service.rpc('assignment_storage_objects', {
+    target_assignment: assignmentId,
+  });
+  if (objects.error) throw objects.error;
 
   const outcome = await removeObjects(objects.data as string[], async (batch) => {
     const { data, error } = await service.storage.from(BUCKET).remove(batch);
     if (error) throw error;
     return data.length;
   });
-  if (outcome.leftoverObjects > 0) {
-    console.error('assignment-files: objects left', outcome.leftoverObjects);
+  if (outcome.lastFailure) {
+    // Enough to find them in Storage later; never the paths (Security item 2, S5).
+    console.error(
+      'assignment-files: objects left',
+      outcome.leftoverObjects,
+      assignmentId,
+      outcome.lastFailure.name,
+      outcome.lastFailure.statusCode,
+    );
   }
-  return succeed(outcome);
+  return succeed({
+    removedObjects: outcome.removedObjects,
+    leftoverObjects: outcome.leftoverObjects,
+  });
 }
 
 const ACTIONS: Record<string, (assignmentId: string, caller: Caller) => Promise<ActionResult>> = {
