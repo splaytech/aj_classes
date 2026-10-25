@@ -430,6 +430,12 @@ begin
   if clean_name is null or char_length(clean_name) not between 1 and 200 then -- fileNameMax
     raise exception 'invalid_input';
   end if;
+  -- The name is offered as the download name, so no control characters (C0, C1), no bidi
+  -- controls that can make "fdp.exe" read as "exe.pdf", and no / or \ (Security item 2, S1).
+  -- Must match WORK_FILE_LIMITS.unsafeNameRanges.
+  if clean_name ~ '[\u0001-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069/\\]' then
+    raise exception 'invalid_input';
+  end if;
 
   insert into public.assignment_files
     (id, assignment_id, student_id, storage_path, file_name, byte_size, mime_type, uploaded_by)

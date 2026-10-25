@@ -7,6 +7,7 @@ import {
   downloadName,
   fileExtension,
   formatFileSize,
+  hasUnsafeNameCharacter,
   prepareWorkFile,
   workFileType,
 } from './work-files';
@@ -190,5 +191,29 @@ describe('downloadName (Security item 2, S1)', () => {
     expect(downloadName('Worksheet.pdf', 'application/pdf')).toBe('Worksheet.pdf');
     expect(downloadName('no-extension', DOCX)).toBe('no-extension.docx');
     expect(downloadName('.hidden', 'application/pdf')).toBe('.hidden.pdf');
+  });
+});
+
+describe('hasUnsafeNameCharacter (Security item 2, S1)', () => {
+  it('finds control and bidi characters and slashes', () => {
+    expect(hasUnsafeNameCharacter('answers\u202Efdp.exe')).toBe(true); // right-to-left override
+    expect(hasUnsafeNameCharacter('work\u2066.pdf')).toBe(true);
+    expect(hasUnsafeNameCharacter('line\u0085break.pdf')).toBe(true);
+    expect(hasUnsafeNameCharacter('tab\there.pdf')).toBe(true);
+    expect(hasUnsafeNameCharacter('a/b.pdf')).toBe(true);
+    expect(hasUnsafeNameCharacter('C:\\b.pdf')).toBe(true);
+  });
+
+  it('leaves ordinary names alone, accents and other scripts included', () => {
+    expect(hasUnsafeNameCharacter('Worksheet (v2) – final.pdf')).toBe(false);
+    expect(hasUnsafeNameCharacter('Привет 数学.docx')).toBe(false);
+  });
+
+  it('refuses such a file before upload', async () => {
+    const file = pickedFile('answers\u202Efdp.pdf', 'application/pdf', 10);
+    expect(await prepareWorkFile(file, none)).toEqual({
+      ok: false,
+      message: WORK_FILES.errors.unsafeName,
+    });
   });
 });

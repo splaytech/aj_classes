@@ -151,6 +151,17 @@ export const WORK_FILE_LIMITS = {
     'image/webp': 'webp',
   },
   fileNameMax: 200,
+  // Characters a file name can't contain (inclusive code point ranges): C0 and C1 controls, bidi
+  // controls that can disguise an extension, "/" and "\". Must match register_assignment_file.
+  unsafeNameRanges: [
+    [0x0001, 0x001f],
+    [0x007f, 0x009f],
+    [0x200e, 0x200f],
+    [0x202a, 0x202e],
+    [0x2066, 0x2069],
+    [0x002f, 0x002f],
+    [0x005c, 0x005c],
+  ],
   downloadLinkSeconds: 60,
 } as const;
 

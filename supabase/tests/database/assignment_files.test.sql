@@ -250,6 +250,30 @@ select throws_ok(
   $$ select public.staff_register_attachment('00000000-0000-0000-0000-00000000e001',
        '00000000-0000-0000-0000-00000000e001/attachments/00000000-0000-0000-0000-0000000f0009.pdf', repeat('x', 201)) $$,
   'P0001', 'invalid_input', 'A file name over 200 characters is refused');
+select throws_ok(
+  $$ select public.staff_register_attachment('00000000-0000-0000-0000-00000000e001',
+       '00000000-0000-0000-0000-00000000e001/attachments/00000000-0000-0000-0000-0000000f0009.pdf', E'answers\u202Efdp.exe') $$,
+  'P0001', 'invalid_input', 'A name with a right-to-left override ("answers‮fdp.exe") is refused (S1)');
+select throws_ok(
+  $$ select public.staff_register_attachment('00000000-0000-0000-0000-00000000e001',
+       '00000000-0000-0000-0000-00000000e001/attachments/00000000-0000-0000-0000-0000000f0009.pdf', E'work\u2066.pdf') $$,
+  'P0001', 'invalid_input', 'A name with a bidi isolate is refused');
+select throws_ok(
+  $$ select public.staff_register_attachment('00000000-0000-0000-0000-00000000e001',
+       '00000000-0000-0000-0000-00000000e001/attachments/00000000-0000-0000-0000-0000000f0009.pdf', E'line\u0085break.pdf') $$,
+  'P0001', 'invalid_input', 'A name with a C1 control character is refused');
+select throws_ok(
+  $$ select public.staff_register_attachment('00000000-0000-0000-0000-00000000e001',
+       '00000000-0000-0000-0000-00000000e001/attachments/00000000-0000-0000-0000-0000000f0009.pdf', E'tab\there.pdf') $$,
+  'P0001', 'invalid_input', 'A name with a tab is refused');
+select throws_ok(
+  $$ select public.staff_register_attachment('00000000-0000-0000-0000-00000000e001',
+       '00000000-0000-0000-0000-00000000e001/attachments/00000000-0000-0000-0000-0000000f0009.pdf', '../work.pdf') $$,
+  'P0001', 'invalid_input', 'A name with a slash is refused');
+select throws_ok(
+  $$ select public.staff_register_attachment('00000000-0000-0000-0000-00000000e001',
+       '00000000-0000-0000-0000-00000000e001/attachments/00000000-0000-0000-0000-0000000f0009.pdf', E'C:\\work.pdf') $$,
+  'P0001', 'invalid_input', 'A name with a backslash is refused');
 reset role;
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000b2');

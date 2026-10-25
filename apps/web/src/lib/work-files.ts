@@ -62,6 +62,14 @@ export function checkWorkFile(file: FileLike & { size: number }, existing: FileT
   return '';
 }
 
+/** True when a name has a character the database refuses (Security item 2, S1). */
+export function hasUnsafeNameCharacter(name: string): boolean {
+  return Array.from(name).some((character) => {
+    const code = character.codePointAt(0) ?? 0;
+    return WORK_FILE_LIMITS.unsafeNameRanges.some(([low, high]) => code >= low && code <= high);
+  });
+}
+
 /** "Homework.HEIC" → "Homework.jpg": a re-encoded photo keeps its name with the new extension. */
 function jpegName(name: string): string {
   const dot = name.lastIndexOf('.');
@@ -87,6 +95,8 @@ export type PrepareOutcome = { ok: true; file: PreparedFile } | { ok: false; mes
 export async function prepareWorkFile(file: File, existing: FileTotals): Promise<PrepareOutcome> {
   const type = workFileType(file);
   if (!type) return { ok: false, message: WORK_FILES.errors.type };
+  if (hasUnsafeNameCharacter(file.name))
+    return { ok: false, message: WORK_FILES.errors.unsafeName };
   if (existing.count >= WORK_FILE_LIMITS.maxFiles) {
     return { ok: false, message: WORK_FILES.errors.tooMany };
   }

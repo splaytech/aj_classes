@@ -39,6 +39,8 @@ export const WORK_FILES = {
     documentTooLarge: `This file is over ${WORK_FILE_LIMITS.maxDocumentBytes / MB} MB.`,
     totalTooLarge: `Files can add up to ${WORK_FILE_LIMITS.maxTotalBytes / MB} MB in total.`,
     photoUnreadable: 'We couldn’t read this photo. Try a JPEG or PNG.',
+    unsafeName:
+      'This file’s name has characters we can’t use (such as / or hidden formatting). Rename it, then add it again.',
     heicUnsupported:
       'iPhone HEIC photos aren’t supported in this browser. In iPhone Settings → Camera → Formats choose "Most Compatible", or send a screenshot.',
   },
