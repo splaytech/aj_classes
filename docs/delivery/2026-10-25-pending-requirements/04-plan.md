@@ -398,7 +398,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   #4 `_shared/auth.ts` (`requireSignedIn`), #5 `config.toml`, #12 `deleteAssignment` →
   `callEdgeFunction`, #7 `deploy.sh` (append only `assignment-files`). Browser: delete an
   assignment with files; it's gone and the delete flow looks unchanged. Run: `bash -n supabase/scripts/deploy.sh && pnpm typecheck`.
-- [ ] **T2.10 Real Storage API script.** Files: #6 `test-assignment-files.mjs`, #10 `/package.json`
+- [x] **T2.10 Real Storage API script.** Files: #6 `test-assignment-files.mjs`, #10 `/package.json`
   (`test:functions` appends it), #9 `supabase/README.md`. Tests: AC-2.4 (`text/html` → body
   `"415"`, 11 MB PDF → `"413"`, HTTP 400), AC-2.11 (no public URL; signed URL `exp - iat = 60`),
   AC-2.12 (`Content-Disposition: attachment`), AC-2.14 (prefix delete incl. an orphan; tutor 2
