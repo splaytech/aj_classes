@@ -1,6 +1,11 @@
 // Create or edit an assignment for a class (R3a story TS3). New ones start as drafts (R3b FT2);
 // online work (with questions) takes its total from the questions, so "Out of" is hidden.
+// A draft with no questions can be made a file hand-in (ADR-0002); the type locks on publishing.
 
+import Box from '@mui/material/Box';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormHelperText from '@mui/material/FormHelperText';
+import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -8,7 +13,7 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 
 import { ASSIGNMENT_DIALOG, ASSIGNMENT_LIMITS } from '@/constants';
-import { validateAssignment } from '@/lib/assignments';
+import { assignmentKind, validateAssignment } from '@/lib/assignments';
 import type { AssignmentErrors } from '@/lib/assignments';
 import { usePortalAction } from '@/lib/use-portal-action';
 import type { AssignmentInput, AssignmentSummary, Result } from '@/services';
@@ -38,9 +43,14 @@ export function AssignmentDialog({
   const [instructions, setInstructions] = useState(existing?.instructions ?? '');
   const [dueOn, setDueOn] = useState<string | null>(existing?.dueOn ?? null);
   const [maxMarkText, setMaxMarkText] = useState(existing?.maxMark ? String(existing.maxMark) : '');
+  const [isFileHandin, setIsFileHandin] = useState(existing?.isFileHandin ?? false);
   const [errors, setErrors] = useState<AssignmentErrors>({});
   const action = usePortalAction();
-  const isOnline = (existing?.questionCount ?? 0) > 0;
+  const questionCount = existing?.questionCount ?? 0;
+  const isOnline = assignmentKind({ isFileHandin, questionCount }) === 'online';
+  // Work with questions can't become a file hand-in, so it gets no switch at all.
+  const offerFileHandin = questionCount === 0;
+  const typeLocked = existing?.isPublished ?? false;
 
   async function handleSubmit() {
     const input: AssignmentInput = {
@@ -50,6 +60,7 @@ export function AssignmentDialog({
       instructions,
       dueOn,
       maxMark: isOnline || maxMarkText.trim() === '' ? null : Number(maxMarkText),
+      isFileHandin,
     };
     const found = validateAssignment(input);
     setErrors(found);
@@ -100,6 +111,25 @@ export function AssignmentDialog({
         onChange={(value) => setDueOn(value && value.isValid() ? value.format(ISO_DATE) : null)}
         slotProps={{ textField: { fullWidth: true } }}
       />
+      {offerFileHandin && (
+        <Box>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={isFileHandin}
+                disabled={typeLocked || action.busy}
+                onChange={(event) => setIsFileHandin(event.target.checked)}
+              />
+            }
+            label={ASSIGNMENT_DIALOG.labels.fileHandin}
+          />
+          <FormHelperText>
+            {typeLocked
+              ? ASSIGNMENT_DIALOG.hints.fileHandinLocked
+              : ASSIGNMENT_DIALOG.hints.fileHandin}
+          </FormHelperText>
+        </Box>
+      )}
       {isOnline ? (
         <Typography variant="body2" color="text.secondary">
           {ASSIGNMENT_DIALOG.hints.onlineMarks}

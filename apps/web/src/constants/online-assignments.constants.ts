@@ -22,6 +22,13 @@ export const QUESTION_KIND_LABELS: Record<QuestionKind, string> = {
   written: 'Written answer',
 };
 
+/**
+ * The three kinds of homework (ADR-0002). Online work has questions; a file hand-in is online
+ * work with no questions, where the student hands in files; paper homework is neither.
+ */
+export const ASSIGNMENT_KINDS = ['file_handin', 'online', 'paper'] as const;
+export type AssignmentKind = (typeof ASSIGNMENT_KINDS)[number];
+
 export const ASSIGNMENT_STATE_LABELS = {
   draft: 'Draft',
   published: 'Published',
@@ -41,13 +48,20 @@ export const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 export const PUBLISHING = {
   draftNote:
     'Draft: students and parents can’t see this yet. Add questions for online work, or publish it as paper homework.',
+  draftNoteFileHandin:
+    'Draft: students and parents can’t see this yet. Add any attachments, then publish it.',
   publish: 'Publish to class',
   publishing: 'Publishing…',
   confirmPublishTitle: 'Publish this assignment?',
-  confirmPublishText: (className: string, online: boolean) =>
-    online
-      ? `Every student in ${className} will see it and can start answering. Questions can’t be changed after this.`
-      : `Every student in ${className} and their parents will see it.`,
+  confirmPublishText: (className: string, kind: AssignmentKind) => {
+    if (kind === 'online') {
+      return `Every student in ${className} will see it and can start answering. Questions can’t be changed after this.`;
+    }
+    if (kind === 'file_handin') {
+      return `Every student in ${className} will see it and can upload their work.`;
+    }
+    return `Every student in ${className} and their parents will see it.`;
+  },
   published: 'Published. Students can see it now.',
   unpublish: 'Back to draft',
   confirmUnpublishTitle: 'Move back to draft?',

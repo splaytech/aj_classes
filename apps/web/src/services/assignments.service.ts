@@ -21,7 +21,7 @@ import type {
 } from './types';
 
 const ASSIGNMENT_COLUMNS = `
-  id, class_id, title, instructions, due_on, max_mark, status,
+  id, class_id, title, instructions, due_on, max_mark, status, is_file_handin,
   class:classes!inner(name, is_active, enrolments(student_id)),
   assignment_questions(marks),
   assignment_results(student_id, status)
@@ -38,6 +38,7 @@ type AssignmentRow = {
   due_on: string | null;
   max_mark: number | null;
   status: 'draft' | 'published';
+  is_file_handin: boolean;
   class: { name: string; is_active: boolean; enrolments: { student_id: string }[] };
   assignment_questions: { marks: number }[];
   assignment_results: { student_id: string; status: ResultStatus }[];
@@ -66,6 +67,7 @@ function toAssignmentSummary(row: AssignmentRow): AssignmentSummary {
     maxMark: row.max_mark,
     isPublished: row.status === 'published',
     questionCount: questionMarks.length,
+    isFileHandin: row.is_file_handin,
     totalMarks:
       questionMarks.length > 0
         ? questionMarks.reduce((sum, marks) => sum + marks, 0)
@@ -157,6 +159,7 @@ export async function saveAssignment(input: AssignmentInput): Promise<Result<str
     instructions: input.instructions.trim(),
     due_on: input.dueOn,
     max_mark: input.maxMark,
+    is_file_handin: input.isFileHandin,
   };
 
   return attempt(async () => {

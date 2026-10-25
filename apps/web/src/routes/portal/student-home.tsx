@@ -25,6 +25,7 @@ import {
   STUDENT_HOME,
   studentAssignmentPath,
 } from '@/constants';
+import { assignmentKind } from '@/lib/assignments';
 import { familyProgress, groupAssignments } from '@/lib/family-progress';
 import { formatDateTime } from '@/lib/format';
 import { firstName } from '@/lib/labels';
@@ -122,14 +123,14 @@ export default function StudentHomePage() {
   );
 }
 
-/** Open (paper homework), Start, or Continue. */
+/** Open (paper homework), Start, or Continue (online work and file hand-ins). */
 function actionLabel(item: FamilyAssignment): string {
-  if (item.questionCount === 0) return STUDENT_HOME.toDo.open;
+  if (assignmentKind(item) === 'paper') return STUDENT_HOME.toDo.open;
   return item.status === 'in_progress' ? STUDENT_HOME.toDo.continue : STUDENT_HOME.toDo.start;
 }
 
 function ToDoItem({ item }: { item: FamilyAssignment }) {
-  const isOnline = item.questionCount > 0;
+  const kind = assignmentKind(item);
 
   return (
     <Paper variant="outlined" sx={{ p: 3 }}>
@@ -145,7 +146,7 @@ function ToDoItem({ item }: { item: FamilyAssignment }) {
           </Typography>
           <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1, flexWrap: 'wrap' }}>
             <DueChip dueOn={item.dueOn} />
-            {isOnline && item.status === 'in_progress' && item.answeredCount !== null && (
+            {kind === 'online' && item.status === 'in_progress' && item.answeredCount !== null && (
               <Chip
                 size="small"
                 color="info"
@@ -153,7 +154,12 @@ function ToDoItem({ item }: { item: FamilyAssignment }) {
                 label={STUDENT_HOME.toDo.answered(item.answeredCount, item.questionCount)}
               />
             )}
-            {!isOnline && <Chip size="small" variant="outlined" label={STUDENT_HOME.toDo.paper} />}
+            {kind === 'paper' && (
+              <Chip size="small" variant="outlined" label={STUDENT_HOME.toDo.paper} />
+            )}
+            {kind === 'file_handin' && (
+              <Chip size="small" variant="outlined" label={STUDENT_HOME.toDo.fileHandin} />
+            )}
           </Stack>
         </Box>
         <Button variant="contained" component={RouterLink} to={studentAssignmentPath(item.id)}>

@@ -360,7 +360,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   6th upload refused. **Regression:** `family_portal.test.sql` and every other pgTAP file stay
   green (the family functions are dropped and recreated). Run:
   `pnpm db:reset && pnpm db:test && pnpm db:types`.
-- [ ] **T2.3 File hand-in in the web app.** Files: #12 `assignments.service.ts` (columns, mapping,
+- [x] **T2.3 File hand-in in the web app.** Files: #12 `assignments.service.ts` (columns, mapping,
   save), #14 `family-data.ts` (`is_file_handin`), #15 `types.ts`, #20–21 `lib/assignments.ts` +
   test (`assignmentKind`, `acceptsStudentWork`), #30 `AssignmentDialog.tsx`, #32
   `assignment-detail.tsx` (kind, no question editor, submissions table), #34 `student-home.tsx`,

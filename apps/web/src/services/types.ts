@@ -299,6 +299,8 @@ export type AssignmentSummary = {
   isPublished: boolean;
   /** Online work has questions; paper homework has none (R3b D6). */
   questionCount: number;
+  /** Online work with no questions: the student hands in files (ADR-0002). */
+  isFileHandin: boolean;
   /** Sum of the question marks, or maxMark for paper homework; null: feedback only. */
   totalMarks: number | null;
   /** Ids of students currently in the class. */
@@ -369,6 +371,8 @@ export type AssignmentInput = {
   instructions: string;
   dueOn: string | null;
   maxMark: number | null;
+  /** Can be set on a draft with no questions only; locked once published (ADR-0002). */
+  isFileHandin: boolean;
 };
 
 export type ResultInput = {
@@ -417,7 +421,8 @@ export type FamilyAssignment = {
   subject: string;
   dueOn: string | null;
   publishedAt: string | null;
-  questionCount: number; // 0: paper homework
+  questionCount: number; // 0: paper homework or a file hand-in
+  isFileHandin: boolean;
   /** Questions answered so far; null for parents (draft work stays private, FP2). */
   answeredCount: number | null;
   totalMarks: number | null;

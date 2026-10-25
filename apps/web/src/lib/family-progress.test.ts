@@ -19,6 +19,7 @@ function assignment(overrides: Partial<FamilyAssignment>): FamilyAssignment {
     dueOn: null,
     publishedAt: null,
     questionCount: 3,
+    isFileHandin: false,
     answeredCount: 0,
     totalMarks: 10,
     status: 'not_started',

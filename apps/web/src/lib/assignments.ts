@@ -2,6 +2,7 @@
 // form checks. The database enforces the same limits (R3a design §3, R3b §3).
 
 import { APP_CONFIG, ASSIGNMENT_LIMITS, ASSIGNMENT_VALIDATION } from '@/constants';
+import type { AssignmentKind } from '@/constants';
 import type { AssignmentInput, AssignmentSummary, ResultInput } from '@/services';
 
 import { toIsoDate } from './timetable';
@@ -21,6 +22,20 @@ export function dueState(dueOn: string | null, today: Date): DueState {
     (new Date(`${dueOn}T00:00:00`).getTime() - new Date(`${todayIso}T00:00:00`).getTime()) / DAY_MS,
   );
   return daysAway <= ASSIGNMENT_LIMITS.dueSoonDays ? 'soon' : 'later';
+}
+
+/** File hand-in (the flag), online (has questions) or paper homework (neither); ADR-0002. */
+export function assignmentKind(work: {
+  isFileHandin: boolean;
+  questionCount: number;
+}): AssignmentKind {
+  if (work.isFileHandin) return 'file_handin';
+  return work.questionCount > 0 ? 'online' : 'paper';
+}
+
+/** Students hand in online work and file hand-ins themselves; staff record paper homework. */
+export function acceptsStudentWork(kind: AssignmentKind): boolean {
+  return kind !== 'paper';
 }
 
 export type MarkingProgress = {

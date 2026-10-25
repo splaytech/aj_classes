@@ -116,6 +116,7 @@ export const STUDENT_HOME = {
     open: 'Open',
     answered: (answered: number, total: number) => `${answered} of ${total} answered`,
     paper: 'On paper: hand it in to your tutor',
+    fileHandin: 'Upload your work',
   },
   submitted: {
     heading: 'Waiting for marking',

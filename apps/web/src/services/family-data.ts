@@ -28,6 +28,7 @@ export type FamilyAssignmentRow = {
   is_late: boolean;
   mark: number | null;
   comment: string;
+  is_file_handin: boolean;
 };
 
 export type FamilyTimetableRow = {
@@ -64,6 +65,7 @@ export function toFamilyAssignment(row: FamilyAssignmentRow): FamilyAssignment {
     dueOn: row.due_on,
     publishedAt: row.published_at,
     questionCount: row.question_count,
+    isFileHandin: row.is_file_handin,
     answeredCount: row.answered_count,
     totalMarks: row.total_marks,
     status: row.status,
