@@ -4,6 +4,7 @@ import { WORK_FILE_LIMITS, WORK_FILES } from '@/constants';
 
 import {
   checkWorkFile,
+  downloadName,
   fileExtension,
   formatFileSize,
   prepareWorkFile,
@@ -179,5 +180,15 @@ describe('fileExtension', () => {
     expect(fileExtension('image/jpeg')).toBe('jpg');
     expect(fileExtension(DOCX)).toBe('docx');
     expect(fileExtension('application/pdf')).toBe('pdf');
+  });
+});
+
+describe('downloadName (Security item 2, S1)', () => {
+  it('uses the stored type’s extension, whatever the name says', () => {
+    expect(downloadName('answers.exe', 'application/pdf')).toBe('answers.pdf');
+    expect(downloadName('photo.HEIC', 'image/jpeg')).toBe('photo.jpg');
+    expect(downloadName('Worksheet.pdf', 'application/pdf')).toBe('Worksheet.pdf');
+    expect(downloadName('no-extension', DOCX)).toBe('no-extension.docx');
+    expect(downloadName('.hidden', 'application/pdf')).toBe('.hidden.pdf');
   });
 });

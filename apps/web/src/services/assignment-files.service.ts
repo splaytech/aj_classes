@@ -7,7 +7,7 @@
 // the other way round: the row goes first (the database refuses to delete a registered object),
 // then the object. Paths are built here only.
 
-import { fileExtension } from '@/lib/work-files';
+import { downloadName, fileExtension } from '@/lib/work-files';
 import { WORK_FILE_LIMITS } from '@/constants';
 
 import { toErrorKey } from './auth-errors';
@@ -41,16 +41,28 @@ function toAssignmentFile(row: FileRow): AssignmentFile {
   };
 }
 
+function storageStatusCode(error: unknown): string | undefined {
+  return (error as { statusCode?: string } | null)?.statusCode;
+}
+
 /**
- * Storage answers a refused upload with HTTP 400 and the real reason in the body's statusCode
+ * A refused upload. Storage answers with HTTP 400 and the real reason in the body's statusCode
  * (review-3 finding 8): "413" too large, "415" wrong type, "403" not allowed by the policies.
  */
-function storageErrorKey(error: unknown): ErrorKey {
-  const statusCode = (error as { statusCode?: string } | null)?.statusCode;
+function uploadErrorKey(error: unknown): ErrorKey {
+  const statusCode = storageStatusCode(error);
   if (statusCode === '413') return 'fileTooLarge';
   if (statusCode === '415') return 'fileType';
   if (statusCode) return 'fileNotAllowed';
   return toErrorKey(error); // no answer at all: usually the connection
+}
+
+/** A refused download link or removal: the file is gone ("404"), or the person may not. */
+function fileAccessErrorKey(error: unknown): ErrorKey {
+  const statusCode = storageStatusCode(error);
+  if (statusCode === '404') return 'notFound';
+  if (statusCode) return 'notAllowed';
+  return toErrorKey(error);
 }
 
 function newFilePath(folder: string, type: string): { fileId: string; path: string } {
@@ -74,8 +86,10 @@ async function uploadAndRegister(
 
     const uploaded = await supabase.storage
       .from(BUCKET)
-      .upload(path, file.blob, { contentType: file.type, upsert: false });
-    if (uploaded.error) return fail(storageErrorKey(uploaded.error));
+      // No caching: a student's photo shouldn't stay in a shared computer's browser cache
+      // after a download (Security item 2, S6). Storage would default to an hour.
+      .upload(path, file.blob, { contentType: file.type, upsert: false, cacheControl: '0' });
+    if (uploaded.error) return fail(uploadErrorKey(uploaded.error));
 
     const registered = await supabase.rpc(register, {
       target_assignment: assignmentId,
@@ -162,23 +176,30 @@ export async function removeMyUnfinishedUpload(upload: UnfinishedUpload): Promis
   return attempt(async () => {
     const supabase = await getSupabase();
     const { data, error } = await supabase.storage.from(BUCKET).remove([upload.path]);
-    if (error) return fail(storageErrorKey(error));
+    if (error) return fail(fileAccessErrorKey(error));
     // Storage reports a delete the policies refused as "nothing removed", not as an error.
     return data.length > 0 ? succeed() : fail('notAllowed');
   });
 }
 
 /**
- * A short-lived link that downloads the file under its own name (AC-2.11, AC-2.12). It is a
- * download, never shown as a page on our site.
+ * A short-lived link that downloads the file (AC-2.11, AC-2.12), never shown as a page on our
+ * site. The name ends in the extension of the type that was stored, whatever it was uploaded as,
+ * so "answers.exe" holding a PDF downloads as "answers.pdf" (Security item 2, S1).
  */
-export async function getFileDownloadUrl(path: string, fileName: string): Promise<Result<string>> {
+export async function getFileDownloadUrl(
+  path: string,
+  fileName: string,
+  mimeType: string,
+): Promise<Result<string>> {
   return attempt(async () => {
     const supabase = await getSupabase();
     const { data, error } = await supabase.storage
       .from(BUCKET)
-      .createSignedUrl(path, WORK_FILE_LIMITS.downloadLinkSeconds, { download: fileName });
-    if (error) return fail(storageErrorKey(error));
+      .createSignedUrl(path, WORK_FILE_LIMITS.downloadLinkSeconds, {
+        download: downloadName(fileName, mimeType),
+      });
+    if (error) return fail(fileAccessErrorKey(error));
     return succeed(data.signedUrl);
   });
 }

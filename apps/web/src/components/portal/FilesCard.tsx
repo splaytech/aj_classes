@@ -148,7 +148,7 @@ export function FilesCard({
 
   async function download(file: AssignmentFile) {
     await downloadAction.run(async () => {
-      const link = await getFileDownloadUrl(file.path, file.name);
+      const link = await getFileDownloadUrl(file.path, file.name, file.mimeType);
       if (link.ok) window.location.assign(link.data); // the link itself is never shown
       return link;
     });

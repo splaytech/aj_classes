@@ -237,7 +237,11 @@ describe('FilesCard', () => {
 
     await user().click(screen.getByRole('button', { name: 'Download Worksheet.pdf' }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith('https://signed.example/x'));
-    expect(getFileDownloadUrl).toHaveBeenCalledWith('a1/attachments/f1.pdf', 'Worksheet.pdf');
+    expect(getFileDownloadUrl).toHaveBeenCalledWith(
+      'a1/attachments/f1.pdf',
+      'Worksheet.pdf',
+      'application/pdf',
+    );
     expect(screen.queryByText('https://signed.example/x')).not.toBeInTheDocument();
   });
 });

@@ -116,6 +116,17 @@ export function formatFileSize(bytes: number): string {
   return WORK_FILES.sizeMb((bytes / MB).toFixed(1));
 }
 
+/**
+ * The name a file downloads under: its own name with the extension of the type that was stored
+ * (Security item 2, S1), so the extension always matches what's inside.
+ */
+export function downloadName(name: string, mimeType: string): string {
+  const dot = name.lastIndexOf('.');
+  const base = dot > 0 ? name.slice(0, dot) : name;
+  const extension = fileExtension(mimeType);
+  return extension ? `${base}.${extension}` : base;
+}
+
 /** The extension for a stored type, used in the storage path ('jpg', 'png', 'webp', 'pdf', 'docx'). */
 export function fileExtension(type: string): string {
   const byType: Record<string, string> = WORK_FILE_LIMITS.extensionsByType;
