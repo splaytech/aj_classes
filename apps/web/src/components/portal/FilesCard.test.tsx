@@ -229,6 +229,29 @@ describe('FilesCard', () => {
     expect(onRemove).toHaveBeenCalledWith(storedFile());
   });
 
+  it('drops a file removed in the same visit it was uploaded, with no ghost row (BUG-12)', async () => {
+    const onAdd = vi.fn(async () => added('new-9'));
+    const onRemove = vi.fn(async () => ({ ok: true as const, data: undefined }));
+    const props = { title: 'Files', emptyText: 'None', onAdd, onRemove, onChanged: vi.fn() };
+    const uploadedFile = storedFile({ id: 'new-9', name: 'essay.docx' });
+    const { rerender } = render(<FilesCard {...props} files={[]} />);
+
+    await user().upload(screen.getByLabelText(WORK_FILES.add), pdf('essay.docx'));
+    expect(await screen.findByText(WORK_FILES.uploaded)).toBeInTheDocument();
+    rerender(<FilesCard {...props} files={[uploadedFile]} />); // the page reloads the list
+
+    await user().click(screen.getByRole('button', { name: 'Remove essay.docx' }));
+    await user().click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: WORK_FILES.remove }),
+    );
+    await waitFor(() => expect(onRemove).toHaveBeenCalledWith(uploadedFile));
+    rerender(<FilesCard {...props} files={[]} />); // reloaded again, without it
+
+    expect(screen.queryByText('essay.docx')).not.toBeInTheDocument();
+    expect(screen.queryByText(WORK_FILES.uploaded)).not.toBeInTheDocument();
+    expect(screen.getByText('None')).toBeInTheDocument();
+  });
+
   it('lists an unfinished upload with Remove', async () => {
     const onRemoveUnfinished = vi.fn(async () => ({ ok: true as const, data: undefined }));
     const upload = { path: 'a1/submissions/s1/x.pdf', size: 2048, createdAt: '' };

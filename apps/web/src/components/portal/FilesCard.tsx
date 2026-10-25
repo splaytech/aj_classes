@@ -168,8 +168,19 @@ export function FilesCard({
       removing.kind === 'file' ? onRemove?.(removing.file) : onRemoveUnfinished?.(removing.upload);
     if (!request) return;
     const removed = await removeAction.run(() => request);
+    if (removed && removing.kind === 'file') forgetUploaded(removing.file.id);
     setRemoving(null);
     if (removed) onChanged?.();
+  }
+
+  /**
+   * Drops this visit's "Uploaded" entry for a file that's now removed. Otherwise it shows again
+   * as a ghost row once the reloaded list no longer has the file (BUG-12).
+   */
+  function forgetUploaded(fileId: string) {
+    setPending((current) =>
+      current.filter((item) => !(item.state.kind === 'uploaded' && item.state.fileId === fileId)),
+    );
   }
 
   const removingName = removing?.kind === 'file' ? removing.file.name : WORK_FILES.unfinishedName;
