@@ -369,7 +369,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   File hand-in draft, switch locked once published (AC-2.2); student home shows "Upload your
   work"; existing student and parent assignment pages still load. Run:
   `pnpm --filter web exec vitest run src/lib/assignments.test.ts && pnpm typecheck`.
-- [ ] **T2.4 File checks and photo compression.** Files: #22–23 `lib/work-files.ts` + test, #24–25
+- [x] **T2.4 File checks and photo compression.** Files: #22–23 `lib/work-files.ts` + test, #24–25
   `lib/photo.ts` (`fitWithin`, `prepareWorkPhoto`, `canvasToBlob` quality) + `photo.test.ts`, #37
   `WORK_FILE_LIMITS`, #38–39 `files.constants.ts` + export, #40 `error.constants.ts`, #18–19
   `auth-errors.ts` + test. Tests: `work-files.test.ts` (AC-2.4 types, empty-type `.docx`, 6th file,

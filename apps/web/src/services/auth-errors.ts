@@ -98,6 +98,15 @@ const ERROR_KEYS_BY_OWN_KEY: Record<string, ErrorKey> = {
   answer_too_long: 'answerTooLong',
   not_online: 'notOnline',
   invalid_input: 'invalidInput',
+  // Homework files (item 2)
+  file_type: 'fileType',
+  file_too_large: 'fileTooLarge',
+  files_too_large: 'filesTooLarge',
+  too_many_files: 'tooManyFiles',
+  file_missing: 'fileMissing',
+  no_files: 'noFiles',
+  file_handin_has_questions: 'fileHandinHasQuestions',
+  file_handin_has_no_questions: 'fileHandinNoQuestions',
   // Setup form (invite-onboarding)
   not_invited: 'notInvited',
   password_not_set: 'passwordNotSet',

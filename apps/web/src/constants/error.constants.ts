@@ -1,7 +1,14 @@
 // Every error and validation message shown to users.
 
 import { BUSINESS } from './business.constants';
-import { AUTH_LIMITS, FORM_LIMITS, PHOTO_LIMITS, PROFILE_LIMITS } from './app.constants';
+import {
+  AUTH_LIMITS,
+  FORM_LIMITS,
+  PHOTO_LIMITS,
+  PROFILE_LIMITS,
+  WORK_FILE_LIMITS,
+} from './app.constants';
+import { WORK_FILES } from './files.constants';
 
 export const VALIDATION = {
   nameRequired: 'Please enter your name.',
@@ -79,6 +86,16 @@ export const PORTAL_ERRORS = {
   alreadySubmitted: 'This work has already been submitted, so answers can’t change.',
   answerTooLong: 'That answer is too long. Please shorten it.',
   notOnline: 'This assignment is handed in on paper.',
+  // Homework files (item 2)
+  fileType: WORK_FILES.errors.type,
+  fileTooLarge: 'This file is too large.',
+  filesTooLarge: WORK_FILES.errors.totalTooLarge,
+  tooManyFiles: WORK_FILES.errors.tooMany,
+  fileMissing: 'The upload didn’t finish. Please try again.',
+  fileNotAllowed: `This file can’t be added here. The work may already be handed in, or it has ${WORK_FILE_LIMITS.maxFiles} files.`,
+  noFiles: WORK_FILES.needsOneFile,
+  fileHandinHasQuestions: 'Remove the questions first: a file hand-in has none.',
+  fileHandinNoQuestions: 'A file hand-in can’t have questions.',
   // Setup form (invite-onboarding design)
   inviteExpired:
     'This invitation link has expired. Please contact your AJ Classes administrator to request a new invite.',

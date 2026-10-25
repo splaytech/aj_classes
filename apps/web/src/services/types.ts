@@ -309,6 +309,23 @@ export type AssignmentSummary = {
   statuses: { studentId: string; status: ResultStatus }[];
 };
 
+/** A file on an assignment (ADR-0003). studentId null: a tutor attachment. */
+export type AssignmentFile = {
+  id: string;
+  path: string;
+  name: string;
+  size: number;
+  mimeType: string;
+  createdAt: string;
+  studentId: string | null;
+};
+
+/** A student's own upload that never got registered (tab closed mid-way); shown with Remove. */
+export type UnfinishedUpload = { path: string; size: number; createdAt: string };
+
+/** A file ready to upload: photos already shrunk and re-encoded as JPEG. */
+export type PreparedFile = { blob: Blob; name: string; type: string };
+
 export type AssignmentResult = {
   studentId: string;
   status: ResultStatus;
