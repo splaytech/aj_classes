@@ -185,7 +185,7 @@ try {
     first.status === 200,
     JSON.stringify(first),
   );
-  const registered = await register(firstPath, '<b>Working</b>.pdf');
+  const registered = await register(firstPath, '<img src=x onerror=alert(1)>Working.pdf');
   check(
     'The student registers it',
     registered.status === 200 && registered.json === firstPath.split('/').pop().split('.')[0],
@@ -240,7 +240,7 @@ try {
     JSON.stringify(claims),
   );
   const downloaded = await fetch(
-    `${API}/storage/v1${signedUrl}&download=${encodeURIComponent('<b>Working</b>.pdf')}`,
+    `${API}/storage/v1${signedUrl}&download=${encodeURIComponent('<img src=x onerror=alert(1)>Working.pdf')}`,
   );
   const disposition = downloaded.headers.get('content-disposition') ?? '';
   check(
@@ -248,6 +248,35 @@ try {
     downloaded.status === 200 && disposition.startsWith('attachment'),
     disposition,
   );
+
+  // --- S6: uploaded as the web app does (cacheControl '0'), a download isn't cached for an hour
+  const uncachedPath = newPath(submissions, 'pdf');
+  const uncached = await client.storage
+    .from(BUCKET)
+    .upload(uncachedPath, new Blob([pdfBytes()], { type: 'application/pdf' }), {
+      contentType: 'application/pdf',
+      upsert: false,
+      cacheControl: '0',
+    });
+  const uncachedLink = await client.storage
+    .from(BUCKET)
+    .createSignedUrl(uncachedPath, 60, { download: 'x.pdf' });
+  const uncachedDownload = await fetch(uncachedLink.data?.signedUrl ?? '');
+  const cacheControl = uncachedDownload.headers.get('cache-control') ?? '';
+  // The local signed route sends no Cache-Control at all, so the stored setting is what tells
+  // them apart here (a default upload stores max-age=3600). Hosted headers: a release check.
+  const storedCacheControl = sql(
+    `select metadata->>'cacheControl' from storage.objects where name = '${uncachedPath}'`,
+  );
+  check(
+    'A file uploaded with cacheControl 0 is stored as max-age=0 and downloads without max-age=3600 (Security S6)',
+    !uncached.error &&
+      uncachedDownload.status === 200 &&
+      storedCacheControl === 'max-age=0' &&
+      !cacheControl.includes('max-age=3600'),
+    `stored: ${storedCacheControl}; header: ${cacheControl}`,
+  );
+  await removeObject(student, uncachedPath);
 
   // --- Carry-over 3 (sequential): Storage refuses a 6th object in the folder -------------------
   const extras = [];
