@@ -65,6 +65,15 @@ function fileAccessErrorKey(error: unknown): ErrorKey {
   return toErrorKey(error);
 }
 
+/**
+ * The bytes to upload, carrying the type they'll be stored as. storage-js sends a Blob as
+ * multipart form data and ignores `contentType`, so a .docx or .pdf the system gave no type
+ * would reach Storage typeless and be refused (BUG-11).
+ */
+function typedBody(file: PreparedFile): Blob {
+  return file.blob.type === file.type ? file.blob : new Blob([file.blob], { type: file.type });
+}
+
 function newFilePath(folder: string, type: string): { fileId: string; path: string } {
   const fileId = crypto.randomUUID();
   return { fileId, path: `${folder}/${fileId}.${fileExtension(type)}` };
@@ -88,7 +97,11 @@ async function uploadAndRegister(
       .from(BUCKET)
       // No caching: a student's photo shouldn't stay in a shared computer's browser cache
       // after a download (Security item 2, S6). Storage would default to an hour.
-      .upload(path, file.blob, { contentType: file.type, upsert: false, cacheControl: '0' });
+      .upload(path, typedBody(file), {
+        contentType: file.type,
+        upsert: false,
+        cacheControl: '0',
+      });
     if (uploaded.error) return fail(uploadErrorKey(uploaded.error));
 
     const registered = await supabase.rpc(register, {
@@ -196,11 +209,12 @@ export async function getFileDownloadUrl(
     const supabase = await getSupabase();
     const { data, error } = await supabase.storage
       .from(BUCKET)
-      .createSignedUrl(path, WORK_FILE_LIMITS.downloadLinkSeconds, {
-        download: downloadName(fileName, mimeType),
-      });
+      .createSignedUrl(path, WORK_FILE_LIMITS.downloadLinkSeconds);
     if (error) return fail(fileAccessErrorKey(error));
-    return succeed(data.signedUrl);
+    // The name is added here, encoded once: storage-js 2.117.2's own `download` option encodes
+    // it twice, so "Aarav’s…" downloaded as "Aarav%E2%80%99s…" (BUG-10).
+    const name = encodeURIComponent(downloadName(fileName, mimeType));
+    return succeed(`${data.signedUrl}&download=${name}`);
   });
 }
 

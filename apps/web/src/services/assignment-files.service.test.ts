@@ -41,6 +41,29 @@ beforeEach(() => {
 });
 
 describe('uploads', () => {
+  const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+  it.each([
+    ['essay.docx', DOCX],
+    ['worksheet.pdf', 'application/pdf'],
+  ])(
+    'a typeless %s goes up carrying its prepared type, since storage-js ignores contentType (BUG-11)',
+    async (name, type) => {
+      const typeless = new File(['bytes'], name, { type: '' });
+      expect(typeless.type).toBe('');
+      await addMyWorkFile('a1', 's1', { blob: typeless, name, type });
+      const body = fake.upload.mock.calls[0]?.[1] as Blob;
+      expect(body.type).toBe(type);
+      expect(body.size).toBe(typeless.size);
+      expect(await body.text()).toBe('bytes');
+    },
+  );
+
+  it('sends a blob that already has its type as it is', async () => {
+    await addMyWorkFile('a1', 's1', pdf);
+    expect(fake.upload.mock.calls[0]?.[1]).toBe(pdf.blob);
+  });
+
   it('upload with no caching (Security item 2, S6)', async () => {
     await addMyWorkFile('a1', 's1', pdf);
     expect(fake.upload).toHaveBeenCalledWith(
@@ -96,17 +119,35 @@ describe('download links and removal never blame "already handed in" (review-5 f
   });
 });
 
-describe('download name (Security item 2, S1)', () => {
+const SIGNED =
+  'http://127.0.0.1:55321/storage/v1/object/sign/assignment-files/a1/f.pdf?token=abc.def';
+
+/** The `download` parameter as Storage will read it: decoded exactly once. */
+function downloadParameter(url: string): string | null {
+  return new URL(url).searchParams.get('download');
+}
+
+describe('download name (Security item 2, S1; BUG-10)', () => {
+  beforeEach(() => {
+    fake.createSignedUrl.mockResolvedValue({ data: { signedUrl: SIGNED }, error: null });
+  });
+
   it('ends in the stored type’s extension, so an .exe holding a PDF downloads as .pdf', async () => {
-    fake.createSignedUrl.mockResolvedValue({ data: { signedUrl: 'https://x' }, error: null });
-    expect(
-      await getFileDownloadUrl('a1/submissions/s1/f.pdf', 'answers.exe', 'application/pdf'),
-    ).toEqual({
-      ok: true,
-      data: 'https://x',
-    });
-    expect(fake.createSignedUrl).toHaveBeenCalledWith('a1/submissions/s1/f.pdf', 60, {
-      download: 'answers.pdf',
-    });
+    const link = await getFileDownloadUrl(
+      'a1/submissions/s1/f.pdf',
+      'answers.exe',
+      'application/pdf',
+    );
+    expect(link.ok && downloadParameter(link.data)).toBe('answers.pdf');
+    // storage-js's own `download` option encodes the name twice, so it isn't used (BUG-10).
+    expect(fake.createSignedUrl).toHaveBeenCalledWith('a1/submissions/s1/f.pdf', 60);
+  });
+
+  it('keeps a non-ASCII name intact, encoded once (BUG-10)', async () => {
+    const name = 'Aarav’s working – Q1 ✓.pdf';
+    const link = await getFileDownloadUrl('a1/submissions/s1/f.pdf', name, 'application/pdf');
+    expect(link.ok && link.data.startsWith(`${SIGNED}&download=`)).toBe(true);
+    expect(link.ok && downloadParameter(link.data)).toBe(name);
+    expect(link.ok && link.data).not.toContain('%25'); // no second encoding of a "%"
   });
 });
