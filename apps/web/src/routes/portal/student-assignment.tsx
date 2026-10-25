@@ -17,12 +17,11 @@ import {
   FileHandInForm,
   FilesCard,
   LoadError,
-  MyFilesCard,
   NotFoundPanel,
+  OnlineWorkForm,
   PageHeader,
   ResultsCard,
   SectionCard,
-  SolveForm,
 } from '@/components/portal';
 import {
   FAMILY_STATUS_LABELS,
@@ -117,10 +116,7 @@ export default function StudentAssignmentPage() {
         )}
 
         {canAnswer && (
-          <>
-            <MyFilesCard view={view} emptyText={WORK_FILES.noFilesYet} onChanged={refresh} />
-            <SolveForm view={view} onHandedIn={handleHandedIn} />
-          </>
+          <OnlineWorkForm view={view} onChanged={refresh} onHandedIn={handleHandedIn} />
         )}
         {canUpload && (
           <FileHandInForm view={view} onChanged={refresh} onHandedIn={handleHandedIn} />

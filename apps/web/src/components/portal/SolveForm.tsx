@@ -34,9 +34,11 @@ type Answer = Pick<FamilyQuestion, 'selectedOption' | 'response'>;
 type SolveFormProps = {
   view: FamilyAssignmentView;
   onHandedIn: (status: FamilyStatus) => void;
+  /** True while the student's files are uploading or being removed (item 2). */
+  filesBusy?: boolean;
 };
 
-export function SolveForm({ view, onHandedIn }: SolveFormProps) {
+export function SolveForm({ view, onHandedIn, filesBusy = false }: SolveFormProps) {
   const [answers, setAnswers] = useState<Record<string, Answer>>(() =>
     Object.fromEntries(
       view.questions.map((question) => [
@@ -133,7 +135,7 @@ export function SolveForm({ view, onHandedIn }: SolveFormProps) {
         <Button
           variant="contained"
           size="large"
-          disabled={submitAction.busy}
+          disabled={submitAction.busy || filesBusy}
           onClick={() => setConfirming(true)}
         >
           {submitAction.busy ? SOLVE_PAGE.submitting : SOLVE_PAGE.submit}

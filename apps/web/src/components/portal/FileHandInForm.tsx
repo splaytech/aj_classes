@@ -1,5 +1,7 @@
 // A student's file hand-in (item 2, AC-2.3, AC-2.6): their files, then Hand in, which asks
 // first and needs at least one file. Handing in locks the files (the database refuses changes).
+// Online work gets the same files card next to its answers (OnlineWorkForm). In both, Hand in
+// waits while a file is uploading or being removed, so nothing is left behind half-way.
 
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -21,6 +23,7 @@ import type { FamilyAssignmentView } from '@/services';
 
 import { ConfirmDialog } from './ConfirmDialog';
 import { FilesCard } from './FilesCard';
+import { SolveForm } from './SolveForm';
 
 type FileHandInFormProps = {
   view: FamilyAssignmentView;
@@ -31,8 +34,7 @@ type FileHandInFormProps = {
 export function FileHandInForm({ view, onChanged, onHandedIn }: FileHandInFormProps) {
   const submitAction = usePortalAction();
   const [confirming, setConfirming] = useState(false);
-  // Handing in while a file is still uploading would leave that upload behind (review-5 item 4).
-  const [uploading, setUploading] = useState(false);
+  const [filesBusy, setFilesBusy] = useState(false);
   const hasFiles = view.files.length > 0;
 
   async function handIn() {
@@ -51,7 +53,7 @@ export function FileHandInForm({ view, onChanged, onHandedIn }: FileHandInFormPr
       <MyFilesCard
         view={view}
         onChanged={onChanged}
-        onBusyChange={setUploading}
+        onBusyChange={setFilesBusy}
         emptyText={WORK_FILES.noFilesYet}
       />
 
@@ -60,7 +62,7 @@ export function FileHandInForm({ view, onChanged, onHandedIn }: FileHandInFormPr
         <Button
           variant="contained"
           size="large"
-          disabled={!hasFiles || uploading || submitAction.busy}
+          disabled={!hasFiles || filesBusy || submitAction.busy}
           onClick={() => setConfirming(true)}
         >
           {submitAction.busy ? SOLVE_PAGE.submitting : SOLVE_PAGE.submit}
@@ -82,6 +84,28 @@ export function FileHandInForm({ view, onChanged, onHandedIn }: FileHandInFormPr
         onClose={() => setConfirming(false)}
       />
     </Stack>
+  );
+}
+
+type OnlineWorkFormProps = {
+  view: FamilyAssignmentView;
+  onChanged: () => void;
+  onHandedIn: (status: FamilyStatus) => void;
+};
+
+/** Online work still to do: optional files, then the answers and Hand in. */
+export function OnlineWorkForm({ view, onChanged, onHandedIn }: OnlineWorkFormProps) {
+  const [filesBusy, setFilesBusy] = useState(false);
+  return (
+    <>
+      <MyFilesCard
+        view={view}
+        onChanged={onChanged}
+        onBusyChange={setFilesBusy}
+        emptyText={WORK_FILES.noFilesYet}
+      />
+      <SolveForm view={view} onHandedIn={onHandedIn} filesBusy={filesBusy} />
+    </>
   );
 }
 
