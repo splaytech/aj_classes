@@ -311,3 +311,47 @@ state, with the local post. Full check, with the local exports → exit 0.
 - `service_role` still has `EXECUTE` on `assignment_storage_objects`.
 - Cron: both jobs active.
 - Dev server: stopped.
+
+## 10. Round 3 (gate bugs)
+
+Gate round 1 scored 120/122 (TSR-item-2). These are the three bugs it raised.
+
+| Bug | Fix | Proof |
+|---|---|---|
+| BUG-11 (major, E-42): a `.docx` or `.pdf` with an empty browser type was refused by Storage | `assignment-files.service.ts` `typedBody()`: when the blob's own type differs from the prepared type, it is re-wrapped as `new Blob([blob], { type })` before `upload`. storage-js 2.117.2 sends a Blob as form data and ignores `contentType`. Blobs that already carry their type (photos, most files) are sent as they are | Unit (+3): for a typeless `.docx` and `.pdf`, the body passed to `upload` has `.type` equal to the prepared type, with the same size and bytes; a typed blob is passed through unchanged. Chrome, picked through `DataTransfer` with `File.type === ''` checked before `change`: both upload and register. The register would have refused an empty or unlisted type, so Storage recorded the right one |
+| BUG-10 (minor, E-49): non-ASCII names downloaded percent-escaped | `getFileDownloadUrl` signs **without** storage-js's `download` option (2.117.2 encodes it twice: `URLSearchParams`, then `encodeURI` over the whole URL; confirmed in `dist/index.mjs`). It then appends `&download=${encodeURIComponent(downloadName(…))}` to the signed URL itself. No dependency change and no `node_modules` patch | Unit (+1 new, 1 changed): `Aarav’s working – Q1 ✓.pdf` decodes once to exactly that name, with no `%25` in the URL. Chrome: `suggestedFilename()` is `Aarav’s working – Q1 ✓.pdf` |
+| BUG-12 (minor): a file removed in the same visit it was uploaded came back as a ghost "name · Uploaded" row | `FilesCard` `confirmRemove`: on a successful removal it also drops this visit's "uploaded" pending entry for that file id (`forgetUploaded`). The student's card and the tutor's Attachments card share `FilesCard` | `FilesCard.test` (+1): upload, list reloaded with the file, remove, list reloaded without it → no row, no "Uploaded", the empty text shows. A mutation that drops the call fails it. Chrome: no ghost row on the student card or the tutor's Attachments card (two files added, one removed) |
+
+**`[ASSUMPTION]`s:**
+- The signed URL storage-js returns always has a `?token=…` query, so the name is appended with `&`. That is storage-js's own behaviour, and the unit test uses that URL shape.
+- BUG-10 and BUG-11 changed the same two files, so they share one commit. BUG-12 has its own.
+
+**Not verified:**
+- The BUG-10 and BUG-11 behaviour on hosted Storage. The local storage-api is v1.80.2; hosted may differ.
+- Edge or Safari's handling of the `download` name. Chrome only.
+
+**Commits:**
+1. `53a08e7` BUG-11 + BUG-10
+2. `a318c40` BUG-12
+3. This section (docs commit)
+
+Staged by file name. `TSR-item-2.md`, `bugs/BUG-*.md` and `docs/test-reports/**` are not in any of these commits.
+
+**Checks.** No SQL changed, so there was no reset. Full check, with the local exports → exit 0.
+
+| Step | Result |
+|---|---|
+| `test` | 55 files, 476 tests |
+| Production build | Pass; 0 hosted refs in the built JS |
+| Bundle check | `done` |
+| `db:test` | 14 files, 612 tests, PASS |
+| `test:functions` | 209 `ok`, 0 failed: account-admin 49, leads 30, notifications 90, assignment-files 40 |
+| E2E | 9/9, 0 `e2e-%` rows left |
+
+The browser checks this round were scripted in Chrome (`pw/r3.mjs` in the scratchpad), on two temporary assignments that were then removed.
+
+**Local state:**
+- Database: seed plus the local post.
+- Bucket: empty.
+- Cron: both jobs active.
+- Dev server: stopped.
