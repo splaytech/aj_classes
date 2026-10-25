@@ -79,6 +79,72 @@ export type Database = {
           },
         ];
       };
+      assignment_files: {
+        Row: {
+          assignment_id: string;
+          byte_size: number;
+          created_at: string;
+          file_name: string;
+          id: string;
+          mime_type: string;
+          storage_path: string;
+          student_id: string | null;
+          uploaded_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          byte_size: number;
+          created_at?: string;
+          file_name: string;
+          id: string;
+          mime_type: string;
+          storage_path: string;
+          student_id?: string | null;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          assignment_id?: string;
+          byte_size?: number;
+          created_at?: string;
+          file_name?: string;
+          id?: string;
+          mime_type?: string;
+          storage_path?: string;
+          student_id?: string | null;
+          uploaded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'assignment_files_assignment_id_fkey';
+            columns: ['assignment_id'];
+            isOneToOne: false;
+            referencedRelation: 'assignments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'assignment_files_assignment_id_student_id_fkey';
+            columns: ['assignment_id', 'student_id'];
+            isOneToOne: false;
+            referencedRelation: 'assignment_results';
+            referencedColumns: ['assignment_id', 'student_id'];
+          },
+          {
+            foreignKeyName: 'assignment_files_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'assignment_files_uploaded_by_fkey';
+            columns: ['uploaded_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       assignment_questions: {
         Row: {
           assignment_id: string;
@@ -200,6 +266,7 @@ export type Database = {
           due_on: string | null;
           id: string;
           instructions: string;
+          is_file_handin: boolean;
           max_mark: number | null;
           published_at: string | null;
           status: string;
@@ -214,6 +281,7 @@ export type Database = {
           due_on?: string | null;
           id?: string;
           instructions?: string;
+          is_file_handin?: boolean;
           max_mark?: number | null;
           published_at?: string | null;
           status?: string;
@@ -227,6 +295,7 @@ export type Database = {
           due_on?: string | null;
           id?: string;
           instructions?: string;
+          is_file_handin?: boolean;
           max_mark?: number | null;
           published_at?: string | null;
           status?: string;
@@ -808,6 +877,7 @@ export type Database = {
         Returns: undefined;
       };
       am_i_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      assignment_storage_objects: { Args: { target_assignment: string }; Returns: string[] };
       complete_onboarding: {
         Args: {
           accepts_terms?: boolean;
@@ -861,6 +931,7 @@ export type Database = {
           class_name: string;
           comment: string;
           due_on: string;
+          is_file_handin: boolean;
           is_late: boolean;
           mark: number;
           published_at: string;
@@ -910,6 +981,11 @@ export type Database = {
         };
         Returns: undefined;
       };
+      staff_register_attachment: {
+        Args: { display_name: string; object_path: string; target_assignment: string };
+        Returns: string;
+      };
+      staff_remove_attachment: { Args: { target_file: string }; Returns: string };
       student_assignment: { Args: { target: string }; Returns: Json };
       student_assignments: {
         Args: Record<PropertyKey, never>;
@@ -919,6 +995,7 @@ export type Database = {
           class_name: string;
           comment: string;
           due_on: string;
+          is_file_handin: boolean;
           is_late: boolean;
           mark: number;
           published_at: string;
@@ -931,6 +1008,11 @@ export type Database = {
           total_marks: number;
         }[];
       };
+      student_register_file: {
+        Args: { display_name: string; object_path: string; target_assignment: string };
+        Returns: string;
+      };
+      student_remove_file: { Args: { target_file: string }; Returns: string };
       student_save_answer: {
         Args: {
           answer_text?: string;

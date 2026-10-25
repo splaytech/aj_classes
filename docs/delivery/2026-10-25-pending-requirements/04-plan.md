@@ -349,7 +349,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   questions guards), AC-2.8 (staff Submitted/Marked on a file hand-in → `invalid_status`). The
   family functions are untouched here, so the full pgTAP suite stays green. Run:
   `pnpm db:reset && pnpm db:test`.
-- [ ] **T2.2 Table, bucket, storage policies, RPCs, submit rule and family functions (DB).**
+- [x] **T2.2 Table, bucket, storage policies, RPCs, submit rule and family functions (DB).**
   Files: #1 steps 4–11 in order (steps 10 `student_submit` and 11 `assignment_view` both read the
   step 4 table) + remaining step 12 grants; #2 more cases; #17 `database.types.ts`. Tests: AC-2.1
   (5 attachments, 6th `too_many_files`, tutor 2 `not_found`), AC-2.3 (first register → in
