@@ -35,7 +35,7 @@ review round):
 11. E-48: `image/svg+xml` moved before the 5-file step; `<p1>` checked and removed straight after the 2 × 10 MB step (#3).
 12. E-55, E-59, §4 #1, §5 #1: synthetic photos, PASS or FAIL, never N/A (#1, ruling a).
 13. E-62: self-contained, with its own hand-in; records the Remove message for S4 (#10, #17).
-14. E-63: Hand in disabled while uploading (`7a90c98`), not clicked (#7).
+14. E-63: Hand in disabled while uploading (`7a90c98`), not clicked; known non-bug 13 reworded to match (#7).
 15. E-79, E-80: moved into phase 7 straight after E-71; `reset_work` dropped from E-80 (#2).
 16. E-88: pass rule per ruling (b); §5 #3 closed (#13).
 17. §6: watch points 1–4 closed by the fix commits; only E-54's remains (#7, #12, #13).
@@ -303,8 +303,8 @@ Names with control or bidi characters (E-113) can't be made safely as files on d
 12. Hot reload logs `[react-router:hmr] No module update found` after source edits. Clear the
     console first.
 13. D12: for a moment after "Handed in!", the form is still on screen. A file added in that moment
-    is refused by the database (`already_submitted`). E-63 tests a different thing: a file that is
-    **already uploading** when Hand in is clicked.
+    is refused by the database (`already_submitted`). E-63 tests a different thing: Hand in is held
+    back while a file is **already uploading** (`7a90c98`).
 14. "Still over 2 MB after shrinking" can't be produced by a real image in Chromium: the worst
     case measured 1.74 MB at 2000 px and quality 0.8. That browser message is covered by the
     unit tests (mocked) and the server rule by the API (E-48).
@@ -466,11 +466,11 @@ actor is refused (`"403"`, or 401 for anon):
 
 | ID | AC | Area | Case | Steps | Expected (measurable) | Mode |
 |---|---|---|---|---|---|---|
-| E-55 | 2.5 | Stored size | Three 12 MP photos are stored at ≤ 2 MB | Clean start. As `student@` pick `photo-1.jpg`, `photo-2.jpg`, `photo-3.jpg` together. `objs $UPLOAD/`. Download each stored file through the app to `$SCR/dl/`; `node $SCR/tools/probe-bitmap.mjs $SCR/dl/*`. Screenshot the card | Each stored size **≤ 2097152 B** (expect ≈ 0.45–0.6 MB, §1 table); type `image/jpeg`; dimensions 2000 × 1500, 2000 × 1500, 1500 × 2000; names `photo-1.jpg` …. The TSR records a table: name, size as picked, size stored, dimensions, and the 3-photo total (AC-2.5's "≈ 3–6 MB" estimate is for real photos; record the difference). `[ASSUMPTION]` synthetic: see S1 / E-59 | D, SQL |
+| E-55 | 2.5 | Stored size | Three 12 MP photos are stored at ≤ 2 MB | Clean start. As `student@` pick `photo-1.jpg`, `photo-2.jpg`, `photo-3.jpg` together. `objs $UPLOAD/`. Download each stored file through the app to `$SCR/dl/`; `node $SCR/tools/probe-bitmap.mjs $SCR/dl/*`. Screenshot the card | Each stored size **≤ 2097152 B** (expect ≈ 0.45–0.6 MB, §1 table); type `image/jpeg`; dimensions 2000 × 1500, 2000 × 1500, 1500 × 2000; names `photo-1.jpg` …. The TSR records a table: name, size as picked, size stored, dimensions, and the 3-photo total (AC-2.5's "≈ 3–6 MB" estimate is for real photos; record the difference). `[ASSUMPTION]` synthetic photos (ruling a); E-59 repeats the check as a gate case | D, SQL |
 | E-56 | 2.5, 2.4 | Location data | EXIF and GPS are stripped | From E-55: `node -e` scan of the first 64 KB of the original and the stored `photo-1.jpg` for `Exif\0\0` and the GPS IFD tag bytes (`0x8825`); also the stored file's total length vs. the APP1 marker `FFE1` count | Original: `Exif` **1**, GPS pointer present. Stored: `Exif` **0**, no `FFE1` segment, no GPS bytes | Repo |
 | E-57 | 2.5 | Rotation | A photo taken upright stays upright | Clean start. Pick `photo-rotated.jpg`; download the stored file; `probe-bitmap.mjs` and `sips -g pixelWidth -g pixelHeight` on it | Stored **1500 × 2000** (portrait: the camera's rotation applied before re-encoding, `createImageBitmap` default). 2000 × 1500 would mean the photo is stored sideways: a bug (major for hand-written work) | D |
 | E-58 | 2.4, 2.5 | Other images | Small, PNG, WebP and worst case | Clean start. Pick `small.jpg`, `scan.png`, `photo.webp` (page-made), `noise-4000.jpg`, `noise-2000.jpg`. Download and probe each | `small` stored 1200 × 900 (not enlarged), re-encoded (no `Exif`). PNG and WebP stored as JPEG, 2000 × 1500. Both noise files uploaded and ≤ 2 MB (expect ≈ 1.36 / 1.74 MB); record sizes. Non-bug 14 explains why the "still over 2 MB" refusal isn't seen here | D |
-| E-59 | 2.5 | **For Saurabh (S1)** | Three real phone photos | Only if `$SCR/real/` has 3 photos from Saurabh: run E-55's steps on them, plus E-56 (real GPS) and E-57 (portrait photo) | Each stored ≤ 2 MB, no `Exif`, upright. Sizes recorded in the TSR. If S1 was declined: N/A by owner decision, recorded (not BLOCKED) | D |
+| E-59 | 2.5 | Three sample photos `[ASSUMPTION] synthetic` | AC-2.5's "three sample photos", on the synthetic set (ruling a) | Source: `$SCR/real/` if Saurabh supplied 3 photos (S1, optional), else `photo-1.jpg`, `photo-2.jpg` and `photo-rotated.jpg` from `$SCR/files`. Clean start; upload the three through the app; `objs $UPLOAD/`; download each stored file; E-56's `Exif` scan and `probe-bitmap.mjs` on each. Record which source was used | Each stored ≤ **2097152 B**; `Exif` **0** in each; each upright (long edge matches the source's orientation after EXIF rotation, e.g. `photo-rotated` → 1500 × 2000). **PASS or FAIL, never N/A.** Sizes recorded in the TSR | D, SQL |
 
 ### Phase 7 — hand-in, marking, parent view (D; `$UPLOAD`, clean start at E-60)
 
@@ -478,8 +478,8 @@ actor is refused (`"403"`, or 401 for anon):
 |---|---|---|---|---|---|---|
 | E-60 | 2.6 | Needs a file | Hand in needs at least 1 file | As `student@` on a clean `$UPLOAD`: read the Hand in button; API `student_submit $UPLOAD` | Button **disabled**, text under it "Add at least one file before you hand it in."; API → `no_files` (an error, not `submitted`); no result row created by the API call | D, API |
 | E-61 | 2.6 | Confirm and hand in | Hand in asks first, then locks; never auto-returns | Add `worksheet.pdf` and `photo-1.jpg`. Click Hand in: read the dialog; Cancel; `res`. Click again, confirm. `res`; `q "select submitted_at is not null from public.assignment_results …"`; `ob $UPLOAD`; `WORKER`; `res` again; student home | Dialog "Hand in your work?" + "You’re handing in 2 files. You can’t add or remove files after this."; Cancel → still `in_progress`. Confirm → "Handed in! Your tutor will mark it soon."; `submitted:-:-`, `t`; `ob` empty; after the worker still `submitted` (**never auto-returns**, 02 risk 1). Page: files read-only (0 Remove, 0 file inputs, Download works). Home: under "Waiting for marking", "Handed in <date>" | D, SQL |
-| E-62 | 2.6, 2.7 | Stale tab | A second tab can't change handed-in work | Before E-61's confirm, open tab B on the same page. After the hand-in, in tab B: Add files → a PDF; Remove on `worksheet.pdf` (confirm) | Add: the row shows "This file can’t be added here. The work may already be handed in, or it has 5 files."; 0 new objects, 0 new rows. Remove: an error shown (the `already_submitted` text), the file stays (rows 2). 0 uncaught `pageerror` | D |
-| E-63 | 2.6 | Hand in during an upload | Hand in while a file is still uploading | Clean start; add 1 PDF (Uploaded). Throttle uploads (`page.route` delaying `**/storage/v1/object/assignment-files/**` by 4 s), pick `pdf-9961472.pdf`, and while it shows "Uploading…" click Hand in and confirm. Wait 10 s. `rows`; `objs`; `q "select max(f.created_at) <= r.submitted_at from public.assignment_files f join public.assignment_results r using (assignment_id, student_id) where f.assignment_id='$UPLOAD'"` | **Pass if:** Hand in is disabled while an upload runs, **or** the late file is refused with a visible message (never "Uploaded") and no file is registered after `submitted_at` (`t`). Record the number of unregistered objects left. **> 0 is a minor bug**: after hand-in nobody can remove it (non-bug 3 covers stuck uploads, not ones the form let through) unless the team lead accepts it | D, SQL |
+| E-62 | 2.6, 2.7 | Stale tab | A second tab can't change handed-in work (self-contained, one script) | Clean start. As `student@` add `worksheet.pdf` and `photo-1.jpg` in tab A. Open tab B on the same page (both show 2 files). In tab A hand in (confirm). Then in tab B, without reloading: Add files → a PDF; Remove on `worksheet.pdf` (confirm). `rows $UPLOAD`; `nobj $UPLOAD/` | Add: the row shows "This file can’t be added here. The work may already be handed in, or it has 5 files."; 0 new objects, 0 new rows. Remove: an error shown, the file stays (rows 2). Record the Remove message for S4: expected `alreadySubmitted`, "This work has already been submitted, so answers can’t change.". 0 uncaught `pageerror`. `reset_work $UPLOAD` at the end | D |
+| E-63 | 2.6 | Hand in during an upload | Hand in is held back while a file uploads (`7a90c98`) | Clean start; add 1 PDF (Uploaded). Throttle uploads (`page.route` delaying `**/storage/v1/object/assignment-files/**` by 4 s), pick `pdf-9961472.pdf`. While its row says "Uploading…": `expect(getByRole('button', {name: 'Hand in'})).toBeDisabled()`. **Don't click it.** After "Uploaded": `toBeEnabled()`. Then `rows`; `nobj $UPLOAD/`; `q "select count(*) from storage.objects o where o.bucket_id='assignment-files' and o.name like '$UPLOAD/%' and not exists (select 1 from public.assignment_files f where f.storage_path=o.name)"` | Disabled during the upload, enabled after it. rows 2 = objects 2; unregistered objects **0** | D, SQL |
 | E-64 | 2.6 | Double click | Confirming twice sends one hand-in | Clean start, add a file; open the dialog; double-click the confirm button | 1 `student_submit` call answering 200 (or a second that the UI ignores); no error shown; `submitted` | D |
 | E-65 | 2.6 | Late | Late hand-in is labelled (XL) | Apply XL. Clean start; add a file; hand in. As `tutor@`: submissions list and submission page. As `student@` and `parent@`: the assignment page | "Late" on the tutor's list and page and the family pages, as for online work today. Restore XL | D |
 | E-66 | 2.3 | Unpublish | Unpublish blocked once a student has started | Clean start. As `student@` add one file to `$UPLOAD`; then as `tutor@` try to unpublish `$UPLOAD`. Separately: temp published file hand-in `e2e-item2-T3` with no work → unpublish → re-publish; delete T3 through the function | With Aarav in progress: unpublish refused with the `hasSubmissions` message; status stays `published`. T3: unpublish works (status `draft`), re-publish works | D |
@@ -488,6 +488,8 @@ actor is refused (`"403"`, or 401 for anon):
 | E-69 | 2.2, 2.9 | Mark validation | Mark limits | Type `21`, `-1`, `20.5`, `abc`, then Save each; then `0` Save; then `18.5` Save; `res` after each Save that succeeds | `21`, `-1`, `20.5`, `abc` refused inline (no request saved, `res` unchanged). `0` saved (`submitted:0`); `18.5` saved. API: `PATCH … '{"mark":21}'` as `tutor@` → `mark_too_high` | D, API |
 | E-70 | 2.9 | Save without return | A saved mark isn't shown before Return | After E-69 (mark 18.5, not returned): as `student@` and `parent@` open the page | Status "Waiting for marking"; **no** mark, no feedback shown; the view JSON has no mark | D, API |
 | E-71 | 2.9, 2.10 | Return with a mark | Return a file hand-in | `$CRON_OFF`; `curl -s -X DELETE $MP/api/v1/messages`. As `tutor@`: mark `18`, feedback "Clear working", **Return to student**, confirm. `res`; then `student@` and `parent@` pages | "Returned. The student and their parents can see the marks now."; `returned:18:<TUT>`. Student and parent: "Score 18 / 20"-style mark (family wording) and "Clear working"; files read-only with Download. (Email checks: E-79, cron stays off) | D, SQL |
+| E-79 | 3.1 × 2.9 | Email on return | A returned file hand-in emails the student and parent | Straight after E-71 (cron off): `ob $UPLOAD`; `WORKER`; `cat $SCR/worker.json`; `mp_to student@local.test`; `mp_to parent@local.test`; `mp_to tutor@local.test`. Read both messages (subject, text with URLs stripped, grep `18` and `Clear working`). Signed out, open the student email's "View feedback" link, sign in as `student@`; same for the parent | Before: `parent:pending`, `student:pending` (hand-in in E-61 queued **nothing**). Worker `200`, `sent: 2`. Mailpit: student **1**, parent **1**, tutor **0**. Subjects `Your work has been marked: Worked solutions: fractions (upload)` and `Aarav's work has been marked: Worked solutions: fractions (upload)`. `18` and `Clear working`: **0** matches. Links land exactly on `/portal/student/assignments/$UPLOAD` and `/portal/parent/children/$AARAV/assignments/$UPLOAD`, showing the mark and the read-only files; 0 console errors; 0 refused RPCs | DB, D |
+| E-80 | 3.5 × 2.9 | Once only | Saving again after return sends nothing | As `tutor@` on the returned submission: change feedback, Save ("Already returned…" note). `ob $UPLOAD`; `WORKER`; Mailpit counts. Then `grep -c 'file hand-in' supabase/tests/database/email_outbox.test.sql` (T2.11). `$CRON_ON`. No `reset_work` here: E-74 needs Isla's E-67 file | `ob` still 2 rows `sent`; worker `claimed: 0`; Mailpit still 1 each. pgTAP case present (≥ 1) and passing in E-05. Cron `t` | DB, D |
 | E-72 | 2.9 | Return without a mark | The mark is optional | XT `e2e-item2-T4` (published file hand-in, max 20); Aarav hands in 1 file; tutor returns with the mark empty and feedback "Feedback only" | Return works; stored mark `null`; student and parent see "No mark" and the feedback. Delete T4 through the function at the end | D, SQL |
 | E-73 | 2.2, 2.9 | No maximum | A file hand-in without a max mark | XT `e2e-item2-T5` (file hand-in, max mark empty), Aarav hands in; tutor opens the submission; Return. API: `PATCH … '{"mark":5}'` as `tutor@` | No Mark field; Return works with feedback only. API → `no_marks`. Delete T5 at the end | D, API |
 | E-74 | 2.8, 2.9 | Not handed in | Tutor opens a student who hasn't handed in | `$UPLOAD` → Leo's submission page (and Isla's, in progress from E-67) | Info "Not handed in yet. You can mark it once the student hands in their files."; no files card; no Return button; for Isla, her file is **not** shown | D |
@@ -498,10 +500,8 @@ actor is refused (`"403"`, or 401 for anon):
 
 ### Phase 8 — item 3 cross-check (Mailpit)
 
-| ID | AC | Area | Case | Steps | Expected (measurable) | Mode |
-|---|---|---|---|---|---|---|
-| E-79 | 3.1 × 2.9 | Email on return | A returned file hand-in emails the student and parent | Straight after E-71 (cron off): `ob $UPLOAD`; `WORKER`; `cat $SCR/worker.json`; `mp_to student@local.test`; `mp_to parent@local.test`; `mp_to tutor@local.test`. Read both messages (subject, text with URLs stripped, grep `18` and `Clear working`). Signed out, open the student email's "View feedback" link, sign in as `student@`; same for the parent | Before: `parent:pending`, `student:pending` (hand-in in E-61 queued **nothing**). Worker `200`, `sent: 2`. Mailpit: student **1**, parent **1**, tutor **0**. Subjects `Your work has been marked: Worked solutions: fractions (upload)` and `Aarav's work has been marked: Worked solutions: fractions (upload)`. `18` and `Clear working`: **0** matches. Links land exactly on `/portal/student/assignments/$UPLOAD` and `/portal/parent/children/$AARAV/assignments/$UPLOAD`, showing the mark and the read-only files; 0 console errors; 0 refused RPCs | DB, D |
-| E-80 | 3.5 × 2.9 | Once only | Saving again after return sends nothing | As `tutor@` on the returned submission: change feedback, Save ("Already returned…" note). `ob $UPLOAD`; `WORKER`; Mailpit counts. Then `grep -c 'file hand-in' supabase/tests/database/email_outbox.test.sql` (T2.11). `reset_work $UPLOAD`; `$CRON_ON` | `ob` still 2 rows `sent`; worker `claimed: 0`; Mailpit still 1 each. pgTAP case present (≥ 1) and passing in E-05. Cron `t` | DB, D |
+E-79 and E-80 run **inside phase 7, straight after E-71 and before E-72** (review-6a #2): later
+cases reset or re-return `$UPLOAD`, which would give them a false PASS. Their rows sit after E-71.
 
 ### Phase 9 — delete cascade, links, parallel, removed student
 
@@ -514,7 +514,7 @@ actor is refused (`"403"`, or 401 for anon):
 | E-85 | 2.14, 2.11 | Removed from class | Files stay stored but hidden; nobody adds or removes (XR, run last in this phase) | Clean start. Aarav: 1 file on `$UPLOAD` in progress (FX); `reset_work $FRACQ`, Aarav hands in `$FRACQ` with 1 file (FY). Save tokens for STU and PAR. Apply XR (remove Aarav from maths in the class page UI). Then as STU: views for both; `get`/`sign` FX, FY; `up` own folder; **`student_remove_file` FX**; `del` FX path. As PAR: views; `sign` FY. As TUT: `sign` FY; `rows`. `nobj` both | STU and PAR: no data, no URL, upload refused. **`student_remove_file` FX must be refused** (03 §2.4: removed → add/remove "nobody"; AC-2.14 "stay stored"). If it succeeds, raise a bug (major: the file is deleted, not kept). TUT still sees FY (submitted; §2.4 "as above"). Objects and rows unchanged. Restore XR; STU sees FX again; `reset_work` both | API, D |
 | E-86 | 2.11, 2.12 | App's link | The link the app makes lasts 60 s and downloads | As `student@` (own file) and `tutor@` (submitted file): capture the `POST **/storage/v1/object/sign/**` request body and response; click Download; take the `GET` to `/object/sign/…` response headers | Request body `{"expiresIn":60}` **from the app** (the script E-06 checks its own call, so this is the app's proof). Token `exp − iat` = **60**. URL has `download=<name>`. Response 200, `Content-Disposition: attachment; filename=…` (for the non-ASCII name, a `filename*=UTF-8''…` or equivalent that the browser saves correctly), `Content-Type` = stored type; record `X-Content-Type-Options` | D |
 | E-87 | 2.11 | Expiry | Links expire | `st.mjs student@local.test sign <own path>` → URL; `fetch` at +50 s and +62 s. Sign another, then delete the object's assignment (XT) and fetch it | +50 s: 200. +62 s: refused (400 with an expiry message). Deleted object: 400/404 | API |
-| E-88 | 2.11 | Lifetime set by the caller | Direct API with a long lifetime | As STU on own file: `sign <path> 604800`; as TUT on a submitted file: same. As ISL on Aarav's file: `sign <path> 604800` | Record the `life` values (Storage lets the caller choose). **Not a fail by itself**: only someone who can already read the file can make a link (ISL refused). Report the number to Security for `06-security-item-2.md` (AC-2.11 "Links expire; the Architect sets the lifetime": the app sets 60 s, the server doesn't enforce it) | API |
+| E-88 | 2.11 | Lifetime set by the caller | Direct API with a long lifetime | As STU on own file: `sign <path> 604800`; as TUT on a submitted file: same. As ISL on Aarav's file: `sign <path> 604800` | **Pass if** ISL is refused (no URL) and the STU and TUT `life` values are recorded. A long lifetime is known non-bug 15 (ruling b; Security R5 accepted); AC-2.11 is met by E-86 | API |
 | E-89 | 2.12 | Type spoofing | An HTML page stored as a "PDF" is still only a download | As STU: `up <path>.pdf $SCR/files/page.html application/pdf` + register `report.pdf`. Download it in the browser from the student page (dialog listener); also open the signed URL in a new tab directly. As STU: `up <p2>.pdf :4096 image/png` + register | Stored and registered (the browser and DB check the declared type; see Security). Download: response `Content-Type: application/pdf`, `Content-Disposition: attachment`; 0 dialogs; the page isn't rendered on our origin (the signed URL is on `127.0.0.1:55321`, hosted `*.supabase.co`). `.pdf` path with `image/png`: record whether register accepts it (`check_work_file` checks only the type, so it will). Both recorded for Security | API, D |
 | E-90 | 2.4, carry-over 3 | Parallel API | Soft cap lets parallel uploads through; register caps at 5 | Clean start. As STU, `Promise.all` 6 uploads into own folder (a scratch script using `st.mjs`'s request). Register every stored one, one at a time. `student_assignment` JSON. Reload the student page; Remove each "Upload didn’t finish" row | Record N stored (non-bug 2; the Developer saw 6). Registered **exactly 5**; the rest `too_many_files`; `unfinishedUploads` length **N − 5**; the page shows N − 5 unfinished rows with Remove, each removable; objects end at 5 | API, D |
 | E-91 | 2.4 | Two tabs | Two tabs each add 3 files at the same moment | Clean start. Tabs A and B on the student page; `Promise.all` of both `setInputFiles` (3 PDFs each) | Registered **≤ 5** (`rows`); every file not registered shows a message on its row (`You can add up to 5 files.` or the `fileNotAllowed` text), never "Uploaded". After reload: rows ≤ 5, any extras listed as unfinished | D |
@@ -549,6 +549,27 @@ actor is refused (`"403"`, or 401 for anon):
 | E-105 | DoD | Final check | DB and function suites once more after all fixtures | `pnpm db:test && pnpm test:functions` | Same counts as E-05, 0 failed; `nobj ''` = 0 afterwards; cron `t` | DB |
 | E-106 | Close-out | State | End state equals the start snapshot | Re-run E-02 step 3 into `$SCR/snapshot-end.txt`; `diff` the two; `nobj ''`; `q "select count(*) from public.assignment_files"`; `q "select due_on - current_date from public.assignments where id='$UPLOAD'"`; `q "select count(*) from public.enrolments where class_id='$MATHS'"`; `git status --porcelain` | No diff except more `outbox_sent` rows from cases that send (record the number); objects **0**; files **0**; due **5**; maths enrolments as the snapshot; `git status` clean apart from the TSR and evidence files | SQL, Repo |
 
+### Fix cases (review-5-item-2 and 06-security-item-2; E-107 onwards)
+
+These test the fix commits `1a62f44`..`a36e1bb`. Each row says which phase it runs in. Every
+browser leg counts console errors as above.
+
+| ID | AC / finding | Area | Case | Steps | Expected (measurable) | Mode |
+|---|---|---|---|---|---|---|
+| E-107 | 2.5 / review-5 #1 (`1a62f44`) | Transparent PNG | A transparent picture is stored on white, not black (phase 6, after E-58) | Clean start. As `student@` pick `$SCR/files/clear.png` (800 × 600, fully transparent). Download the stored file; in Chromium draw it on a canvas and read `getImageData` at (0, 0) and at the centre | Stored `image/jpeg` named `clear.jpg`; at both points every channel (R, G, B) **≥ 250** | D |
+| E-108 | 2.11 / review-5 #2 (`7ff4736`) | Error per operation | Download of a vanished file; Remove refused after hand-in (phase 5, after E-50) | (a) Clean start; STU adds `worksheet.pdf`; `st.mjs service del <its path>` (row stays); click Download. (b) Clean start; STU adds 1 file and has 1 unfinished upload (API, as E-50); load the page; hand in **through the API** (`student_submit`); without reloading, click Remove on the unfinished row and confirm. Then `reset_work $UPLOAD` | (a) "We couldn't find that. It may have been removed, or you may not have access." (`notFound`), **not** the `fileNotAllowed` text. (b) "You don't have permission to do that." (`notAllowed`); the object stays (`nobj` unchanged) | D, API |
+| E-109 | 2.14 / review-5 #3 (`a8add27`) | Delete warning | The delete dialog says files go too (phase 9, with E-81) | Open the delete dialog (don't confirm, except for the temp ones) on: a file hand-in (T6 in E-81), an online draft and a paper assignment (the E-102 temps) | Dialog text on all three contains exactly "It will be removed with all its marks and feedback, its attachments and every file students handed in. This cannot be undone." | D |
+| E-110 | 2.6 / review-5 #4 (`7a90c98`) | Hand in while uploading | File hand-in and online work (phase 7, after E-63) | Throttle `**/storage/v1/object/assignment-files/**` POSTs by 4 s. (1) `$UPLOAD`, clean start, 1 file present: pick a second; read Hand in during "Uploading…" and after "Uploaded"; `nobj $UPLOAD/` vs `rows`. (2) `reset_work $FRACQ`; on `$FRACQ` answer every question, pick a file; read Hand in during "Uploading…". If it's enabled, click it and confirm, wait 10 s, then count unregistered objects for `$FRACQ` (E-63's query). `reset_work $FRACQ` | (1) Disabled during, enabled after; `nobj` = rows. (2) Record whether Hand in is enabled during the upload (`MyFilesCard` at `student-assignment.tsx:121` gets no `onBusyChange`). **Raise a bug if an orphan results** (unregistered objects > 0 after the hand-in) | D, SQL |
+| E-111 | 2.14 / review-5 #5 (`58267fd`) | Delete order | A refused delete never touches Storage (phase 9, after E-82) | During E-82, run `nobj <T7>/` after **each** refused caller. Repo: `grep -n "serviceClient()\|if (!deleted.data)" supabase/functions/assignment-files/index.ts`; `git diff 2cf8598 a36e1bb -- docs/decisions/0003-assignment-files-storage.md` | Count unchanged after every refused caller. The `serviceClient()` line number is **after** the `if (!deleted.data)` line; the ADR-0003 amendment describes listing after the delete | API, Repo |
+| E-112 | 2.12 / security S1(a) (`54e65d1`) | Unsafe names (API) | The database refuses control, bidi and slash characters (phase 3, after E-20) | As STU, upload fresh objects and register each with a display name containing one of: RLO `‮`, BEL `\u0007`, NEL `\u0085`, DEL `\u007F`, RLM `‏`, LRI `⁦`, `/`, `\`. Then `Aarav’s working – Q1 ✓.pdf` and `👩‍🏫 notes.pdf`. Then as `tutor@` `staff_register_attachment` with `answers‮gnp.pdf`. Clean up every object and row | Each unsafe name → `invalid_input`, nothing registered; both allowed names → OK; staff RLO name → `invalid_input`. After clean-up objects back to the E-20 count | API |
+| E-113 | 2.12 / security S1(a) | Unsafe names (browser) | Refused before upload (phase 5, after E-49) | As `student@` on `$UPLOAD` and as `tutor@` on a temp assignment's Attachments: `setInputFiles` with `answers‮gnp.pdf` and `a\\b.pdf` (§1 note) | Each row shows exactly "This file’s name has characters we can’t use (such as / or hidden formatting). Rename it, then add it again." (`WORK_FILES.errors.unsafeName`); **0 Storage POSTs**; objects 0 | D |
+| E-114 | 2.12 / security S1(b) (`7ff4736`) | Download name by stored type | The download's extension matches what's inside (phase 9, after E-86) | Register **through the API** (the browser would refuse these names or re-encode the PNG): as STU into own folder on a clean `$UPLOAD`, and as TUT as attachments on a temp assignment: a PDF named `answers.exe`, a PDF named `report`, `scan.pdf` uploaded as `image/png`, a DOCX named `essay.pdf`. Then click Download on each in the UI (STU page and the TUT page); record `suggestedFilename()`, the sign request's `download=` value and the `Content-Disposition` header | `answers.pdf`, `report.pdf`, `scan.png`, `essay.docx` in all three places, for both STU and TUT. Clean up | API, D |
+| E-115 | 2.14 / security S5 (`7ff4736`) | Function logs | No paths in the logs (phase 9, after E-83) | Note the time before E-81; after E-83: `docker logs --since <time> supabase_edge_runtime_aj_classes 2>&1 \| grep -cE '/(attachments\|submissions)/'`. Repo: `grep -n "console\." supabase/functions/assignment-files/*.ts` | **0** path matches. The only `console.error` lines are `assignment-files failed` and the leftover line, which carries `leftoverObjects`, `assignmentId`, `lastFailure.name` and `lastFailure.statusCode`; no `console.log`. A real leftover can't be forced locally (Storage doesn't fail on demand), so the leftover line is checked in the code and by the `remove.ts` unit checks in E-06, not live | DB, Repo |
+| E-116 | 2.11 / security S6 (`7ff4736`) | No caching | Files are stored uncached (phase 5, after E-42) | Clean start. Through the app: STU uploads a PDF and `photo-2.jpg`; TUT attaches a PDF. `q "select name, metadata->>'cacheControl' from storage.objects where bucket_id='assignment-files' and name like '$UPLOAD/%'"`. Download one; read the response's `Cache-Control` | Every app-uploaded object `max-age=0` (exclude objects made by `st.mjs`, which doesn't set it). The download has **no** `max-age=3600`. The hosted check is in go-live §7b | D, SQL |
+| E-117 | 2.14 / 03 §2.4 (`b005750`) | Removed student, unregistered file | E-85 extended (phase 9, inside E-85) | Before applying XR, STU also uploads an unregistered UX to `$UPLOAD`. After XR: `student_remove_file` FX; `st.mjs student@local.test del <UX path>`. After the XR restore, as `student@` in the UI remove FX, then the "Upload didn’t finish" row (UX) | After XR: `not_found`; `200 []`; objects and rows unchanged. After the restore: both removals work (objects and rows drop by 1 each) | API, D |
+| E-118 | 2.4 / 0-byte (`e178b17`) | Empty files | Empty PDF and JPEG refused before upload; API refuses too (phase 5, after E-47) | Pick `empty.pdf`, then `empty.jpg`. API: `st.mjs student@local.test up <own path>.pdf :0 application/pdf`, then `student_register_file` on it; then `del` it | Both rows show exactly "This file is empty. Check it opens, then add it again." (not `photoUnreadable` for the JPEG); **0 Storage POSTs**. API register → `file_empty`. Clean up: objects 0 | D, API |
+| E-119 | B17 / security S3 (`2dcb3e1`) | Privacy wording | The updated sentences are in the built page (phase 11, with E-97) | In `apps/web/build/client/privacy/index.html`: `grep -c 'Students can upload photos, PDFs or Word documents of their work, and tutors can attach worksheets.'`; `grep -c 'PDFs and Word documents are stored as they are, including any details saved inside them'`; `grep -c 'Files are stored privately with Supabase (Sydney)'`; `grep -c 'photos or PDFs of their work'`. `pnpm --filter web exec vitest run src/routes/privacy.test.tsx` | **1**, **1**, **1**, **0**; the test passes. Approval stays Saurabh's (S3) | P |
+
 ---
 
 ## 3. Case count
@@ -565,20 +586,23 @@ actor is refused (`"403"`, or 401 for anon):
 | Hand-in and lock (E-60 to E-66) | 7 |
 | Tutor marking (E-67 to E-75) | 9 |
 | Parent view (E-76 to E-78) | 3 |
-| Item 3 cross-check (E-79, E-80) | 2 |
+| Item 3 cross-check (E-79, E-80; run straight after E-71) | 2 |
 | Delete cascade, links, spoofing, parallel, removed student (E-81 to E-93) | 13 |
 | UI sizes and themes (E-94) | 1 |
 | Production build (E-95 to E-98) | 4 |
 | Regression and close-out (E-99 to E-106) | 8 |
-| **Total** | **106** |
+| Fix cases: review-5 #1–5 and security S1, S3, S5, S6, 0-byte, removed student (E-107 to E-119) | 13 |
+| **Total** | **119** |
 
 **AC coverage:** 2.1 E-13/25/33/34/35/37/92 · 2.2 E-31/32/34/69/73 · 2.3 E-13/18/19/38/39/40/41/50/51/52/53/66 ·
-2.4 E-20/42–48/58/90/91 · 2.5 E-55–59 · 2.6 E-26/27/52/53/60–65/93 · 2.7 E-14–16/21/22/26–29/50/53/62/76 ·
-2.8 E-29/74 · 2.9 E-28/67–75 · 2.10 E-15/71/76–78 · 2.11 E-11/14–25/37/82/85–88/98 · 2.12 E-33/49/86/89 ·
-2.13 E-36/75 · 2.14 E-25/81–85 · 2.15 E-43/54/94 (phone camera and iPhone HEIC: release step 5) ·
-2.16 E-05/07/08. Item 3 cross-check: AC-3.1/3.5 on a file hand-in E-79/80. Regression: item 3 E-20/22
-→ E-99/100, E-110 → E-101; online/paper E-102; E2E E-104. Plus the pgTAP (`assignment_files.test.sql`,
-142 tests) and script (32 checks) suites inside E-05/E-06.
+2.4 E-20/42–48/58/90/91/118 · 2.5 E-55–59/107 · 2.6 E-26/27/52/53/60–65/93/110 · 2.7 E-14–16/21/22/26–29/50/53/62/76 ·
+2.8 E-29/74 · 2.9 E-28/67–75 · 2.10 E-15/71/76–78 · 2.11 E-11/14–25/37/82/85–88/98/108/116 (AC-2.11's
+lifetime met by E-86, ruling b) · 2.12 E-33/49/86/89/112–114 · 2.13 E-36/75 · 2.14 E-25/81–85/109/111/115/117 ·
+2.15 E-43/54/94 (phone camera and iPhone HEIC: release step 5) · 2.16 E-05/07/08. B17 wording E-97/119.
+Item 3 cross-check: AC-3.1/3.5 on a file hand-in E-79/80. Regression: item 3 E-20/22 → E-99/100,
+E-110 → E-101; online/paper E-102; E2E E-104. Fix commits: review-5 #1–5 → E-107–111; security S1 →
+E-112–114, S3 → E-119, S5 → E-115, S6 → E-116; 0-byte → E-47/118; removed student → E-85/117. Plus the
+pgTAP (`assignment_files.test.sql`) and script suites inside E-05/E-06.
 
 ---
 
@@ -586,7 +610,7 @@ actor is refused (`"403"`, or 401 for anon):
 
 | # | What | Why | Who / when |
 |---|---|---|---|
-| 1 | Three **real** phone photos (AC-2.5) | None exist on the team's side; synthetic `[ASSUMPTION]` in E-55 | Saurabh: S1 before the gate (E-59), else at release step 5 |
+| 1 | Three **real** phone photos (AC-2.5) | None exist on the team's side. The gate runs E-55 and E-59 on synthetic photos `[ASSUMPTION]` (ruling a); real photos are used only if Saurabh supplies them (S1, optional) | Saurabh, release step 5 (a real phone photo through the hosted site) |
 | 2 | A phone's picker offering the camera; an iPhone HEIC photo through Safari (AC-2.15) | A phone can't reach the local stack (review-3 finding 13); only Chrome device mode here | Saurabh, release step 5 (04 §6.2), test class and student only |
 | 3 | Hosted migration, bucket, Storage policies on the hosted storage-api version, deployed function | Hosted is off-limits; the local storage-api is v1.80.2 (05 §6 #2) | Saurabh, after B3, from `release/homework-file-uploads` (04 §6.2 steps 2–4) |
 | 4 | The production CSP with real uploads and downloads | P can't call the local API (non-bug 9); E-98 reads the policy only | Release step 5 |
@@ -598,14 +622,13 @@ actor is refused (`"403"`, or 401 for anon):
 ## 5. ACs I think are untestable as written
 
 1. **AC-2.5 "the test report records the stored size of three real sample photos"**: no real
-   photos exist on the team's side. E-55 uses synthetic 12 MP photos under `[ASSUMPTION]`; the real
-   leg is S1 / E-59 (Saurabh) or the release check.
+   photos exist on the team's side. Ruling (a): E-55 and E-59 run on synthetic 12 MP photos under
+   `[ASSUMPTION]` and are PASS or FAIL. Real photos are optional (S1) and checked again at release.
 2. **AC-2.4 "an image still over 2 MB after that is refused"** in the browser: unreachable with real
    images in Chromium (worst case measured 1.74 MB at 2000 px, quality 0.8; non-bug 14). The
    browser message is unit-tested with a mock; the server refusal is E-48.
-3. **AC-2.11 "Links expire; the Architect sets the lifetime"**: testable for the app (E-86: 60 s),
-   but the server lets any reader choose the lifetime (E-88). Whether that meets the AC is a
-   Security / Architect ruling, not a Tester pass/fail.
+3. **AC-2.11 "Links expire; the Architect sets the lifetime"**: **closed** by ruling (b). The AC
+   is met by the app asking for 60 s (E-86); the caller-chosen lifetime is known non-bug 15 (E-88).
 4. **AC-2.15 "on a phone, the upload control offers the camera"** and **HEIC converted by the
    browser**: only on a real phone (§4 #2). Locally: no `capture` attribute and the `accept` list
    (E-54), and HEIC refused in Chrome (E-43).
@@ -616,16 +639,16 @@ actor is refused (`"403"`, or 401 for anon):
    progress** creates an unregistered extra object (E-22). That's the same as an upload, not a
    replace, so I treat it as allowed.
 
-## 6. Watch points found while writing the plan (to confirm at run time, not yet bugs)
+## 6. Watch points found while writing the plan
 
-1. **E-85:** `student_remove_file` doesn't check that the student can still see the assignment,
-   so a student removed from the class may still delete an in-progress file. 03 §2.4 says nobody
-   can add or remove then.
-2. **E-63:** the Hand in button isn't disabled while a file is uploading (`FileHandInForm` checks
-   only `hasFiles` and `submitAction.busy`), which can leave an object nobody can remove.
-3. **E-47:** an empty file passes the browser checks and the server refuses it as
-   `file_too_large`, so the person sees "This file is too large."
-4. **E-88:** the 60 s lifetime is chosen by the client, and the script check (E-06) signs with its
-   own `expiresIn: 60`. E-86 is the first check of the app's own request.
+Closed at freeze:
+1. **E-85 / E-117:** a student removed from the class could change in-progress files. Fixed in
+   `b005750`; E-85 and E-117 check it.
+2. **E-63 / E-110:** Hand in wasn't held back during an upload. Fixed in `7a90c98` for the file
+   hand-in; E-110 records the online case.
+3. **E-47 / E-118:** an empty file was called "too large". Fixed in `e178b17`.
+4. **E-88:** caller-chosen link lifetime. Ruled a known non-bug (15, ruling b).
+
+Still open, to confirm at run time (not yet a bug):
 5. **E-54:** "Add files" is a `<label>` wrapping a hidden input. Whether Enter or Space opens the
    picker from the keyboard isn't covered by any test.
