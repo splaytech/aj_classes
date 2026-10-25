@@ -217,3 +217,19 @@ describe('hasUnsafeNameCharacter (Security item 2, S1)', () => {
     });
   });
 });
+
+describe('empty files (Tester R1-7)', () => {
+  it('says the file is empty, not too large', async () => {
+    expect(checkWorkFile({ type: 'application/pdf', name: 'a.pdf', size: 0 }, none)).toBe(
+      WORK_FILES.errors.empty,
+    );
+    expect(await prepareWorkFile(pickedFile('blank.pdf', 'application/pdf', 0), none)).toEqual({
+      ok: false,
+      message: WORK_FILES.errors.empty,
+    });
+    expect(await prepareWorkFile(pickedFile('blank.jpg', 'image/jpeg', 0), none)).toEqual({
+      ok: false,
+      message: WORK_FILES.errors.empty,
+    });
+  });
+});

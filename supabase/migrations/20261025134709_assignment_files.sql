@@ -203,8 +203,10 @@ begin
        'image/jpeg', 'image/png', 'image/webp') then
     raise exception 'file_type';
   end if;
-  if coalesce(byte_size, 0) < 1
-     or (mime_type like 'image/%' and byte_size > 2097152) -- maxImageBytes
+  if coalesce(byte_size, 0) < 1 then
+    raise exception 'file_empty'; -- its own message, not "too large" (Tester R1-7)
+  end if;
+  if (mime_type like 'image/%' and byte_size > 2097152) -- maxImageBytes
      or byte_size > 10485760 then                           -- maxDocumentBytes
     raise exception 'file_too_large';
   end if;

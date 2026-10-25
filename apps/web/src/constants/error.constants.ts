@@ -89,6 +89,7 @@ export const PORTAL_ERRORS = {
   // Homework files (item 2)
   fileType: WORK_FILES.errors.type,
   fileTooLarge: 'This file is too large.',
+  fileEmpty: WORK_FILES.errors.empty,
   filesTooLarge: WORK_FILES.errors.totalTooLarge,
   tooManyFiles: WORK_FILES.errors.tooMany,
   fileMissing: 'The upload didn’t finish. Please try again.',

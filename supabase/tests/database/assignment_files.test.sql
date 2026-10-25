@@ -328,6 +328,11 @@ select throws_ok(
   $$ select public.staff_register_attachment('00000000-0000-0000-0000-00000000e007',
        '00000000-0000-0000-0000-00000000e007/attachments/00000000-0000-0000-0000-0000000f0013.pdf', 'Big.pdf') $$,
   'P0001', 'file_too_large', 'A document over 10 MB is refused');
+select tests.put_object('00000000-0000-0000-0000-00000000e007/attachments/00000000-0000-0000-0000-0000000f0016.pdf', 0);
+select throws_ok(
+  $$ select public.staff_register_attachment('00000000-0000-0000-0000-00000000e007',
+       '00000000-0000-0000-0000-00000000e007/attachments/00000000-0000-0000-0000-0000000f0016.pdf', 'Blank.pdf') $$,
+  'P0001', 'file_empty', 'An empty file is refused as empty, not too large (R1-7)');
 reset role;
 -- Clear the refused objects (as Storage would on the client's clean-up), then fill to 20 MB.
 set local storage.allow_delete_query = 'true';

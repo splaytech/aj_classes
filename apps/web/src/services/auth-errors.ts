@@ -102,6 +102,7 @@ const ERROR_KEYS_BY_OWN_KEY: Record<string, ErrorKey> = {
   // Homework files (item 2)
   file_type: 'fileType',
   file_too_large: 'fileTooLarge',
+  file_empty: 'fileEmpty',
   files_too_large: 'filesTooLarge',
   too_many_files: 'tooManyFiles',
   file_missing: 'fileMissing',

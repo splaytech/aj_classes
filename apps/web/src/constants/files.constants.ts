@@ -36,6 +36,7 @@ export const WORK_FILES = {
     type: 'This type of file can’t be added. Use a PDF, a Word document (.docx) or a photo (JPEG, PNG or WebP).',
     tooMany: `You can add up to ${WORK_FILE_LIMITS.maxFiles} files.`,
     imageTooLarge: `This photo is still over ${WORK_FILE_LIMITS.maxImageBytes / MB} MB after shrinking. Try a smaller photo.`,
+    empty: 'This file is empty. Check it opens, then add it again.',
     documentTooLarge: `This file is over ${WORK_FILE_LIMITS.maxDocumentBytes / MB} MB.`,
     totalTooLarge: `Files can add up to ${WORK_FILE_LIMITS.maxTotalBytes / MB} MB in total.`,
     photoUnreadable: 'We couldn’t read this photo. Try a JPEG or PNG.',

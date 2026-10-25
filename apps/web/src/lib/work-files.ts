@@ -50,6 +50,7 @@ export function checkWorkFile(file: FileLike & { size: number }, existing: FileT
   const type = workFileType(file);
   if (!type || !isOneOf(type, WORK_FILE_LIMITS.storedTypes)) return WORK_FILES.errors.type;
   if (existing.count >= WORK_FILE_LIMITS.maxFiles) return WORK_FILES.errors.tooMany;
+  if (file.size === 0) return WORK_FILES.errors.empty;
   if (isImage(type) && file.size > WORK_FILE_LIMITS.maxImageBytes) {
     return WORK_FILES.errors.imageTooLarge;
   }
@@ -97,6 +98,8 @@ export async function prepareWorkFile(file: File, existing: FileTotals): Promise
   if (!type) return { ok: false, message: WORK_FILES.errors.type };
   if (hasUnsafeNameCharacter(file.name))
     return { ok: false, message: WORK_FILES.errors.unsafeName };
+  // Before shrinking: an empty photo would otherwise read as "couldn't read this photo".
+  if (file.size === 0) return { ok: false, message: WORK_FILES.errors.empty };
   if (existing.count >= WORK_FILE_LIMITS.maxFiles) {
     return { ok: false, message: WORK_FILES.errors.tooMany };
   }

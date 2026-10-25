@@ -53,6 +53,7 @@ describe('toErrorKey', () => {
   it.each([
     ['file_type', 'fileType'],
     ['file_too_large', 'fileTooLarge'],
+    ['file_empty', 'fileEmpty'],
     ['files_too_large', 'filesTooLarge'],
     ['too_many_files', 'tooManyFiles'],
     ['file_missing', 'fileMissing'],
