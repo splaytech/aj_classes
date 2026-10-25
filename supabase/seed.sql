@@ -164,6 +164,8 @@ $$;
 --     the consent prompt and admins can try the student invite.
 --   * Online assignments in the maths class, one in each state: returned, waiting for marking,
 --     to do, all multiple choice (comes back as soon as it's submitted) and a draft.
+--   * One file hand-in (item 2, ADR-0002): no questions, students upload photos or PDFs. No
+--     files are seeded (SQL can't upload bytes); the script test and the browser pass upload them.
 --   * Aarav's work goes through the same functions the portal uses, signed in as Aarav and then
 --     as the tutor.
 -- ---------------------------------------------------------------------------
@@ -180,6 +182,7 @@ declare
   v_fractions uuid;
   v_tables    uuid;
   v_ratio     uuid;
+  v_upload    uuid;
 begin
   update public.students
   set profile_id = v_account,
@@ -254,7 +257,13 @@ begin
     (v_ratio, 'written', 'Share $40 in the ratio 3 : 5. Show your working.', '{}', null, 2,
      '3 + 5 = 8 parts, and $40 ÷ 8 = $5 a part, so $15 and $25.');
 
-  update public.assignments set status = 'published' where id in (v_patterns, v_word, v_fractions, v_tables);
+  insert into public.assignments (class_id, title, instructions, due_on, max_mark, is_file_handin)
+  values (v_maths, 'Worked solutions: fractions (upload)',
+          'Do questions 1–10 on paper, then upload a photo or PDF of your working.', current_date + 5, 20, true)
+  returning id into v_upload;
+
+  update public.assignments set status = 'published'
+  where id in (v_patterns, v_word, v_fractions, v_tables, v_upload);
   update public.assignments set published_at = now() - interval '7 days' where id = v_patterns;
   update public.assignments set published_at = now() - interval '2 days' where id = v_word;
 

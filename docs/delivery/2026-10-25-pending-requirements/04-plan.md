@@ -338,11 +338,11 @@ function `notifications` (03 §3.4). All email goes to the local Mailpit
 Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge function
 `assignment-files` (03 §2.5). Uploads use local Storage only.
 
-- [ ] **T2.0 Branch and migration file.** `git checkout develop && git pull --ff-only && git checkout -b feature/homework-file-uploads && supabase migration new assignment_files`.
+- [x] **T2.0 Branch and migration file.** `git checkout develop && git pull --ff-only && git checkout -b feature/homework-file-uploads && supabase migration new assignment_files`.
   Then `ls supabase/migrations | tail -2`: if the new file isn't last (UTC stamp earlier than
   `20261025110100`, item 3's posts migration), `git mv` it to one minute after the newest file on `develop` (e.g.
   `20261025110200_assignment_files.sql`) and `pnpm db:reset` (§2 rule 3).
-- [ ] **T2.1 The flag (DB).** Files: 03 §2.1 #1 migration steps 1–3 only (flag, flag guards,
+- [x] **T2.1 The flag (DB).** Files: 03 §2.1 #1 migration steps 1–3 only (flag, flag guards,
   `is_online_assignment`) with their step 12 grants (keep 03 §2.2's step order in the file;
   steps 4–11 slot in at T2.2); #2 `assignment_files.test.sql` (first cases); #8 `seed.sql` (the
   file hand-in assignment). Tests: AC-2.2 (flag on insert, draft toggle, locked when published,
