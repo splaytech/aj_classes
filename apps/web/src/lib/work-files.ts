@@ -134,8 +134,9 @@ export function formatFileSize(bytes: number): string {
  * (Security item 2, S1), so the extension always matches what's inside.
  */
 export function downloadName(name: string, mimeType: string): string {
-  const dot = name.lastIndexOf('.');
-  const base = dot > 0 ? name.slice(0, dot) : name;
+  // Only a real-looking extension is swapped (1–5 letters or digits after the last dot), so
+  // "Chapter 3.2 notes" keeps its whole name and gains ".docx" (review-5 round 2, finding 5).
+  const base = name.replace(/(?<=.)\.[A-Za-z0-9]{1,5}$/, '');
   const extension = fileExtension(mimeType);
   return extension ? `${base}.${extension}` : base;
 }

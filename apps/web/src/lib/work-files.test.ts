@@ -192,6 +192,14 @@ describe('downloadName (Security item 2, S1)', () => {
     expect(downloadName('no-extension', DOCX)).toBe('no-extension.docx');
     expect(downloadName('.hidden', 'application/pdf')).toBe('.hidden.pdf');
   });
+
+  it('adds the extension, rather than cutting the name, when what follows the dot isn’t one', () => {
+    expect(downloadName('Chapter 3.2 notes', DOCX)).toBe('Chapter 3.2 notes.docx');
+    expect(downloadName('Chapter 3.2 notes.docx', DOCX)).toBe('Chapter 3.2 notes.docx');
+    expect(downloadName('v1.0 final draft', 'application/pdf')).toBe('v1.0 final draft.pdf');
+    expect(downloadName('scan.jpeg2000x', 'image/jpeg')).toBe('scan.jpeg2000x.jpg');
+    expect(downloadName('report.2026', 'application/pdf')).toBe('report.pdf');
+  });
 });
 
 describe('hasUnsafeNameCharacter (Security item 2, S1)', () => {
