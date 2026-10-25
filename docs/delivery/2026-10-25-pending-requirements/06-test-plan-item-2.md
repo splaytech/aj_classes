@@ -18,7 +18,8 @@ doesn't start. Record both SHAs in the TSR. The TSR header lists the fix commits
 `1a62f44`..`a36e1bb` (`1a62f44`, `7ff4736`, `a8add27`, `7a90c98`, `58267fd`, `54e65d1`,
 `f4519b4`, `2dcb3e1`, `80392eb`, `b005750`, `e178b17`, `a36e1bb`) and the round 2 commits
 `e256333`, `b7b2fbb`, `562b4cb`, `2613ec1` (05 §9; `6aa1715` records them). Cases E-107 to E-122
-test those fixes. Frozen at **122 cases** on `6aa1715`. If the code re-review adds more fix commits, move `FIX` to the newest one before the
+test those fixes. Frozen at **122 cases** on `6aa1715`.
+**Round 2 build: `4817dc7`** (gate-bug fixes `53a08e7` BUG-10/BUG-11, `a318c40` BUG-12; go-live CORS box `4359a0e`); `4817dc7` must descend from `2613ec1`. Round 2 runs all **123 cases** (E-123 added for BUG-12). If the code re-review adds more fix commits, move `FIX` to the newest one before the
 run. From now on, edits to this plan go in their own `docs(delivery)` commit (review-6a #16).
 
 **Changes at freeze** (review-6a-item-2.md, CHANGES_REQUESTED; rulings (a)–(c); no further
@@ -44,6 +45,7 @@ review round):
 19. Freeze (coordinator, round 2): `FIX=2613ec1` and the round 2 commits in the header; E-05's minimum counts raised to 05 §9's (55 / 471, 14 / 612, 209, assignment-files 40).
 20. E-110: the online-work leg now **expects** Hand in disabled during an upload (`562b4cb`, R2-5).
 21. E-120 (R2-4, Hand in held during a removal), E-121 (R2-6, download names), E-122 (R2-1, failed list after delete) added; §3 total **122**.
+22. Round 2 (team lead ruling R3): E-123 added for BUG-12; header build `4817dc7`; §3 total **123**. No existing case changed.
 
 **Hard rules for this run.**
 1. **Local stack only:** API `127.0.0.1:55321`, DB `:55322` (through `docker exec`), Studio
@@ -578,6 +580,8 @@ browser leg counts console errors as above.
 | E-121 | 2.12 / R2-6 (`2613ec1`) | Download names with dots | Only a real extension is swapped (phase 9, after E-114) | Through the API, register as STU on a clean `$UPLOAD`: a DOCX with display name `Chapter 3.2 notes`, and a PDF named `report.2026`. Download both from the UI; record `suggestedFilename()`, the sign request's `download=` and `Content-Disposition` | `Chapter 3.2 notes.docx`; `report.pdf` (a trailing 1–5 letter or digit part counts as an extension, by the rule) in all three places. Clean up | API, D |
 | E-122 | 2.14 / R2-1 (`e256333`) | Failed list after delete | A failed clean-up after a successful delete is a 200 with -1, logged without paths (phase 1, with E-05/E-06) | In E-05/E-06's `test-assignment-files.mjs` output, find the failed-list checks. Note the time before E-06; afterwards `docker logs --since <time> supabase_edge_runtime_aj_classes 2>&1 \| grep 'objects left'` and `… \| grep -cE '/(attachments\|submissions)/'`. Then `q "select has_function_privilege('service_role','public.assignment_storage_objects(uuid)','execute')"` and the leftover object from that check: `nobj` for its assignment id | The script's failed-list checks are `ok`: 200 `{ok:true, data:{removedObjects:0, leftoverObjects:-1}}`, assignment row deleted. Log line `assignment-files: objects left -1 <assignmentId> …` with **0** path matches. Grant restored: **`t`**. The left-over object is cleaned by the script's `finally` (record `nobj`; `0` expected, else remove it with `st.mjs service del`) | DB |
 
+| E-123 | 2.1, 2.3 / BUG-12 (`a318c40`) | Remove in the same visit | A file removed without reloading leaves no row (phase 7, after E-120) | (1) Student: clean start on `$UPLOAD`; add `worksheet.pdf` and `essay.docx` in the UI (both "Uploaded"); without reloading, Remove `essay.docx` (confirm). Read the "Your files" card text; `rows $UPLOAD`; `nobj $UPLOAD/`; E-63's unregistered-object query. (2) Tutor: temp file hand-in (XT); on its page add two attachments in the UI, remove one without reloading; read the Attachments card; `rows`; `nobj`. Delete the temp through the function | Both cards: **no row** with the removed name (no ghost "name · Uploaded"), the kept file still listed with Download and Remove. Student rows 1 = objects 1, unregistered 0; tutor rows 1 = objects 1. **0 app `console.error`, 0 `pageerror`** on both legs (ruling R1) | D, SQL |
+
 ---
 
 ## 3. Case count
@@ -601,7 +605,8 @@ browser leg counts console errors as above.
 | Regression and close-out (E-99 to E-106) | 8 |
 | Fix cases: review-5 #1–5 and security S1, S3, S5, S6, 0-byte, removed student (E-107 to E-119) | 13 |
 | Round 2 fix cases: R2-4, R2-6, R2-1 (E-120 to E-122) | 3 |
-| **Total** | **122** |
+| Gate round 2: BUG-12 (E-123) | 1 |
+| **Total** | **123** |
 
 **AC coverage:** 2.1 E-13/25/33/34/35/37/92 · 2.2 E-31/32/34/69/73 · 2.3 E-13/18/19/38/39/40/41/50/51/52/53/66 ·
 2.4 E-20/42–48/58/90/91/118 · 2.5 E-55–59/107 · 2.6 E-26/27/52/53/60–65/93/110/120 · 2.7 E-14–16/21/22/26–29/50/53/62/76 ·
@@ -610,7 +615,7 @@ lifetime met by E-86, ruling b) · 2.12 E-33/49/86/89/112–114/121 · 2.13 E-36
 2.15 E-43/54/94 (phone camera and iPhone HEIC: release step 5) · 2.16 E-05/07/08. B17 wording E-97/119.
 Item 3 cross-check: AC-3.1/3.5 on a file hand-in E-79/80. Regression: item 3 E-20/22 → E-99/100,
 E-110 → E-101; online/paper E-102; E2E E-104. Fix commits: review-5 #1–5 → E-107–111; security S1 →
-E-112–114, S3 → E-119, S5 → E-115, S6 → E-116; 0-byte → E-47/118; removed student → E-85/117; round 2 R2-1 → E-122, R2-4 → E-120, R2-5 → E-110, R2-6 → E-121. Plus the
+E-112–114, S3 → E-119, S5 → E-115, S6 → E-116; 0-byte → E-47/118; removed student → E-85/117; round 2 R2-1 → E-122, R2-4 → E-120, R2-5 → E-110, R2-6 → E-121; gate BUG-12 → E-123 (BUG-10 → E-49, BUG-11 → E-42). Plus the
 pgTAP (`assignment_files.test.sql`) and script suites inside E-05/E-06.
 
 ---
