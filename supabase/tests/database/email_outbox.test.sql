@@ -57,10 +57,13 @@ insert into public.notification_settings (profile_id, work_returned) values
   ('00000000-0000-0000-0000-0000000005a6', false),
   ('00000000-0000-0000-0000-0000000006a6', false);
 
--- Assignments: e001 online (written), e003 all multiple choice, e006/e007 paper, e004 class two
+-- Assignments: e001 online (written), e003 all multiple choice, e006/e007 paper, e004 class two,
+-- e008 file hand-in (item 2)
 insert into public.assignments (id, class_id, title) values
   ('00000000-0000-0000-0000-00000000e001', '00000000-0000-0000-0000-00000000c001', 'Online one'),
   ('00000000-0000-0000-0000-00000000e003', '00000000-0000-0000-0000-00000000c001', 'Quick quiz');
+insert into public.assignments (id, class_id, title, max_mark, is_file_handin) values
+  ('00000000-0000-0000-0000-00000000e008', '00000000-0000-0000-0000-00000000c001', 'File hand-in', 10, true);
 insert into public.assignments (id, class_id, title, max_mark) values
   ('00000000-0000-0000-0000-00000000e006', '00000000-0000-0000-0000-00000000c001', 'Paper one', 10),
   ('00000000-0000-0000-0000-00000000e007', '00000000-0000-0000-0000-00000000c001', 'Paper two', 10),
@@ -120,6 +123,36 @@ select results_eq(
      where assignment_id = '00000000-0000-0000-0000-00000000e001' order by recipient_id $$,
   $$ select recipient_id, recipient_role from kid_one_recipients order by recipient_id $$,
   'Online return: the same three recipients (AC-3.1)');
+
+-- File hand-in (item 2): the student uploads and hands in a file, the tutor marks and returns it.
+select tests.authenticate_as('00000000-0000-0000-0000-0000000005a1');
+select lives_ok(
+  $$ insert into storage.objects (bucket_id, name, owner_id, metadata)
+     values ('assignment-files',
+             '00000000-0000-0000-0000-00000000e008/submissions/00000000-0000-0000-0000-00000000d001/00000000-0000-0000-0000-0000000f0001.pdf',
+             (select auth.uid())::text, '{"size": 1000, "mimetype": "application/pdf"}') $$,
+  'The student uploads a file to the file hand-in');
+select public.student_register_file('00000000-0000-0000-0000-00000000e008',
+  '00000000-0000-0000-0000-00000000e008/submissions/00000000-0000-0000-0000-00000000d001/00000000-0000-0000-0000-0000000f0001.pdf',
+  'working.pdf');
+select is(public.student_submit('00000000-0000-0000-0000-00000000e008'), 'submitted',
+  'The file hand-in is handed in');
+reset role;
+select is(pg_temp.queued('00000000-0000-0000-0000-00000000e008', '00000000-0000-0000-0000-00000000d001'), 0,
+  'Handing in files queues nothing');
+select tests.authenticate_as('00000000-0000-0000-0000-0000000000b1');
+select lives_ok(
+  $$ update public.assignment_results set status = 'returned', mark = 7, feedback = 'Clear working'
+     where assignment_id = '00000000-0000-0000-0000-00000000e008' and student_id = '00000000-0000-0000-0000-00000000d001' $$,
+  'A tutor returns the file hand-in with a mark');
+reset role;
+select results_eq(
+  $$ select recipient_id, recipient_role from public.email_outbox
+     where assignment_id = '00000000-0000-0000-0000-00000000e008' order by recipient_id $$,
+  $$ select recipient_id, recipient_role from kid_one_recipients order by recipient_id $$,
+  'File hand-in return: the same three recipients (AC-3.1, item 2)');
+-- The worker cases below count the rows queued above; keep them as they were before item 2.
+delete from public.email_outbox where assignment_id = '00000000-0000-0000-0000-00000000e008';
 
 
 -- AC-3.5: at most once, staff returns only, nobody else ------------------------------------
