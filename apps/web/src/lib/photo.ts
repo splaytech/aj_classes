@@ -83,7 +83,13 @@ export async function prepareWorkPhoto(file: File): Promise<Blob | null> {
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;
-  canvas.getContext('2d')?.drawImage(image, 0, 0, size.width, size.height);
+  const context = canvas.getContext('2d');
+  if (context) {
+    // Before drawing: transparent parts of a PNG or WebP would otherwise come out black.
+    context.fillStyle = WORK_FILE_LIMITS.imageBackground;
+    context.fillRect(0, 0, size.width, size.height);
+    context.drawImage(image, 0, 0, size.width, size.height);
+  }
   image.close();
 
   const blob = await canvasToBlob(

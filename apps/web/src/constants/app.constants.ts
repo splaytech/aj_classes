@@ -122,6 +122,8 @@ export const WORK_FILE_LIMITS = {
   maxImageEdge: 2000, // pixels, long edge
   imageQuality: 0.8,
   imageOutputType: 'image/jpeg', // every photo is re-encoded as JPEG, which drops location data
+  // JPEG has no transparency: a see-through PNG would turn black, so it's drawn on white.
+  imageBackground: '#ffffff',
   storedTypes: [
     'application/pdf',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
