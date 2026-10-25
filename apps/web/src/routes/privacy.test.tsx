@@ -43,19 +43,24 @@ describe('Privacy Policy content', () => {
     expect(section?.text).toContain('you can turn them off in Account → Notifications');
   });
 
-  it('says who can see uploaded work, and that photos lose their location (item 2)', () => {
+  it('says what can be uploaded, who sees it, and what stays in documents (item 2, S3)', () => {
     const section = PRIVACY.sections.find(
       (item) => item.heading === 'Student and parent portal accounts',
+    );
+    expect(section?.text).toContain(
+      'Students can upload photos, PDFs or Word documents of their work, and tutors can attach worksheets.',
     );
     expect(section?.text).toContain(
       'Only the student can see a file until they hand it in; after that, their tutors, our admins and their linked parents can too.',
     );
     expect(section?.text).toContain(
-      'Photos are shrunk in the browser before upload, which also removes location data.',
+      "Photos are shrunk in the browser before upload, which also removes location data; PDFs and Word documents are stored as they are, including any details saved inside them, such as the author's name.",
     );
     expect(section?.text).toContain(
-      'Files are stored privately with Supabase in Sydney and are deleted when the assignment is deleted.',
+      'Files are stored privately with Supabase (Sydney) and are deleted when the assignment is deleted.',
     );
+    // No sweep of left-over copies exists yet, so the policy mustn't promise one.
+    expect(section?.text).not.toContain('cleared out');
   });
 
   it('names Resend as the overseas service that sends portal emails (APP 1.4)', () => {
