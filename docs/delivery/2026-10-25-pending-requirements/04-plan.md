@@ -410,7 +410,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   `[TBC: B17]` is a docs marker, never a literal or TODO in the constant; approval is Q7 / §6.2),
   #48 `privacy.test.tsx`, #44 `arch.md`, #45 `r3b/design.md` D6, #46 `budget.md`, #47
   `release-3/PRP.md` ("built, pending release"). Run: `pnpm --filter web exec vitest run src/routes/privacy.test.tsx && pnpm format:check`.
-- [ ] **T2.13 Full check and manual passes.** Run:
+- [x] **T2.13 Full check and manual passes.** Run:
   `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && VITE_APP_ENV=production pnpm build && pnpm db:test && pnpm test:functions`,
   plus the item 1 bundle check (AC-2.16). Manual: 3 real 12 MP phone photos uploaded, stored
   sizes from Studio recorded (each ≤ 2 MB, AC-2.5); Chrome device mode 360 px; `.heic` in Chrome
