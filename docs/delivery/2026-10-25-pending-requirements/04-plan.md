@@ -375,7 +375,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   `auth-errors.ts` + test. Tests: `work-files.test.ts` (AC-2.4 types, empty-type `.docx`, 6th file,
   sizes, total), `photo.test.ts` (AC-2.5 `fitWithin`), `auth-errors.test.ts` (each new key). Run:
   `pnpm --filter web exec vitest run src/lib/work-files.test.ts src/lib/photo.test.ts src/services/auth-errors.test.ts`.
-- [ ] **T2.5 Tutor attachments, end to end.** Files: #11 `assignment-files.service.ts` (map the
+- [x] **T2.5 Tutor attachments, end to end.** Files: #11 `assignment-files.service.ts` (map the
   storage error body's `statusCode`, not the HTTP status), #16 `services/index.ts`, #26–27
   `FilesCard.tsx` + test, #29 `components/portal/index.ts`, #32 attachments card, #12
   `assignments.service.ts` (`getAssignment` loads files). Tests: `FilesCard.test.tsx` (upload states and Try again AC-2.3, refusals

@@ -341,6 +341,10 @@ export type AssignmentDetail = AssignmentSummary & {
   students: StudentSummary[];
   results: AssignmentResult[];
   questions: Question[];
+  /** The tutor's files on the assignment (AC-2.1). */
+  attachments: AssignmentFile[];
+  /** Students' files; the database lists them only once handed in (AC-2.7). */
+  studentFiles: AssignmentFile[];
 };
 
 /** One question of an online assignment (R3b FT1). Options are numbered from 0. */

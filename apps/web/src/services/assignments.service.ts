@@ -3,6 +3,7 @@
 // mark limits (R3a design §3–§4, R3b §3). Questions and online submissions are in
 // questions.service.ts and submissions.service.ts.
 
+import { listAssignmentFiles } from './assignment-files.service';
 import { toErrorKey } from './auth-errors';
 import { toStudentSummary } from './classes.service';
 import type { StudentRow } from './classes.service';
@@ -122,7 +123,7 @@ export async function getAssignment(assignmentId: string): Promise<Result<Assign
     if (!data) return fail('notFound');
 
     const assignment = toAssignmentSummary(data as unknown as AssignmentRow);
-    const [students, results, questions] = await Promise.all([
+    const [students, results, questions, files] = await Promise.all([
       supabase
         .from('enrolments')
         .select('student:students(id, full_name, year_level, is_active)')
@@ -133,10 +134,12 @@ export async function getAssignment(assignmentId: string): Promise<Result<Assign
         .select(QUESTION_COLUMNS)
         .eq('assignment_id', assignmentId)
         .order('position'),
+      listAssignmentFiles(assignmentId),
     ]);
     if (students.error) return fail(toErrorKey(students.error));
     if (results.error) return fail(toErrorKey(results.error));
     if (questions.error) return fail(toErrorKey(questions.error));
+    if (!files.ok) return files;
 
     return succeed({
       ...assignment,
@@ -147,6 +150,8 @@ export async function getAssignment(assignmentId: string): Promise<Result<Assign
         .sort((a, b) => a.fullName.localeCompare(b.fullName)),
       results: (results.data as unknown as ResultRow[]).map(toResult),
       questions: (questions.data as unknown as QuestionRow[]).map(toQuestion),
+      attachments: files.data.filter((file) => file.studentId === null),
+      studentFiles: files.data.filter((file) => file.studentId !== null),
     });
   });
 }

@@ -16,6 +16,7 @@ import {
   AssignmentDialog,
   ConfirmDialog,
   DueChip,
+  FilesCard,
   LoadError,
   NotFoundPanel,
   PageHeader,
@@ -32,6 +33,7 @@ import {
   PORTAL_SEO,
   PUBLISHING,
   SUBMISSIONS,
+  WORK_FILES,
   classPath,
 } from '@/constants';
 import type { AssignmentKind } from '@/constants';
@@ -39,8 +41,10 @@ import { acceptsStudentWork, assignmentKind, markingProgress } from '@/lib/assig
 import { buildPortalMeta } from '@/lib/seo';
 import { usePortalAction } from '@/lib/use-portal-action';
 import {
+  addAttachment,
   deleteAssignment,
   getAssignment,
+  removeAttachment,
   saveAssignment,
   setAssignmentPublished,
 } from '@/services';
@@ -180,6 +184,15 @@ export default function AssignmentDetailPage() {
             {assignment.instructions || MARKING_PAGE.noInstructions}
           </Typography>
         </SectionCard>
+
+        <FilesCard
+          title={WORK_FILES.attachmentsHeading}
+          files={assignment.attachments}
+          emptyText={WORK_FILES.noAttachmentsStaff}
+          onAdd={(file) => addAttachment(assignment.id, file)}
+          onRemove={removeAttachment}
+          onChanged={refresh}
+        />
 
         {showQuestions && (
           <QuestionList

@@ -40,6 +40,14 @@ export {
   saveResult,
   setAssignmentPublished,
 } from './assignments.service';
+export {
+  addAttachment,
+  addMyWorkFile,
+  getFileDownloadUrl,
+  removeAttachment,
+  removeMyUnfinishedUpload,
+  removeMyWorkFile,
+} from './assignment-files.service';
 export { deleteQuestion, moveQuestion, saveQuestion } from './questions.service';
 export { getSubmission, saveSubmission } from './submissions.service';
 export {
