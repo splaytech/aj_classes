@@ -951,7 +951,8 @@ export const MARKING_PAGE = {
   edit: 'Edit',
   delete: 'Delete',
   confirmDeleteTitle: 'Delete this assignment?',
-  confirmDeleteText: 'It will be removed with all its marks and feedback. This cannot be undone.',
+  confirmDeleteText:
+    'It will be removed with all its marks and feedback, its attachments and every file students handed in. This cannot be undone.',
   outOf: (max: number) => `Out of ${max}`,
   feedbackOnly: 'Feedback only',
   instructionsHeading: 'Instructions',
