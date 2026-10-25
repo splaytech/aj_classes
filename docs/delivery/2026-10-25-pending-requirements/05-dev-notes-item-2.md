@@ -266,3 +266,48 @@ The browser checks this round were scripted in Chrome (`pw/r1.mjs` in the scratc
 - `assignment-files` bucket: empty.
 - Cron: both jobs active.
 - Dev server: stopped.
+
+## 9. Round 2 review fixes (review-5-item-2.md "Round 2", APPROVED, plus the review 6a online-work gap)
+
+| # | Finding | Fix | Proof |
+|---|---|---|---|
+| R2-1 | A failed list after a successful delete gave a 500 with no `assignmentId` in the log | The clean-up after the delete moved into `remove.ts` `cleanUpAfterDelete`, which catches a failed list. It logs `'assignment-files: objects left'`, -1, the `assignmentId` and the error's `name` and `statusCode` (falling back to the database `code`), never paths. It returns `succeed({ removedObjects: 0, leftoverObjects: -1 })`. `-1` is `LEFTOVER_UNKNOWN`, documented in 03 §2.5's status table | Script unit (+3): failed list, log fields with no path in them, clean removal logs nothing. **End to end (+3):** the script revokes `EXECUTE` on `assignment_storage_objects` from `service_role` (restored in `finally`, then checked `t`): 200 `ok`, `{0, -1}`, row deleted, object left for the sweep. Edge log: `objects left -1 <id> unknown 42501`; `unknown` because the RPC error has no `name` |
+| R2-2 | 03 §2.5 steps | Delete is now step 2, the list step 3 (its failure behaviour is in the note), and the S5 log line is step 4. There's a "Revised" note | Docs |
+| R2-3 | The ADR-0003 amendment gave the wrong reason | Decision 6's amendment now gives the real gains (the service key is used only after the caller's delete succeeds; no upload can land after the list because uploads need the deleted row) and the downside (a failed list leaves objects for the sweep, logged with -1) | Docs |
+| R2-4 | Hand in was enabled during a removal | `FilesCard` reports busy as "upload running **or** removal running", through an effect on that value. The removal stays busy until the object itself is removed | `FileHandInForm.test` (+1): disabled until the removal finishes |
+| R2-5 (6a) | Hand in on online work during an upload | New `OnlineWorkForm` (in `FileHandInForm.tsx`) puts `MyFilesCard` and `SolveForm` together; `SolveForm` takes `filesBusy`. `student-assignment.tsx` uses it | `FileHandInForm.test` (+1). Mutation: dropping `filesBusy={filesBusy}` fails it |
+| R2-6 | `downloadName` cut "Chapter 3.2 notes" to "Chapter 3" | It replaces only a trailing 1–5 letter or digit extension (not a leading dot), and otherwise appends one | `work-files.test` (+1, 5 names). `report.2026` counts as an extension, by the rule |
+
+**Mistake this round, and how it was handled.** During round 1 I staged with `git add -A`. That
+pulled other people's files into my commits, unedited, with the content they had on disk:
+- `1a62f44` added `review-5-item-2.md` and `06-security-item-2.md`;
+- `b005750`, `e256333` and `b7b2fbb` included the Tester's in-progress `06-test-plan-item-2.md`.
+
+I didn't rewrite the history, because the Tester reads this branch. From `562b4cb` on, I stage by
+file name, and the Tester's current uncommitted changes to the plan are left untouched.
+
+**Commits:**
+1. `e256333` R2-1
+2. `b7b2fbb` R2-2, R2-3
+3. `562b4cb` R2-4, R2-5
+4. `2613ec1` R2-6
+5. This section (docs commit)
+
+**Checks.** No SQL changed, so there was no reset; the database is still in round 1's reset seed
+state, with the local post. Full check, with the local exports → exit 0.
+
+| Step | Result |
+|---|---|
+| `test` | 55 files, 471 tests |
+| Production build | Pass; no hosted ref in the built JS |
+| Bundle check | `done` |
+| `db:test` | 14 files, 612 tests, PASS |
+| `test:functions` | 209 `ok`, 0 failed: account-admin 49, leads 30, notifications 90, assignment-files 40 |
+| E2E | 9/9, 0 `e2e-%` rows left |
+
+**Local state:**
+- Bucket: empty.
+- No `test-files%` assignments left.
+- `service_role` still has `EXECUTE` on `assignment_storage_objects`.
+- Cron: both jobs active.
+- Dev server: stopped.
