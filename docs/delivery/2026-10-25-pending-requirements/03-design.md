@@ -891,7 +891,7 @@ active and the student enrolled.
 
 | Status | Body | When |
 |---|---|---|
-| 200 | `{ ok: true, data: { removedObjects: n, leftoverObjects: m } }` | Assignment deleted (`m` > 0 only if Storage failed twice) |
+| 200 | `{ ok: true, data: { removedObjects: n, leftoverObjects: m } }` | Assignment deleted (`m` > 0 only if Storage failed twice; `m` = -1 if the folder couldn't be listed, so how many are left isn't known) |
 | 200 | `{ ok: false, code: 'not_found' }` | The caller's RLS can't see the assignment |
 | 200 | `{ ok: false, code: 'not_allowed' }` | The RLS delete returned no row |
 | 400 | `{ ok: false, code: 'invalid_request' }` | Bad JSON, unknown action, `assignmentId` not a UUID |
@@ -902,11 +902,19 @@ active and the student enrolled.
 Steps:
 1. `caller.client.from('assignments').select('id').eq('id', id).maybeSingle()` → none →
    `not_found`.
-2. `serviceClient().rpc('assignment_storage_objects', { target_assignment: id })` → paths.
-3. `caller.client.from('assignments').delete().eq('id', id).select('id').maybeSingle()` → none →
-   `not_allowed` (nothing removed from Storage).
+2. `caller.client.from('assignments').delete().eq('id', id).select('id').maybeSingle()` → none →
+   `not_allowed` (the service key is never used, and nothing is removed from Storage).
+3. Only now: `serviceClient().rpc('assignment_storage_objects', { target_assignment: id })` →
+   paths. Listed by folder, so unregistered objects are found too. If the list fails, the delete
+   still stands: log it (step 4's fields, count -1) and return 200 with `removedObjects: 0,
+   leftoverObjects: -1`; the Later sweep removes the objects.
 4. `serviceClient().storage.from('assignment-files').remove(batch)` in batches of 100. Retry the
-   failed batches once. Log only `console.error('assignment-files: objects left', m)`.
+   failed batches once. If anything is left, log only
+   `console.error('assignment-files: objects left', m, assignmentId, error.name, error.statusCode)`
+   (statusCode, or the database error code): never paths (Security item 2, S5).
+
+*Revised 26 Oct 2026 (review-5 item 2, rounds 1–2):* the delete now comes before the list (was
+steps 2 and 3 the other way round); see ADR-0003 decision 6.
 
 Web: `deleteAssignment(id)` in `assignments.service.ts` becomes
 `callEdgeFunction('assignment-files', 'delete-assignment', { assignmentId: id })` (imported from
