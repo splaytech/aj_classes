@@ -404,9 +404,9 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   AC-2.12 (`Content-Disposition: attachment`), AC-2.14 (prefix delete incl. an orphan; tutor 2
   `not_found`), carry-over 3 (sequential 6th → `"403"`; 6 parallel → at most 5 register, extras in
   `unfinishedUploads`). Run: `pnpm test:functions`.
-- [ ] **T2.11 Item 3 cross-check** (under the 1 → 2 → 3 swap this moves into T3.1 and is skipped here). Add the "file hand-in return queues student + parents" case to
+- [x] **T2.11 Item 3 cross-check** (done in `540eac5`: item 3 merged first, so no swap; the brief moved it into this build) (under the 1 → 2 → 3 swap this moves into T3.1 and is skipped here). Add the "file hand-in return queues student + parents" case to
   `email_outbox.test.sql` (03 §3.10 AC-3.1, "if item 2 is in"). Run: `pnpm db:test`.
-- [ ] **T2.12 Privacy sentence and docs.** Files: #43 `PRIVACY` (the 03 §2.8 sentence only;
+- [x] **T2.12 Privacy sentence and docs.** Files: #43 `PRIVACY` (the 03 §2.8 sentence only;
   `[TBC: B17]` is a docs marker, never a literal or TODO in the constant; approval is Q7 / §6.2),
   #48 `privacy.test.tsx`, #44 `arch.md`, #45 `r3b/design.md` D6, #46 `budget.md`, #47
   `release-3/PRP.md` ("built, pending release"). Run: `pnpm --filter web exec vitest run src/routes/privacy.test.tsx && pnpm format:check`.

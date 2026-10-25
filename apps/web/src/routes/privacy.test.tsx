@@ -43,6 +43,21 @@ describe('Privacy Policy content', () => {
     expect(section?.text).toContain('you can turn them off in Account → Notifications');
   });
 
+  it('says who can see uploaded work, and that photos lose their location (item 2)', () => {
+    const section = PRIVACY.sections.find(
+      (item) => item.heading === 'Student and parent portal accounts',
+    );
+    expect(section?.text).toContain(
+      'Only the student can see a file until they hand it in; after that, their tutors, our admins and their linked parents can too.',
+    );
+    expect(section?.text).toContain(
+      'Photos are shrunk in the browser before upload, which also removes location data.',
+    );
+    expect(section?.text).toContain(
+      'Files are stored privately with Supabase in Sydney and are deleted when the assignment is deleted.',
+    );
+  });
+
   it('names Resend as the overseas service that sends portal emails (APP 1.4)', () => {
     const section = PRIVACY.sections.find(
       (item) => item.heading === 'Student and parent portal accounts',

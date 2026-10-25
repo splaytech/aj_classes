@@ -47,9 +47,14 @@ production — there is one database, not two. The web app talks to it via `@sup
 * **Postgres + RLS:** all portal data (classes, students, assignments, enquiries, etc.) is
   enforced by row-level security — e.g. a student can only read the `assignments` rows for
   classes they're enrolled in; admins and tutors have broader access.
-* **Storage:** the `avatars` bucket.
-* **Edge Functions:** `leads` (public `submit`, admin `resync` — see below), `account-admin`, and
-  `notifications` (sends the "work returned" emails; called only by `pg_cron`, see §7).
+* **Storage:** the `avatars` bucket (public read), and the private `assignment-files` bucket for
+  homework files: tutor attachments and students' hand-ins (build-queue item 2,
+  [ADR-0003](../decisions/0003-assignment-files-storage.md); built, released only after the Supabase
+  Pro upgrade, B3). `public.assignment_files` lists the files that count; storage policies and the
+  register RPCs decide who may add, read or remove them; downloads use 60-second signed links.
+* **Edge Functions:** `leads` (public `submit`, admin `resync` — see below), `account-admin`,
+  `notifications` (sends the "work returned" emails; called only by `pg_cron`, see §7), and
+  `assignment-files` (deletes an assignment with every stored file, orphans included; item 2).
 * **Scheduled jobs:** `pg_cron` runs `email-worker-kick` every 5 minutes (calls `notifications`
   through `pg_net` when emails are waiting) and a daily trim (cron log to 7 days; sent, skipped and failed emails after 90 days).
 
@@ -118,11 +123,12 @@ flowchart TD
 
     %% Managed Backend
     subgraph BackendLayer [4. Supabase - Sydney, one hosted project]
-        G <-->|API| H(Supabase Edge Functions: leads, account-admin, notifications):::backend
+        G <-->|API| H(Supabase Edge Functions: leads, account-admin, notifications, assignment-files):::backend
         J -->|pg_cron every 5 min, pg_net| H
         G <-->|API| I[Auth / GoTrue]:::backend
         H <--> J[(PostgreSQL + RLS)]:::backend
-        G <--> K[Storage: avatars bucket]:::backend
+        G <--> K[Storage: avatars, private assignment-files]:::backend
+        H -->|Delete an assignment's files| K
     end
 
     %% External Services

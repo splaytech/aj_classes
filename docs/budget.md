@@ -150,7 +150,7 @@ The fixed costs are the domain and Google Workspace: **A$12.65 / mo** (A$152 / y
 |---|---|---|
 | Supabase project **pauses after 7 days idle** | The project may pause before real users arrive or between quiet periods | A daily cron/health check keeps it warm, or restore from the dashboard in about a minute |
 | Supabase **no backups** on Free | Losing data (student submissions, marks, enquiries) can't be undone | Until the Pro move (O3), take manual `pg_dump` snapshots periodically; this is the main reason Pro is planned |
-| Supabase **1 GB storage** | Submissions (PDF / JPG / DOCX) are the main thing that fills it | 10 MB per-file limit, compress images on the client |
+| Supabase **1 GB storage** | Submissions (PDF / JPG / DOCX) are the main thing that fills it. Student uploads exist from build-queue item 2 (built, not released): its release waits for the Pro upgrade (B3), because ≈ 3–6 MB per 3-photo hand-in fills 1 GB within a few hundred submissions | 10 MB per document, 5 files and 20 MB per student per assignment; photos are shrunk to 2000 px and re-encoded as JPEG in the browser (≤ 2 MB each; a synthetic 12 MP test photo stored at about 0.6 MB) |
 | Resend **100 emails / day** | A busy day (invites, resets, enquiry-adjacent mail) could approach the limit | "Work returned" emails are capped at 70 per rolling 24 h; overflow waits and shows as "Daily limit" in Admin → Emails. Monitor that page; upgrade trigger below |
 | Zoho CRM Free **5,000 API credits / day** | Shared across all lead-sync calls | Far above a tutoring business's enquiry volume today (see [leads-and-crm.md G7](requirements/release-2/leads-and-crm.md)) |
 | Mux **10 videos** | Caps private tutoring video library | Switch to pay-as-you-go when the library grows (see below) |
