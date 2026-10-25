@@ -1,5 +1,6 @@
-// One assignment for a student (R3b stories FS2, FS3): answer it online (autosaved) and hand it
-// in; afterwards see what was handed in, and once returned the score, marks, correct answers,
+// One assignment for a student (R3b stories FS2, FS3; item 2): the tutor's attachments; answer
+// online work (autosaved, with optional files) or upload a file hand-in, and hand it in;
+// afterwards see what was handed in, and once returned the score, marks, correct answers,
 // explanations, feedback and the tutor's comment. Paper homework just says to hand it in.
 
 import Alert from '@mui/material/Alert';
@@ -13,7 +14,10 @@ import type { ClientLoaderFunctionArgs } from 'react-router';
 import {
   AnswersList,
   DueChip,
+  FileHandInForm,
+  FilesCard,
   LoadError,
+  MyFilesCard,
   NotFoundPanel,
   PageHeader,
   ResultsCard,
@@ -26,8 +30,10 @@ import {
   PORTAL_SEO,
   RESULTS_TEXT,
   SOLVE_PAGE,
+  WORK_FILES,
 } from '@/constants';
 import type { FamilyStatus } from '@/constants';
+import { acceptsStudentWork, assignmentKind } from '@/lib/assignments';
 import { formatDateTime } from '@/lib/format';
 import { isToDo } from '@/lib/family-progress';
 import { buildPortalMeta } from '@/lib/seo';
@@ -52,8 +58,14 @@ export default function StudentAssignmentPage() {
     return loaded.error === 'notFound' ? <NotFoundPanel /> : <LoadError error={loaded.error} />;
   }
   const view = loaded.data;
-  const isOnline = view.questions.length > 0;
-  const canAnswer = isOnline && (view.status === 'not_started' || view.status === 'in_progress');
+  const kind = assignmentKind({
+    isFileHandin: view.isFileHandin,
+    questionCount: view.questions.length,
+  });
+  const stillToDo = view.status === 'not_started' || view.status === 'in_progress';
+  const canAnswer = stillToDo && kind === 'online';
+  const canUpload = stillToDo && kind === 'file_handin';
+  const refresh = () => void revalidator.revalidate();
 
   function handleHandedIn(status: FamilyStatus) {
     setNotice(status === 'returned' ? SOLVE_PAGE.autoMarked : SOLVE_PAGE.handedIn);
@@ -93,28 +105,52 @@ export default function StudentAssignmentPage() {
           </Typography>
         </SectionCard>
 
-        {!isOnline && view.status !== 'returned' && (
+        <FilesCard
+          title={WORK_FILES.attachmentsHeading}
+          files={view.attachments}
+          emptyText={WORK_FILES.noAttachments}
+          onChanged={refresh}
+        />
+
+        {kind === 'paper' && view.status !== 'returned' && (
           <Alert severity="info">{SOLVE_PAGE.paperNote}</Alert>
         )}
 
-        {canAnswer ? (
-          <SolveForm view={view} onHandedIn={handleHandedIn} />
-        ) : (
-          <HandedIn view={view} />
+        {canAnswer && (
+          <>
+            <MyFilesCard view={view} emptyText={WORK_FILES.noFilesYet} onChanged={refresh} />
+            <SolveForm view={view} onHandedIn={handleHandedIn} />
+          </>
         )}
+        {canUpload && (
+          <FileHandInForm view={view} onChanged={refresh} onHandedIn={handleHandedIn} />
+        )}
+        {!canAnswer && !canUpload && <HandedIn view={view} onChanged={refresh} />}
       </Stack>
     </>
   );
 }
 
 /** After handing in: what was handed in; once returned, the results too. */
-function HandedIn({ view }: { view: FamilyAssignmentView }) {
+function HandedIn({ view, onChanged }: { view: FamilyAssignmentView; onChanged: () => void }) {
+  const kind = assignmentKind({
+    isFileHandin: view.isFileHandin,
+    questionCount: view.questions.length,
+  });
   return (
     <>
       {view.status === 'submitted' && view.submittedAt && (
         <Alert severity="info">{SOLVE_PAGE.waiting(formatDateTime(view.submittedAt))}</Alert>
       )}
       {view.status === 'returned' && <ResultsCard view={view} heading={RESULTS_TEXT.heading} />}
+      {acceptsStudentWork(kind) && (
+        <FilesCard
+          title={WORK_FILES.myFilesHeading}
+          files={view.files}
+          emptyText={WORK_FILES.noFilesHandedIn}
+          onChanged={onChanged}
+        />
+      )}
       {view.questions.length > 0 && (
         <AnswersList questions={view.questions} answerLabel={RESULTS_TEXT.yourAnswer} />
       )}

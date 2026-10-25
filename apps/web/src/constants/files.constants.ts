@@ -28,6 +28,8 @@ export const WORK_FILES = {
   confirmRemoveText: (name: string) => `"${name}" will be removed. This can’t be undone.`,
   limitsHint: `PDF, Word (.docx) or photos. Up to ${WORK_FILE_LIMITS.maxFiles} files, ${WORK_FILE_LIMITS.maxTotalBytes / MB} MB in total.`,
   needsOneFile: 'Add at least one file before you hand it in.',
+  confirmHandInText: (count: number) =>
+    `You’re handing in ${count === 1 ? '1 file' : `${count} files`}. You can’t add or remove files after this.`,
   sizeKb: (kilobytes: number) => `${kilobytes} KB`,
   sizeMb: (megabytes: string) => `${megabytes} MB`,
   errors: {

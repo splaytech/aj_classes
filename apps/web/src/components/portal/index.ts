@@ -6,6 +6,7 @@ export { ConfirmDialog } from './ConfirmDialog';
 export { DueChip } from './DueChip';
 export { EnrolDialog } from './EnrolDialog';
 export { AnswersList, ProgressSummary, ResultsCard, scoreText } from './FamilyWork';
+export { FileHandInForm, MyFilesCard } from './FileHandInForm';
 export { FilesCard } from './FilesCard';
 export { FormDialog } from './FormDialog';
 export { InviteDialog } from './InviteDialog';

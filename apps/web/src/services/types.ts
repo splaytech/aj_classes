@@ -486,7 +486,19 @@ export type FamilyAssignmentView = Pick<
   | 'totalMarks'
   | 'mark'
   | 'comment'
-> & { instructions: string; questions: FamilyQuestion[] };
+> & {
+  instructions: string;
+  questions: FamilyQuestion[];
+  isFileHandin: boolean;
+  /** The student the work belongs to (the signed-in student, or the parent's child). */
+  studentId: string;
+  /** The tutor's files (AC-2.1). */
+  attachments: AssignmentFile[];
+  /** The student's files; for a parent only once handed in (AC-2.7, AC-2.10). */
+  files: AssignmentFile[];
+  /** The student's own uploads that never got registered; never shown to parents. */
+  unfinishedUploads: UnfinishedUpload[];
+};
 
 export type ChildAccountStatus = 'none' | 'invited' | 'active' | 'deactivated';
 

@@ -1,0 +1,97 @@
+// A student's file hand-in (item 2, AC-2.3, AC-2.6): their files, then Hand in, which asks
+// first and needs at least one file. Handing in locks the files (the database refuses changes).
+
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { useState } from 'react';
+
+import { SOLVE_PAGE, WORK_FILES } from '@/constants';
+import type { FamilyStatus } from '@/constants';
+import { usePortalAction } from '@/lib/use-portal-action';
+import {
+  addMyWorkFile,
+  removeMyUnfinishedUpload,
+  removeMyWorkFile,
+  submitMyAssignment,
+} from '@/services';
+import type { FamilyAssignmentView } from '@/services';
+
+import { ConfirmDialog } from './ConfirmDialog';
+import { FilesCard } from './FilesCard';
+
+type FileHandInFormProps = {
+  view: FamilyAssignmentView;
+  onChanged: () => void;
+  onHandedIn: (status: FamilyStatus) => void;
+};
+
+export function FileHandInForm({ view, onChanged, onHandedIn }: FileHandInFormProps) {
+  const submitAction = usePortalAction();
+  const [confirming, setConfirming] = useState(false);
+  const hasFiles = view.files.length > 0;
+
+  async function handIn() {
+    setConfirming(false);
+    let status: FamilyStatus | null = null;
+    const done = await submitAction.run(async () => {
+      const result = await submitMyAssignment(view.id);
+      if (result.ok) status = result.data;
+      return result;
+    });
+    if (done && status) onHandedIn(status);
+  }
+
+  return (
+    <Stack spacing={3}>
+      <MyFilesCard view={view} onChanged={onChanged} emptyText={WORK_FILES.noFilesYet} />
+
+      {submitAction.error && <Alert severity="error">{submitAction.error}</Alert>}
+      <Box>
+        <Button
+          variant="contained"
+          size="large"
+          disabled={!hasFiles || submitAction.busy}
+          onClick={() => setConfirming(true)}
+        >
+          {submitAction.busy ? SOLVE_PAGE.submitting : SOLVE_PAGE.submit}
+        </Button>
+        {!hasFiles && (
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            {WORK_FILES.needsOneFile}
+          </Typography>
+        )}
+      </Box>
+
+      <ConfirmDialog
+        open={confirming}
+        title={SOLVE_PAGE.confirmSubmitTitle}
+        text={WORK_FILES.confirmHandInText(view.files.length)}
+        confirmLabel={SOLVE_PAGE.submit}
+        busy={submitAction.busy}
+        onConfirm={() => void handIn()}
+        onClose={() => setConfirming(false)}
+      />
+    </Stack>
+  );
+}
+
+type MyFilesCardProps = { view: FamilyAssignmentView; emptyText: string; onChanged: () => void };
+
+/** The student's own files while the work is still to do: add, remove, finish stuck uploads. */
+export function MyFilesCard({ view, emptyText, onChanged }: MyFilesCardProps) {
+  return (
+    <FilesCard
+      title={WORK_FILES.myFilesHeading}
+      files={view.files}
+      unfinished={view.unfinishedUploads}
+      emptyText={emptyText}
+      onAdd={(file) => addMyWorkFile(view.id, view.studentId, file)}
+      onRemove={removeMyWorkFile}
+      onRemoveUnfinished={removeMyUnfinishedUpload}
+      onChanged={onChanged}
+    />
+  );
+}

@@ -382,7 +382,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   AC-2.4, HTML file name as text AC-2.12, empty text AC-2.13, `accept` set and no `capture`
   AC-2.15). Visible: tutor attaches a PDF; student downloads it once published (AC-2.1). Run:
   `pnpm --filter web exec vitest run src/components/portal/FilesCard.test.tsx`.
-- [ ] **T2.6 Student hand-in.** Files: #28 `FileHandInForm.tsx`, #35 `student-assignment.tsx`,
+- [x] **T2.6 Student hand-in.** Files: #28 `FileHandInForm.tsx`, #35 `student-assignment.tsx`,
   #14 view keys (`isFileHandin`, `studentId`, `attachments`, `files`, `unfinishedUploads`).
   Browser: upload on file hand-in and online work, none on paper (AC-2.3); Hand in needs 1 file
   and confirms (AC-2.6); "No files attached" (AC-2.13). Run: `pnpm typecheck && pnpm test`.
