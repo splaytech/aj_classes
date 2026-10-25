@@ -1,5 +1,6 @@
-// Online work for one assignment, per student (R3b story FT3): status, when it was handed in
-// (with "Late"), the score so far, and a link to mark it.
+// Work students hand in themselves (online work and file hand-ins), per student (R3b story FT3,
+// item 2): status, when it was handed in (with "Late"), how many files, the score so far, and a
+// link to mark it.
 
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
@@ -50,6 +51,7 @@ export function SubmissionsTable({ assignment }: { assignment: AssignmentDetail 
               <TableCell>{SUBMISSIONS.columns.student}</TableCell>
               <TableCell>{SUBMISSIONS.columns.status}</TableCell>
               <TableCell>{SUBMISSIONS.columns.submitted}</TableCell>
+              <TableCell align="right">{SUBMISSIONS.columns.files}</TableCell>
               <TableCell align="right">{SUBMISSIONS.columns.score}</TableCell>
               <TableCell />
             </TableRow>
@@ -60,6 +62,11 @@ export function SubmissionsTable({ assignment }: { assignment: AssignmentDetail 
               const status = result?.status ?? 'not_submitted';
               const late = isLate(result?.submittedAt ?? null, assignment.dueOn);
               const mark = result?.mark ?? null;
+              // The database lists a student's files only once handed in, so this stays blank
+              // while they work (AC-2.7, AC-2.9).
+              const fileCount = assignment.studentFiles.filter(
+                (file) => file.studentId === student.id,
+              ).length;
 
               return (
                 <TableRow key={student.id} hover>
@@ -80,6 +87,7 @@ export function SubmissionsTable({ assignment }: { assignment: AssignmentDetail 
                       {late && <Chip size="small" color="warning" label={SUBMISSIONS.late} />}
                     </Stack>
                   </TableCell>
+                  <TableCell align="right">{result?.submittedAt ? fileCount : ''}</TableCell>
                   <TableCell align="right">
                     {mark !== null && assignment.totalMarks !== null
                       ? SUBMISSIONS.score(formatMarks(mark), assignment.totalMarks)

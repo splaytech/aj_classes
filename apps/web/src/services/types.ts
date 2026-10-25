@@ -376,10 +376,12 @@ export type Submission = {
   assignment: Pick<
     AssignmentSummary,
     'id' | 'title' | 'dueOn' | 'classId' | 'className' | 'totalMarks'
-  > & { questions: Question[] };
+  > & { questions: Question[]; isFileHandin: boolean };
   student: StudentSummary;
   result: AssignmentResult | null;
   answers: SubmissionAnswer[];
+  /** The student's files; listed by the database only once handed in (AC-2.7). */
+  files: AssignmentFile[];
 };
 
 /** The marks and feedback a tutor gives one answer. */

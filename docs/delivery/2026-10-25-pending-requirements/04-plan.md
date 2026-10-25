@@ -386,7 +386,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   #14 view keys (`isFileHandin`, `studentId`, `attachments`, `files`, `unfinishedUploads`).
   Browser: upload on file hand-in and online work, none on paper (AC-2.3); Hand in needs 1 file
   and confirms (AC-2.6); "No files attached" (AC-2.13). Run: `pnpm typecheck && pnpm test`.
-- [ ] **T2.7 Tutor marking.** Files: #31 `SubmissionsTable.tsx` (Files column), #33
+- [x] **T2.7 Tutor marking.** Files: #31 `SubmissionsTable.tsx` (Files column), #33
   `submission.tsx` (file list, optional overall mark, score line), #13 `submissions.service.ts`
   (`overallMark`, `files`). Browser (AC-2.9): file count; Download; mark field only when a max
   exists; Return works without a mark and the student then sees no mark; online return
