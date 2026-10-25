@@ -721,8 +721,32 @@ reset role;
 
 
 -- AC-2.14 Removed from the class, then the assignment deleted -------------------------------
+-- Work still in progress when the student is removed (R1-6): e009, one registered file and one
+-- unfinished upload.
+insert into public.assignments (id, class_id, title, is_file_handin, status) values
+  ('00000000-0000-0000-0000-00000000e009', '00000000-0000-0000-0000-00000000c001', 'In progress hand-in', true, 'published');
+select tests.authenticate_as('00000000-0000-0000-0000-0000000005a1');
+select tests.put_object('00000000-0000-0000-0000-00000000e009/submissions/00000000-0000-0000-0000-00000000d001/00000000-0000-0000-0000-0000000f0051.pdf');
+select public.student_register_file('00000000-0000-0000-0000-00000000e009',
+  '00000000-0000-0000-0000-00000000e009/submissions/00000000-0000-0000-0000-00000000d001/00000000-0000-0000-0000-0000000f0051.pdf', 'draft.pdf');
+select tests.put_object('00000000-0000-0000-0000-00000000e009/submissions/00000000-0000-0000-0000-00000000d001/00000000-0000-0000-0000-0000000f0052.pdf');
+reset role;
+
 delete from public.enrolments
 where class_id = '00000000-0000-0000-0000-00000000c001' and student_id = '00000000-0000-0000-0000-00000000d001';
+select tests.authenticate_as('00000000-0000-0000-0000-0000000005a1');
+select throws_ok($$ select public.student_remove_file('00000000-0000-0000-0000-0000000f0051') $$,
+  'P0002', 'not_found', 'A student removed from the class can''t remove a file from work in progress (R1-6)');
+set local storage.allow_delete_query = 'true';
+select is_empty(
+  $$ delete from storage.objects where name = '00000000-0000-0000-0000-00000000e009/submissions/00000000-0000-0000-0000-00000000d001/00000000-0000-0000-0000-0000000f0052.pdf' returning id $$,
+  'Nor delete an unfinished upload from it (R1-6)');
+select throws_ok(
+  $$ select tests.put_object('00000000-0000-0000-0000-00000000e009/submissions/00000000-0000-0000-0000-00000000d001/00000000-0000-0000-0000-0000000f0053.pdf') $$,
+  '42501', null, 'Nor upload to it');
+reset role;
+select is((select count(*) from public.assignment_files where id = '00000000-0000-0000-0000-0000000f0051'), 1::bigint,
+  'The in-progress file stays stored (R3b F8)');
 select tests.authenticate_as('00000000-0000-0000-0000-0000000005a1');
 select throws_ok($$ select public.student_assignment('00000000-0000-0000-0000-00000000e001') $$,
   'P0002', 'not_found', 'A student removed from the class loses the work');
@@ -735,7 +759,7 @@ select tests.authenticate_as('00000000-0000-0000-0000-0000000006a1');
 select is(tests.visible_objects('00000000-0000-0000-0000-00000000e001/'), 0::bigint,
   'Their parent can''t read them either');
 reset role;
-select is((select count(*) from public.assignment_files where student_id = '00000000-0000-0000-0000-00000000d001'), 2::bigint,
+select is((select count(*) from public.assignment_files where student_id = '00000000-0000-0000-0000-00000000d001'), 3::bigint,
   'The removed student''s files stay stored (R3b F8)');
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000b1');

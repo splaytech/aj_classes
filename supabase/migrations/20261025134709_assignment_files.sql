@@ -351,7 +351,9 @@ begin
   end if;
 
   me := private.my_student_id();
-  if me is null or target.student_id <> me then
+  -- Visible as for uploads: a student removed from the class can't change the work (03 §2.4).
+  if me is null or target.student_id <> me
+     or not private.assignment_visible_to(me, target.assignment_id) then
     return false;
   end if;
   select r.status into result_status
@@ -564,7 +566,8 @@ begin
   select f.assignment_id, f.storage_path into file
   from public.assignment_files f
   where f.id = target_file and f.student_id = me;
-  if not found then
+  -- Visible as for uploads: a student removed from the class can't change the work (03 §2.4).
+  if not found or not private.assignment_visible_to(me, file.assignment_id) then
     raise exception 'not_found' using errcode = 'P0002';
   end if;
 
