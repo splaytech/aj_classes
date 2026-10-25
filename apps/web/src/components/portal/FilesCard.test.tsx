@@ -108,6 +108,27 @@ describe('FilesCard', () => {
     expect(onChanged).toHaveBeenCalledTimes(1);
   });
 
+  it('reports when it is busy uploading, and when it has finished', async () => {
+    let finish: (result: Result<AssignmentFile>) => void = () => {};
+    const onAdd = vi.fn(() => new Promise<Result<AssignmentFile>>((resolve) => (finish = resolve)));
+    const onBusyChange = vi.fn();
+    render(
+      <FilesCard
+        title="Files"
+        files={[]}
+        emptyText="None"
+        onAdd={onAdd}
+        onBusyChange={onBusyChange}
+        onChanged={vi.fn()}
+      />,
+    );
+    await user().upload(screen.getByLabelText(WORK_FILES.add), pdf());
+    await screen.findByText(WORK_FILES.uploading);
+    expect(onBusyChange).toHaveBeenLastCalledWith(true);
+    finish(added('new-3'));
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+  });
+
   it('uploads several picked files one at a time', async () => {
     const calls: string[] = [];
     const onAdd = vi.fn(async (file: PreparedFile) => {

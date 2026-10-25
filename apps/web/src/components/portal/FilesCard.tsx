@@ -35,6 +35,8 @@ type FilesCardProps = {
   onRemoveUnfinished?: (upload: UnfinishedUpload) => Promise<Result>;
   /** The page reloads its data (needed only when files can be added or removed). */
   onChanged?: () => void;
+  /** Told when uploads start and finish, so the page can hold back Hand in meanwhile. */
+  onBusyChange?: (busy: boolean) => void;
 };
 
 /** A file picked in this visit that isn't in the list yet. */
@@ -69,9 +71,10 @@ export function FilesCard({
   onRemove,
   onRemoveUnfinished,
   onChanged,
+  onBusyChange,
 }: FilesCardProps) {
   const [pending, setPending] = useState<PendingFile[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusyState] = useState(false);
   const [removing, setRemoving] = useState<RemoveTarget | null>(null);
   const removeAction = usePortalAction();
   const downloadAction = usePortalAction();
@@ -85,6 +88,11 @@ export function FilesCard({
     (item) => !(item.state.kind === 'uploaded' && listedIds.has(item.state.fileId)),
   );
   const isEmpty = files.length === 0 && unfinished.length === 0 && waiting.length === 0;
+
+  function setBusy(value: boolean) {
+    setBusyState(value);
+    onBusyChange?.(value);
+  }
 
   function setState(key: string, state: PendingFile['state']) {
     setPending((current) => current.map((item) => (item.key === key ? { ...item, state } : item)));

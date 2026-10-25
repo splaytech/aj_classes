@@ -31,6 +31,8 @@ type FileHandInFormProps = {
 export function FileHandInForm({ view, onChanged, onHandedIn }: FileHandInFormProps) {
   const submitAction = usePortalAction();
   const [confirming, setConfirming] = useState(false);
+  // Handing in while a file is still uploading would leave that upload behind (review-5 item 4).
+  const [uploading, setUploading] = useState(false);
   const hasFiles = view.files.length > 0;
 
   async function handIn() {
@@ -46,14 +48,19 @@ export function FileHandInForm({ view, onChanged, onHandedIn }: FileHandInFormPr
 
   return (
     <Stack spacing={3}>
-      <MyFilesCard view={view} onChanged={onChanged} emptyText={WORK_FILES.noFilesYet} />
+      <MyFilesCard
+        view={view}
+        onChanged={onChanged}
+        onBusyChange={setUploading}
+        emptyText={WORK_FILES.noFilesYet}
+      />
 
       {submitAction.error && <Alert severity="error">{submitAction.error}</Alert>}
       <Box>
         <Button
           variant="contained"
           size="large"
-          disabled={!hasFiles || submitAction.busy}
+          disabled={!hasFiles || uploading || submitAction.busy}
           onClick={() => setConfirming(true)}
         >
           {submitAction.busy ? SOLVE_PAGE.submitting : SOLVE_PAGE.submit}
@@ -78,10 +85,15 @@ export function FileHandInForm({ view, onChanged, onHandedIn }: FileHandInFormPr
   );
 }
 
-type MyFilesCardProps = { view: FamilyAssignmentView; emptyText: string; onChanged: () => void };
+type MyFilesCardProps = {
+  view: FamilyAssignmentView;
+  emptyText: string;
+  onChanged: () => void;
+  onBusyChange?: (busy: boolean) => void;
+};
 
 /** The student's own files while the work is still to do: add, remove, finish stuck uploads. */
-export function MyFilesCard({ view, emptyText, onChanged }: MyFilesCardProps) {
+export function MyFilesCard({ view, emptyText, onChanged, onBusyChange }: MyFilesCardProps) {
   return (
     <FilesCard
       title={WORK_FILES.myFilesHeading}
@@ -92,6 +104,7 @@ export function MyFilesCard({ view, emptyText, onChanged }: MyFilesCardProps) {
       onRemove={removeMyWorkFile}
       onRemoveUnfinished={removeMyUnfinishedUpload}
       onChanged={onChanged}
+      onBusyChange={onBusyChange}
     />
   );
 }
