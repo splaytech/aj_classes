@@ -63,4 +63,20 @@ describe('/terms (open sign-up AC-50)', () => {
     expect(emails?.text).toContain('part of our service');
     expect(permissions?.text).toContain('part of our service');
   });
+
+  it('has the health, supervision and conduct sections the setup boxes refer to (December 2026)', () => {
+    const text = (heading: string) =>
+      TERMS.sections.find((section) => section.heading === heading)?.text ?? '';
+    expect(text('Health and emergencies')).toContain('call an ambulance');
+    expect(text('Health and emergencies')).toContain('Any costs, including ambulance costs');
+    expect(text('Supervision, drop-off and pick-up')).toContain(
+      'only during their class times at our centre',
+    );
+    // The leaving-alone permission lives in Account → Your choices, like the Privacy Policy says.
+    expect(text('Supervision, drop-off and pick-up')).toContain('Account → Your choices');
+    expect(text('Student code of conduct')).toContain(
+      'not to record, screenshot or share classes, tests, answers or other students’ work',
+    );
+    expect(TERMS.lastUpdated).toBe('Last updated: December 2026');
+  });
 });

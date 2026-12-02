@@ -19,7 +19,7 @@ describe('Privacy Policy content', () => {
     );
     expect(section?.text).toContain('we delete your application 12 months after we receive it');
     const collect = PRIVACY.sections.find((item) => item.heading === 'What we collect');
-    expect(collect?.text).toContain('except for the Working with Children Check');
+    expect(collect?.text).toContain('and the Working with Children Check');
     expect(collect?.text).toContain('(see Job applications)');
   });
 
@@ -43,7 +43,26 @@ describe('Privacy Policy content', () => {
     expect(collect?.text).toContain('or sign up for a portal account');
     const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
     expect(choices?.text).toContain('Parents linked to a student can choose');
-    expect(PRIVACY.lastUpdated).toBe('Last updated: November 2026');
+    expect(PRIVACY.lastUpdated).toBe('Last updated: December 2026');
+  });
+
+  it('covers class recordings, health information and the two new permissions (December 2026)', () => {
+    const recordings = PRIVACY.sections.find((item) => item.heading === 'Class recordings');
+    expect(recordings?.text).toContain(
+      'only if every parent of the students taking part has agreed',
+    );
+    expect(recordings?.text).toContain('never publicly');
+    const health = PRIVACY.sections.find((item) => item.heading === 'Health information');
+    expect(health?.text).toContain('The portal doesn’t store health information.');
+    expect(health?.text).toContain('This is sensitive information');
+    const collect = PRIVACY.sections.find((item) => item.heading === 'What we collect');
+    expect(collect?.text).toContain('(see Health information)');
+    const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
+    expect(choices?.text).toContain('to let us record online classes and walkthroughs');
+    expect(choices?.text).toContain('to let their child leave the centre on their own after class');
+    const portal = PRIVACY.sections.find((item) => item.heading === PORTAL_HEADING);
+    expect(portal?.text).toContain('when they agreed to our health and pick-up terms');
+    expect(portal?.text).toContain('when they agreed to our student code of conduct');
   });
 
   it('has each section once (merges have duplicated sections before)', () => {
