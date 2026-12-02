@@ -56,7 +56,13 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({
       ok: true,
-      data: { marketing: false, resultsPublicity: false, videoPublicity: false },
+      data: {
+        marketing: false,
+        resultsPublicity: false,
+        videoPublicity: false,
+        recording: false,
+        leaveAlone: true,
+      },
     });
   vi.mocked(getMyNotificationSettings)
     .mockReset()
@@ -113,6 +119,14 @@ describe('/portal/account for everyone else is unchanged', () => {
       screen.getByRole('heading', { name: ACCOUNT_PAGE.notifications.heading }),
     ).toBeInTheDocument();
     expect(screen.getByText(CONSENT_CHOICES.labels.marketing)).toBeInTheDocument();
+  });
+
+  it('a parent can change the class recording and leaving-alone permissions', async () => {
+    renderFor('parent');
+    expect(
+      await screen.findByRole('checkbox', { name: CONSENT_CHOICES.labels.recording }),
+    ).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: CONSENT_CHOICES.labels.leaveAlone })).toBeChecked();
   });
 
   it('staff still get Two-step sign-in and no Notifications', async () => {

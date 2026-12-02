@@ -160,6 +160,7 @@ export type {
   ClassInput,
   ClassSession,
   ClassSummary,
+  Agreements,
   Consents,
   DayOfWeek,
   Delivery,

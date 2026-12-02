@@ -34,6 +34,11 @@ export async function completeOnboarding(
       wants_marketing: input.consents.marketing,
       allows_results_publicity: input.consents.resultsPublicity,
       allows_video_publicity: input.consents.videoPublicity,
+      accepts_health_terms: input.agreements.health,
+      accepts_pickup_terms: input.agreements.pickup,
+      accepts_conduct: input.agreements.conduct,
+      allows_recording: input.consents.recording,
+      allows_leaving_alone: input.consents.leaveAlone,
     });
     return error ? fail(toErrorKey(error)) : succeed();
   });

@@ -25,8 +25,16 @@ describe('consents', () => {
         marketing_consent_at: '2026-10-23T01:00:00Z',
         results_publicity_consent_at: null,
         video_publicity_consent_at: '2026-10-23T01:00:00Z',
+        recording_consent_at: null,
+        leave_alone_consent_at: '2026-12-02T01:00:00Z',
       }),
-    ).toEqual({ marketing: true, resultsPublicity: false, videoPublicity: true });
+    ).toEqual({
+      marketing: true,
+      resultsPublicity: false,
+      videoPublicity: true,
+      recording: false,
+      leaveAlone: true,
+    });
   });
 
   it('describes the choices an activity entry records', () => {
@@ -40,6 +48,9 @@ describe('consents', () => {
     ).toBe('News by email/SMS: yes · Name and results: no · Testimonial video: yes');
     expect(describeConsentChoices({ marketing: false, video_publicity: true })).toBe(
       'News by email/SMS: no · Testimonial video: yes',
+    );
+    expect(describeConsentChoices({ recording: true, leave_alone: false })).toBe(
+      'Class recordings: yes · Leaves on their own: no',
     );
     expect(describeConsentChoices({})).toBe('');
   });

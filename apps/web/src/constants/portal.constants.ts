@@ -214,7 +214,13 @@ export const SET_PASSWORD_PAGE = {
 // Optional permissions, offered to parents only, separate from the Terms so they're voluntary
 // (Privacy Act APP 6, Spam Act). Same wording on the setup form and Account → Your choices
 // (invite-onboarding.md, "Consents").
-export const CONSENT_KINDS = ['marketing', 'resultsPublicity', 'videoPublicity'] as const;
+export const CONSENT_KINDS = [
+  'marketing',
+  'resultsPublicity',
+  'videoPublicity',
+  'recording',
+  'leaveAlone',
+] as const;
 export type ConsentKind = (typeof CONSENT_KINDS)[number];
 
 export const CONSENT_CHOICES = {
@@ -226,16 +232,28 @@ export const CONSENT_CHOICES = {
       'AJ Classes may share my child’s name and their selective school or scholarship result on its website and social media.',
     videoPublicity:
       'If we provide a testimonial video, AJ Classes may publish it on its website and social media.',
+    // Draft for Saurabh's approval (December 2026, from the school consent forms he shared).
+    recording:
+      'AJ Classes may record online classes and walkthroughs that my child takes part in, for students to review. Recordings aren’t made public.',
+    leaveAlone: 'My child may leave the centre on their own after class.',
   } satisfies Record<ConsentKind, string>,
   /** Short names for the admin's view of a parent's choices. */
   short: {
     marketing: 'News by email/SMS',
     resultsPublicity: 'Name and results',
     videoPublicity: 'Testimonial video',
+    recording: 'Class recordings',
+    leaveAlone: 'Leaves on their own',
   } satisfies Record<ConsentKind, string>,
   yes: 'yes',
   no: 'no',
 } as const;
+
+// Required boxes beside the Terms (December 2026, from the school consent forms Saurabh shared):
+// parents agree to the care terms, students to the code of conduct. Each is its own box so it's
+// read, not bundled into the Terms tick. Medical details themselves are sent outside the portal.
+export const AGREEMENT_KINDS = ['health', 'pickup', 'conduct'] as const;
+export type AgreementKind = (typeof AGREEMENT_KINDS)[number];
 
 export const JOIN_PAGE = {
   heading: 'Set up your account',
@@ -262,6 +280,15 @@ export const JOIN_PAGE = {
     // Service messages need no separate consent (Spam Act); marketing is asked separately below.
     after: ', including emails, SMS and calls about classes, my account and invoices.',
   },
+  // Drafts for Saurabh's approval.
+  agreements: {
+    health:
+      'I’ll tell AJ Classes in writing about any medical condition, allergy or medication my child has (for example asthma or anaphylaxis) and keep my contact details up to date. In an emergency, staff may give first aid and call an ambulance, and any costs are mine.',
+    pickup:
+      'AJ Classes supervises my child only during their class times at the centre. I’m responsible for drop-off and pick-up.',
+    conduct:
+      'I’ll be respectful, won’t record, screenshot or share classes, tests or other students’ work, and will do my own work in tests.',
+  } satisfies Record<AgreementKind, string>,
   submit: 'Finish setup',
   submitting: 'Setting up…',
   codeSent:

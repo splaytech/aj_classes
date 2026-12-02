@@ -34,6 +34,8 @@ export async function setMyConsents(consents: Consents): Promise<Result> {
       wants_marketing: consents.marketing,
       allows_results_publicity: consents.resultsPublicity,
       allows_video_publicity: consents.videoPublicity,
+      allows_recording: consents.recording,
+      allows_leaving_alone: consents.leaveAlone,
     });
     return error ? fail(toErrorKey(error)) : succeed();
   });

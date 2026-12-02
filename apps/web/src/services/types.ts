@@ -2,6 +2,7 @@
 
 import type {
   AppRole,
+  AgreementKind,
   ConsentKind,
   ConsentSource,
   CrmStatus,
@@ -77,12 +78,17 @@ export type OnboardingInput = {
   phone: string | null;
   yearLevel: string | null;
   acceptsTerms: boolean;
+  /** Required boxes for the role (parents: health, pickup; students: conduct); the rest false. */
+  agreements: Agreements;
   /** Parents only; everyone else sends all false. */
   consents: Consents;
 };
 
 /** A parent's optional permissions (invite-onboarding.md, "Consents"). true = agreed. */
 export type Consents = Record<ConsentKind, boolean>;
+
+/** The required care terms and code of conduct on the setup form. true = agreed. */
+export type Agreements = Record<AgreementKind, boolean>;
 
 /** An authenticator app linked to the account (two-step sign-in). */
 export type Authenticator = {
@@ -435,6 +441,10 @@ export type FamilyAccount = {
   joinedAt: string | null;
   lastSignInAt: string | null;
   termsAcceptedAt: string | null;
+  /** Parents set up from December 2026: when they agreed to the health and pick-up terms. */
+  careTermsAcceptedAt: string | null;
+  /** Students set up from December 2026: when they agreed to the code of conduct. */
+  conductAcceptedAt: string | null;
   /** Optional permissions; only parents are offered them, so a student's are all false. */
   consents: Consents;
 };

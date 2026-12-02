@@ -35,6 +35,7 @@ export const ADMIN_STUDENT_PAGE = {
     lastSignIn: (date: string) => `Last sign-in ${date}`,
     neverSignedIn: 'Not signed in yet.',
     termsAccepted: (date: string) => `Accepted the Terms ${date}.`,
+    conductAccepted: (date: string) => `Agreed to the student code of conduct ${date}.`,
     resend: 'Resend invite',
     resent: 'A new invite link has been sent.',
     cancel: 'Cancel invite',
@@ -71,8 +72,9 @@ export const ADMIN_STUDENT_PAGE = {
     // publishing a result or video; if parents differ, ask the family.
     permissionsLabel: (name: string) => `${name}’s permissions`,
     termsAccepted: (date: string) => `Accepted the Terms ${date}`,
+    careTermsAccepted: (date: string) => `Agreed to the health and pick-up terms ${date}`,
     permissionsHint:
-      'Check these before sharing a result or video. If parents differ, ask the family.',
+      'Check these before sharing a result or video, recording a class or letting the student leave on their own. If parents differ, ask the family.',
   },
   classes: {
     heading: 'Classes',
