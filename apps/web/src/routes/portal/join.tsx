@@ -11,6 +11,7 @@ import { useLoaderData, useNavigate } from 'react-router';
 import type { ClientLoaderFunctionArgs } from 'react-router';
 
 import {
+  AgreementBox,
   ConsentChoices,
   AuthCard,
   CodeInput,
@@ -264,31 +265,16 @@ function JoinForm({ onboarding }: { onboarding: OnboardingInfo }) {
         )}
       </div>
 
-      {agreementsFor(role).map((kind) => {
-        const id = `${FIELD_IDS.agreements}-${kind}`;
-        return (
-          <div key={kind} className={formStyles.field}>
-            <label className={formStyles.consent} htmlFor={id}>
-              <input
-                id={id}
-                type="checkbox"
-                checked={values.agreements[kind]}
-                onChange={(event) =>
-                  update('agreements', { ...values.agreements, [kind]: event.target.checked })
-                }
-                aria-invalid={Boolean(errors[kind])}
-                aria-describedby={errors[kind] ? errorIdFor(id) : undefined}
-              />
-              <span>{JOIN_PAGE.agreements[kind]}</span>
-            </label>
-            {errors[kind] && (
-              <p id={errorIdFor(id)} className={formStyles.fieldError}>
-                {errors[kind]}
-              </p>
-            )}
-          </div>
-        );
-      })}
+      {agreementsFor(role).map((kind) => (
+        <AgreementBox
+          key={kind}
+          id={`${FIELD_IDS.agreements}-${kind}`}
+          kind={kind}
+          checked={values.agreements[kind]}
+          onChange={(agreed) => update('agreements', { ...values.agreements, [kind]: agreed })}
+          error={errors[kind]}
+        />
+      ))}
 
       {asksForConsents(role) && (
         <fieldset className={formStyles.fieldset}>

@@ -46,6 +46,7 @@ function signedInAs(role: AppRole | null, aal: 'aal1' | 'aal2' = 'aal1'): Access
     profile: role ? { fullName: 'Someone', role } : null,
     onboarding: null,
     signUp: null,
+    careTermsDue: false,
     aal,
     hasVerifiedFactor: aal === 'aal2',
   };

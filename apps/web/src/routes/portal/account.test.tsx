@@ -31,6 +31,7 @@ function accessFor(role: AppRole): AccessState {
     profile: { fullName: 'Me', role },
     onboarding: null,
     signUp: null,
+    careTermsDue: false,
     aal: 'aal2',
     hasVerifiedFactor: role === 'admin',
   };

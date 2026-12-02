@@ -36,6 +36,7 @@ function signedInAs(role: AppRole | null): AccessState {
     profile: role ? { fullName: 'Someone', role } : null,
     onboarding: null,
     signUp: null,
+    careTermsDue: false,
     aal: 'aal1',
     hasVerifiedFactor: false,
   };

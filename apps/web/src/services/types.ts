@@ -37,6 +37,8 @@ export type AccessState = {
   onboarding: OnboardingInfo | null;
   /** Set only for a website sign-up that hasn't finished its finish step (open sign-up). */
   signUp: SignUpInfo | null;
+  /** A signed-up user promoted to parent who hasn't agreed to the care terms yet. */
+  careTermsDue: boolean;
   /** aal2 = password and authenticator code; aal1 = password (or email link) only. */
   aal: 'aal1' | 'aal2';
   hasVerifiedFactor: boolean;
@@ -237,7 +239,8 @@ export type ActivityAction =
   | 'parent_unlinked'
   | 'consent_recorded'
   | 'account_activated'
-  | 'consent_changed';
+  | 'consent_changed'
+  | 'care_terms_accepted';
 
 // --- Classes, timetable, students, assignments (R3a) ------------------------------
 

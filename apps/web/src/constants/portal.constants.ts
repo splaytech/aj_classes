@@ -21,6 +21,7 @@ export const PORTAL_SEO = {
   invite: 'Accept invite',
   setPassword: 'Set your password',
   join: 'Set up your account',
+  careTerms: 'Before you continue',
   account: 'Your account',
   profile: 'My profile',
   timetable: 'Timetable',
@@ -294,6 +295,24 @@ export const JOIN_PAGE = {
   codeSent:
     "For your security, we've emailed you a code. Enter it below, then press Finish setup again.",
   signOut: 'Not you? Sign out',
+} as const;
+
+// A signed-up user promoted to parent: the two care boxes from the setup form, once, before any
+// other portal page (Saurabh, 3 Dec 2026). The box wording is JOIN_PAGE.agreements.
+export const CARE_TERMS_PAGE = {
+  heading: 'Before you continue',
+  intro:
+    'You’re now linked to your child as a parent. Please agree to these before you use the portal.',
+  legal: {
+    before: 'They’re part of our ',
+    termsLink: 'Terms & Conditions',
+    between: '. Our ',
+    privacyLink: 'Privacy Policy',
+    after: ' explains how we handle health details.',
+  },
+  submit: 'Continue',
+  submitting: 'Saving…',
+  signOut: 'Sign out',
 } as const;
 
 export const ACCOUNT_PAGE = {
@@ -745,6 +764,7 @@ export const ACTIVITY_LABELS = {
   consent_recorded: 'Recorded consent for',
   consent_changed: 'Changed their permissions',
   account_activated: 'Finished account setup',
+  care_terms_accepted: 'Agreed to the care terms',
   sign_up_opened: 'Opened sign-up',
   sign_up_closed: 'Closed sign-up',
 } as const;
