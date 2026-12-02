@@ -83,6 +83,7 @@ $$;
 -- someone has checked what a signed-up user gets from it and added it here.
 create temp table ax_pinned_functions as
 select unnest(array[
+  'accept_care_terms(boolean,boolean)',
   'admin_email_problems(integer)', 'admin_list_activity(integer)', 'admin_list_staff(uuid)',
   'admin_list_users()', 'admin_promote_user(uuid,uuid)', 'admin_record_consent(uuid)',
   'admin_set_active(uuid,boolean)', 'admin_set_role(uuid,app_role)', 'admin_set_sign_up_open(boolean)',
@@ -156,7 +157,8 @@ begin
 
   -- Their own profile (AC-27): no column can be changed directly
   foreach column_name in array array['role', 'status', 'is_active', 'terms_accepted_at', 'full_name', 'email',
-                                     'joined_at', 'password_set_at', 'phone', 'bio', 'marketing_consent_at'] loop
+                                     'joined_at', 'password_set_at', 'phone', 'bio', 'marketing_consent_at',
+                                     'care_terms_due_at'] loop
     return next ok(tests.write_refused(format(
         'update public.profiles set %1$I = %1$I where id = %2$L', column_name, p_user)),
       format('AC-27: a direct update of profiles.%s is refused%s', column_name, label));
@@ -170,6 +172,7 @@ begin
 
   -- Every pinned function: raises or returns nothing (AC-26)
   calls := array[
+    'select public.accept_care_terms(true, true)::text',
     'select public.admin_email_problems(10)::text',
     'select * from public.admin_list_activity(10)',
     'select * from public.admin_list_staff(null)',

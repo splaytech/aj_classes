@@ -801,6 +801,7 @@ export type Database = {
         Row: {
           avatar_path: string | null;
           bio: string;
+          care_terms_due_at: string | null;
           conduct_accepted_at: string | null;
           created_at: string;
           email: string;
@@ -830,6 +831,7 @@ export type Database = {
         Insert: {
           avatar_path?: string | null;
           bio?: string;
+          care_terms_due_at?: string | null;
           conduct_accepted_at?: string | null;
           created_at?: string;
           email: string;
@@ -858,6 +860,7 @@ export type Database = {
         Update: {
           avatar_path?: string | null;
           bio?: string;
+          care_terms_due_at?: string | null;
           conduct_accepted_at?: string | null;
           created_at?: string;
           email?: string;
@@ -979,6 +982,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_care_terms: {
+        Args: { accepts_health_terms: boolean; accepts_pickup_terms: boolean };
+        Returns: undefined;
+      };
       admin_email_problems: {
         Args: { max_rows?: number };
         Returns: {
