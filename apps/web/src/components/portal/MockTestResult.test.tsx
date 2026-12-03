@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { MOCK_PASS_LABELS, MOCK_RESULT } from '@/constants';
+import { formatDateTime } from '@/lib/format';
 import type { MockTestView } from '@/services';
 
 import { MockTestResult } from './MockTestResult';
@@ -19,6 +20,10 @@ const TEST: MockTestView = {
   percentage: 50,
   passed: null,
   tags: { subject: 'maths', stream: 'naplan', yearLevels: [], anyYear: true },
+  needsCode: false,
+  locked: false,
+  closesAt: null,
+  answersHeld: false,
   questions: [
     {
       id: 'q1',
@@ -68,6 +73,28 @@ describe('MockTestResult', () => {
     render(<MockTestResult test={{ ...TEST, questions }} />);
     expect(screen.getByText(MOCK_RESULT.questionMarks(3, 3))).toBeInTheDocument();
     expect(screen.getByText(MOCK_RESULT.questionMarks(0, 2))).toBeInTheDocument();
+  });
+
+  it('holds correct answers until the closing date, but still shows the score and choices', () => {
+    const closesAt = '2999-01-01T09:00:00.000Z';
+    const questions = TEST.questions.map(
+      ({ id, position, prompt, options, marks, selectedOption }) => ({
+        id,
+        position,
+        prompt,
+        options,
+        marks,
+        selectedOption,
+      }),
+    );
+    render(<MockTestResult test={{ ...TEST, closesAt, answersHeld: true, questions }} />);
+    expect(screen.getByText('1 of 2 marks (50%)')).toBeInTheDocument();
+    expect(screen.getByText(MOCK_RESULT.answersHeld(formatDateTime(closesAt)))).toBeInTheDocument();
+    expect(
+      screen.getByText(MOCK_RESULT.line(MOCK_RESULT.yourAnswer, MOCK_RESULT.choice('A', 'Yes'))),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(new RegExp(`^${MOCK_RESULT.correctAnswer}:`))).toBeNull();
+    expect(screen.queryByText(new RegExp(`^${MOCK_RESULT.explanation}:`))).toBeNull();
   });
 
   it('shows no per-question marks when marksEarned is absent', () => {

@@ -4,6 +4,7 @@
 
 import type {
   MockAdminQuestion,
+  MockCode,
   MockResultRow,
   MockTags,
   MockTakeQuestion,
@@ -46,6 +47,8 @@ export type MockListRow = MockTagRow & {
   closes_at: string | null;
   percentage: number | null;
   passed: boolean | null;
+  needs_code: boolean;
+  unlocked: boolean;
 };
 
 export type MockQuestionRow = {
@@ -71,6 +74,10 @@ export type MockOpenJson = {
   total: number | null;
   percentage: number | null;
   passed: boolean | null;
+  needs_code: boolean;
+  locked: boolean;
+  closes_at: string | null;
+  answers_held: boolean;
   tags: MockTagRow;
   questions: {
     id: string;
@@ -95,6 +102,17 @@ export type MockResultRowJson = {
   percentage: number;
   passed: boolean | null;
   total_rows: number;
+  code: string | null;
+};
+
+/** One row from mock_test_codes. */
+export type MockCodeRow = {
+  id: string;
+  code: string;
+  created_at: string;
+  used_at: string | null;
+  used_by_name: string | null;
+  cancelled_at: string | null;
 };
 
 export const MOCK_QUESTION_COLUMNS =
@@ -148,6 +166,8 @@ export function toMockTestListItem(row: MockListRow): MockTestListItem {
     percentage: row.percentage,
     passed: row.passed,
     tags: toMockTags(row),
+    needsCode: row.needs_code,
+    unlocked: row.unlocked,
   };
 }
 
@@ -192,6 +212,10 @@ export function toMockTestView(json: MockOpenJson): MockTestView {
     percentage: json.percentage,
     passed: json.passed,
     tags: toMockTags(json.tags),
+    needsCode: json.needs_code,
+    locked: json.locked,
+    closesAt: json.closes_at,
+    answersHeld: json.answers_held,
     questions: json.questions.map(toMockTakeQuestion),
   };
 }
@@ -205,5 +229,17 @@ export function toMockResultRow(json: MockResultRowJson): MockResultRow {
     total: json.total,
     percentage: json.percentage,
     passed: json.passed,
+    code: json.code,
+  };
+}
+
+export function toMockCode(row: MockCodeRow): MockCode {
+  return {
+    id: row.id,
+    code: row.code,
+    createdAt: row.created_at,
+    usedAt: row.used_at,
+    usedByName: row.used_by_name,
+    cancelledAt: row.cancelled_at,
   };
 }

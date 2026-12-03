@@ -26,6 +26,7 @@ function resultRow(attemptId: string): MockResultRow {
     total: 5,
     percentage: 60,
     passed: true,
+    code: null,
   };
 }
 

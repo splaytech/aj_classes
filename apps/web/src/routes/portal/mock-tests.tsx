@@ -3,7 +3,9 @@
 // once per visit, so a mock test released while it is open shows up after a refresh. A closed test
 // is listed only for someone who submitted it, marked Closed (ruling S-1). Stream, Subject and
 // Year level filters narrow the list on the page only: they don't change who sees what, and a
-// reload resets them (categories ACs 19 to 25).
+// reload resets them (categories ACs 19 to 25). A test that needs a code this person hasn't used
+// is listed with a Needs a code chip and an Enter code button (docs/delivery/2026-12-03-mock-test-
+// codes).
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -16,6 +18,7 @@ import { Link as RouterLink, useLoaderData, useLocation } from 'react-router';
 import {
   LoadError,
   MockClosedChip,
+  MockLockedChip,
   MockPassChip,
   MockTagLine,
   MockTakeStatusChip,
@@ -27,6 +30,7 @@ import { MOCK_TEST_FILTERS, MOCK_TESTS_LIST, PORTAL_SEO, mockTestPath } from '@/
 import {
   NO_MOCK_FILTERS,
   filterMockTests,
+  isMockLocked,
   mockClosingState,
   mockScoreText,
   mockTestAreaFromPath,
@@ -103,6 +107,7 @@ export default function MockTestsPage() {
                 <MockTagLine tags={item.tags} />
                 <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1, flexWrap: 'wrap' }}>
                   <MockTakeStatusChip status={item.status} />
+                  {isMockLocked(item) && <MockLockedChip />}
                   {mockClosingState(item.closesAt, now) === 'closed' && <MockClosedChip />}
                 </Stack>
                 {item.status === 'submitted' &&
@@ -127,7 +132,9 @@ export default function MockTestsPage() {
                 component={RouterLink}
                 to={mockTestPath(area, item.id)}
               >
-                {MOCK_TESTS_LIST.actions[item.status]}
+                {isMockLocked(item)
+                  ? MOCK_TESTS_LIST.enterCode
+                  : MOCK_TESTS_LIST.actions[item.status]}
               </Button>
             </Stack>
           </Paper>

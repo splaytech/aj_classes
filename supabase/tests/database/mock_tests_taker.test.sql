@@ -4,6 +4,9 @@
 
 begin;
 select no_plan();
+-- These cases are about tests that need no code (mock_test_codes.test.sql covers codes): new
+-- tests here keep the pre-20261204100000 default. Rolled back with everything else.
+alter table public.mock_tests alter column needs_code set default false;
 select tests.remove_all_accounts();
 select tests.remove_all_classes();
 delete from public.mock_tests;
@@ -203,7 +206,9 @@ select * from pg_temp.journey('00000000-0000-0000-0000-0000000000e2', 'Student w
 reset role;
 select * from pg_temp.journey('00000000-0000-0000-0000-0000000000c1', 'Parent', array[0, 0, null], 1);
 reset role;
-select * from pg_temp.journey('00000000-0000-0000-0000-0000000000f1', 'Signed-up user', array[null, null, null]::int[], 0);
+-- One wrong answer and two blanks: a submit with no answer at all is refused since 20261204100000
+-- (L-6, mock_test_codes.test.sql), so this journey answers one question.
+select * from pg_temp.journey('00000000-0000-0000-0000-0000000000f1', 'Signed-up user', array[null, 1, null]::int[], 0);
 reset role;
 
 -- AC 26, 38: one attempt each, owned by the caller, all submitted
@@ -212,7 +217,7 @@ select results_eq(
   $$ values ('00000000-0000-0000-0000-0000000000c1'::uuid, 1, true), ('00000000-0000-0000-0000-0000000000e1'::uuid, 1, true),
             ('00000000-0000-0000-0000-0000000000e2'::uuid, 1, true), ('00000000-0000-0000-0000-0000000000f1'::uuid, 1, true) $$,
   'Exactly one attempt per taker, each owned by the person who made it');
-select is((select count(*)::int from public.mock_test_answers), 7, 'Only chosen answers are stored: 2 + 3 + 2 + 0 rows, blanks leave none');
+select is((select count(*)::int from public.mock_test_answers), 8, 'Only chosen answers are stored: 2 + 3 + 2 + 1 rows, blanks leave none');
 
 -- AC 37: nobody reads anybody else's answers or score
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000e1');

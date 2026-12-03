@@ -2,7 +2,12 @@
 
 import Chip from '@mui/material/Chip';
 
-import { MOCK_CLOSING, MOCK_TAKE_STATUS_LABELS, MOCK_TEST_STATUS_LABELS } from '@/constants';
+import {
+  MOCK_CLOSING,
+  MOCK_CODE_ENTRY,
+  MOCK_TAKE_STATUS_LABELS,
+  MOCK_TEST_STATUS_LABELS,
+} from '@/constants';
 import { mockPassLabel } from '@/lib/mock-tests';
 import type { MockTakeStatus, MockTestStatus } from '@/services';
 
@@ -41,6 +46,13 @@ export function MockTakeStatusChip({ status }: { status: MockTakeStatus }) {
 /** A released mock test that takers can no longer see (its closing time has passed). */
 export function MockClosedChip() {
   return <Chip size="small" variant="outlined" color="warning" label={MOCK_CLOSING.closedChip} />;
+}
+
+/** A test that needs a code this person hasn't used yet. */
+export function MockLockedChip() {
+  return (
+    <Chip size="small" variant="outlined" color="warning" label={MOCK_CODE_ENTRY.lockedChip} />
+  );
 }
 
 /** Pass or Not yet, in neutral words and no colour (AC 16). Nothing at all without a pass mark (AC 8). */

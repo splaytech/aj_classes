@@ -41,6 +41,7 @@ describe('MockTestDialog tags', () => {
       instructions: '',
       tags: EMPTY_MOCK_TAGS,
       passMark: null,
+      needsCode: true,
     });
   });
 
@@ -60,6 +61,7 @@ describe('MockTestDialog tags', () => {
       instructions: '',
       tags: { subject: 'maths', stream: 'naplan', yearLevels: [5], anyYear: false },
       passMark: null,
+      needsCode: true,
     });
   });
 
@@ -69,7 +71,14 @@ describe('MockTestDialog tags', () => {
     render(
       <MockTestDialog
         open
-        existing={{ id: 't1', title: 'Reading', instructions: '', tags, passMark: null }}
+        existing={{
+          id: 't1',
+          title: 'Reading',
+          instructions: '',
+          tags,
+          passMark: null,
+          needsCode: true,
+        }}
         onSaved={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -90,6 +99,7 @@ describe('MockTestDialog tags', () => {
       instructions: '',
       tags: { ...tags, subject: null },
       passMark: null,
+      needsCode: true,
     });
   });
 });
@@ -135,6 +145,7 @@ describe('MockTestDialog pass mark (AC 6, 7)', () => {
           instructions: '',
           tags: EMPTY_MOCK_TAGS,
           passMark: 50,
+          needsCode: true,
         }}
         onSaved={vi.fn()}
         onClose={vi.fn()}
@@ -146,5 +157,41 @@ describe('MockTestDialog pass mark (AC 6, 7)', () => {
     await user.type(field, '75');
     await user.click(screen.getByRole('button', { name: MOCK_TEST_DIALOG.save }));
     expect(updateMockTest).toHaveBeenCalledWith('t1', expect.objectContaining({ passMark: 75 }));
+  });
+});
+
+describe('MockTestDialog, Needs a code (docs/delivery/2026-12-03-mock-test-codes)', () => {
+  it('turns Needs a code on for a new test, and saves it off when switched off', async () => {
+    const user = setupUser();
+    render(<MockTestDialog open existing={null} onSaved={vi.fn()} onClose={vi.fn()} />);
+
+    const toggle = screen.getByRole('switch', { name: MOCK_TEST_DIALOG.needsCodeLabel });
+    expect(toggle).toBeChecked();
+    expect(toggle).toHaveAccessibleDescription(MOCK_TEST_DIALOG.needsCodeHint);
+
+    await user.type(screen.getByLabelText(new RegExp(MOCK_TEST_DIALOG.titleLabel)), 'Fractions');
+    await user.click(toggle);
+    await user.click(screen.getByRole('button', { name: MOCK_TEST_DIALOG.create }));
+
+    expect(createMockTest).toHaveBeenCalledWith(expect.objectContaining({ needsCode: false }));
+  });
+
+  it("shows a draft's saved setting", () => {
+    render(
+      <MockTestDialog
+        open
+        existing={{
+          id: 't1',
+          title: 'Reading',
+          instructions: '',
+          tags: EMPTY_MOCK_TAGS,
+          passMark: null,
+          needsCode: false,
+        }}
+        onSaved={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('switch', { name: MOCK_TEST_DIALOG.needsCodeLabel })).not.toBeChecked();
   });
 });

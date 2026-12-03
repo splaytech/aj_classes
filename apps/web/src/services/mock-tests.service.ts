@@ -6,6 +6,7 @@ import { toErrorKey } from './auth-errors';
 import {
   MOCK_QUESTION_COLUMNS,
   toMockAdminQuestion,
+  toMockCode,
   toMockResultRow,
   toMockTagColumns,
   toMockTags,
@@ -14,6 +15,7 @@ import {
   toMockTestView,
 } from './mock-tests-data';
 import type {
+  MockCodeRow,
   MockListRow,
   MockOpenJson,
   MockQuestionRow,
@@ -24,6 +26,8 @@ import { attempt, fail, succeed } from './result';
 import { getAdminClient, getTakerClient } from './staff-client';
 import { getSupabase } from './supabase.client';
 import type {
+  ErrorKey,
+  MockCode,
   MockQuestionInput,
   MockResult,
   MockTags,
@@ -89,7 +93,7 @@ export async function getMockTestForEdit(testId: string): Promise<Result<MockTes
     const test = await supabase
       .from('mock_tests')
       .select(
-        'id, title, instructions, status, closes_at, pass_mark, subject, stream, year_levels, any_year',
+        'id, title, instructions, status, closes_at, pass_mark, needs_code, subject, stream, year_levels, any_year',
       )
       .eq('id', testId)
       .maybeSingle();
@@ -112,6 +116,7 @@ export async function getMockTestForEdit(testId: string): Promise<Result<MockTes
       closesAt: test.data.closes_at,
       passMark: test.data.pass_mark,
       tags: toMockTags(test.data),
+      needsCode: test.data.needs_code,
       questions: (questions.data as MockQuestionRow[]).map(toMockAdminQuestion),
     });
   });
@@ -126,6 +131,7 @@ export async function createMockTest(input: MockTestInput): Promise<Result<{ id:
         title: input.title.trim(),
         instructions: input.instructions.trim(),
         pass_mark: input.passMark,
+        needs_code: input.needsCode,
         ...toMockTagColumns(input.tags),
       })
       .select('id')
@@ -144,6 +150,7 @@ export async function updateMockTest(testId: string, input: MockTestInput): Prom
         title: input.title.trim(),
         instructions: input.instructions.trim(),
         pass_mark: input.passMark,
+        needs_code: input.needsCode,
         ...toMockTagColumns(input.tags),
       })
       .eq('id', testId)
@@ -281,6 +288,62 @@ export async function moveMockQuestion(questionId: string, step: -1 | 1): Promis
     const supabase = await getSupabase();
     const { error } = await supabase.rpc('mock_move_question', { target: questionId, step });
     return error ? fail(toErrorKey(error)) : succeed();
+  });
+}
+
+// --- Codes (docs/delivery/2026-12-03-mock-test-codes) ------------------------------------
+
+/** Every code of a test, oldest first (admin only). */
+export async function listMockCodes(testId: string): Promise<Result<MockCode[]>> {
+  return attempt(async () => {
+    const supabase = await getAdminClient();
+    if (!supabase) return fail('notAllowed'); // the layout shows the refusal; no request goes out
+    const { data, error } = await supabase.rpc('mock_test_codes', { target: testId });
+    if (error) return fail(toErrorKey(error));
+    return succeed((data as MockCodeRow[]).map(toMockCode));
+  });
+}
+
+/** Makes 1 to 200 new codes for a test that needs one and hasn't closed. */
+export async function makeMockCodes(testId: string, count: number): Promise<Result<number>> {
+  return attempt(async () => {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase.rpc('mock_make_codes', {
+      target: testId,
+      how_many: count,
+    });
+    return error ? fail(toErrorKey(error)) : succeed(data);
+  });
+}
+
+/** Cancels an unused code; the database refuses a used one. */
+export async function cancelMockCode(codeId: string): Promise<Result> {
+  return attempt(async () => {
+    const supabase = await getSupabase();
+    const { error } = await supabase.rpc('mock_cancel_code', { target: codeId });
+    return error ? fail(toErrorKey(error)) : succeed();
+  });
+}
+
+// The database says why a code was refused rather than raising, so the page can say it.
+const CODE_REFUSALS: Record<string, ErrorKey> = {
+  unknown: 'mockCodeUnknown',
+  other_test: 'mockCodeOtherTest',
+  used: 'mockCodeTaken',
+  cancelled: 'mockCodeCancelled',
+  closed: 'mockClosed',
+  too_many_tries: 'mockCodeTooManyTries',
+};
+
+/** Uses a code to unlock a test for this person. Case, spaces and dashes don't matter. */
+export async function redeemMockCode(testId: string, code: string): Promise<Result> {
+  return attempt(async () => {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase.rpc('mock_redeem_code', { target: testId, code });
+    if (error) return fail(toErrorKey(error));
+    const reply = data as { outcome: string; reason?: string };
+    if (reply.outcome === 'unlocked') return succeed();
+    return fail(CODE_REFUSALS[reply.reason ?? ''] ?? 'mockCodeUnknown');
   });
 }
 

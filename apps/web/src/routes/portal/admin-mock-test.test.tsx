@@ -65,6 +65,7 @@ function testView(overrides: Partial<MockTestDraftView> = {}): MockTestDraftView
     closesAt: null,
     passMark: null,
     tags: { subject: 'maths', stream: 'naplan', yearLevels: [], anyYear: true },
+    needsCode: false,
     questions: [question('q1', 1), question('q2', 3)],
     ...overrides,
   };

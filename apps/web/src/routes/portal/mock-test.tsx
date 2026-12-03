@@ -1,7 +1,8 @@
 // One mock test for a student, parent or signed-up user (design §4.3). Not started: the
 // instructions and a Start button. In progress: the take form. Submitted: the result. One page
 // mounted under all three areas; the path says which. The database only returns the answer keys
-// once this person has submitted, and only for released tests.
+// once this person has submitted, and only for released tests. A test that needs a code this person
+// hasn't used shows the code form instead of Start (docs/delivery/2026-12-03-mock-test-codes).
 
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -13,6 +14,8 @@ import type { ClientLoaderFunctionArgs } from 'react-router';
 
 import {
   LoadError,
+  MockCodeForm,
+  MockLockedChip,
   MockTagLine,
   MockTakeStatusChip,
   MockTestResult,
@@ -72,6 +75,7 @@ export default function MockTestPage() {
         meta={
           <>
             <MockTakeStatusChip status={test.status} />
+            {test.locked && <MockLockedChip />}
             <MockTagLine tags={test.tags} />
           </>
         }
@@ -87,6 +91,7 @@ export default function MockTestPage() {
 
 function Intro({ test, onStarted }: { test: MockTestView; onStarted: () => void }) {
   const action = usePortalAction();
+  const revalidator = useRevalidator();
 
   async function start() {
     if (await action.run(() => startMockTest(test.id))) onStarted();
@@ -111,12 +116,18 @@ function Intro({ test, onStarted }: { test: MockTestView; onStarted: () => void 
           )}
         </Stack>
       </SectionCard>
-      {action.error && <Alert severity="error">{action.error}</Alert>}
-      <Stack direction="row">
-        <Button variant="contained" size="large" disabled={action.busy} onClick={start}>
-          {action.busy ? MOCK_TAKE_PAGE.starting : MOCK_TAKE_PAGE.start}
-        </Button>
-      </Stack>
+      {test.locked ? (
+        <MockCodeForm testId={test.id} onUnlocked={() => void revalidator.revalidate()} />
+      ) : (
+        <>
+          {action.error && <Alert severity="error">{action.error}</Alert>}
+          <Stack direction="row">
+            <Button variant="contained" size="large" disabled={action.busy} onClick={start}>
+              {action.busy ? MOCK_TAKE_PAGE.starting : MOCK_TAKE_PAGE.start}
+            </Button>
+          </Stack>
+        </>
+      )}
     </Stack>
   );
 }

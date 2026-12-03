@@ -6,6 +6,9 @@
 
 begin;
 select no_plan();
+-- These cases are about tests that need no code (mock_test_codes.test.sql covers codes): new
+-- tests here keep the pre-20261204100000 default. Rolled back with everything else.
+alter table public.mock_tests alter column needs_code set default false;
 select tests.remove_all_accounts();
 select tests.remove_all_classes();
 delete from public.mock_tests;

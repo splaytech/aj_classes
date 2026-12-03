@@ -16,25 +16,29 @@ function row(attemptId: string, overrides: Partial<MockResultRow> = {}): MockRes
     total: 5,
     percentage: 60,
     passed: true,
+    code: null,
     ...overrides,
   };
 }
 
 describe('MockResultsTable (AC 28 to 37)', () => {
-  it('has the five headers in order, and a label for screen readers', () => {
+  it('has the six headers in order, and a label for screen readers', () => {
     render(<MockResultsTable rows={[row('a1')]} />);
     const table = screen.getByRole('table', { name: MOCK_RESULTS_PAGE.tableLabel });
     const headers = within(table)
       .getAllByRole('columnheader')
       .map((cell) => cell.textContent);
-    const { name, submitted, score, percentage, result } = MOCK_RESULTS_PAGE.columns;
-    expect(headers).toEqual([name, submitted, score, percentage, result]);
+    const { name, submitted, score, percentage, result, code } = MOCK_RESULTS_PAGE.columns;
+    expect(headers).toEqual([name, submitted, score, percentage, result, code]);
   });
 
-  it('shows one row per submission with name, time, score, percentage and label', () => {
+  it('shows one row per submission with name, time, score, percentage, label and code', () => {
     render(
       <MockResultsTable
-        rows={[row('a1'), row('a2', { takerName: 'Pat', score: 1, percentage: 20, passed: false })]}
+        rows={[
+          row('a1', { code: 'ABCD2345' }),
+          row('a2', { takerName: 'Pat', score: 1, percentage: 20, passed: false }),
+        ]}
       />,
     );
     const rows = screen.getAllByRole('row').slice(1);
@@ -48,8 +52,11 @@ describe('MockResultsTable (AC 28 to 37)', () => {
       MOCK_RESULTS_PAGE.score(3, 5),
       MOCK_RESULTS_PAGE.percent(60),
       MOCK_PASS_LABELS.pass,
+      'ABCD2345',
     ]);
     expect(within(rows[1]!).getByText(MOCK_PASS_LABELS.notYet)).toBeInTheDocument();
+    // A test that needs no code: a dash, not an empty cell.
+    expect(within(rows[1]!).getByText(MOCK_RESULTS_PAGE.noCode)).toBeInTheDocument();
   });
 
   it('shows "Name not set" for a null name and an empty Result cell with no pass mark', () => {
