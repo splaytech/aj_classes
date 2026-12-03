@@ -319,6 +319,11 @@ function ActiveAccount({
           {texts.termsAccepted(formatDate(account.termsAcceptedAt))}
         </Typography>
       )}
+      {account.conductAcceptedAt && (
+        <Typography color="textSecondary">
+          {texts.conductAccepted(formatDate(account.conductAcceptedAt))}
+        </Typography>
+      )}
       <Box>
         <Button
           color={nextActive ? 'primary' : 'error'}
@@ -400,6 +405,11 @@ function ParentsSection({ student, onChanged }: SectionProps) {
                   {parent.termsAcceptedAt && (
                     <Typography variant="body2" color="textSecondary">
                       {texts.termsAccepted(formatDate(parent.termsAcceptedAt))}
+                    </Typography>
+                  )}
+                  {parent.careTermsAcceptedAt && (
+                    <Typography variant="body2" color="textSecondary">
+                      {texts.careTermsAccepted(formatDate(parent.careTermsAcceptedAt))}
                     </Typography>
                   )}
                   {hasJoined(parent) && (

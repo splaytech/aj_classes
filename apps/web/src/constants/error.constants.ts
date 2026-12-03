@@ -104,6 +104,7 @@ export const PORTAL_ERRORS = {
   notInvited: 'Your account is already set up. Please sign in.',
   passwordNotSet: "Your password wasn't saved. Please try again.",
   termsRequired: 'Please agree to the Terms & Conditions and Privacy Policy.',
+  agreementRequired: 'Please tick every required box to finish setup.',
   invalidPhone: 'Please enter an Australian phone number, like 0412 345 678.',
   // My profile (item 4): a saved staff phone can be changed but not removed.
   phoneRequired: PHONE_REQUIRED,
@@ -143,6 +144,7 @@ export const PORTAL_VALIDATION = {
   phoneInvalid: 'Please enter an Australian phone number, like 0412 345 678.',
   yearLevelRequired: 'Please choose your year level.',
   termsRequired: 'Please agree to the Terms & Conditions and Privacy Policy to continue.',
+  agreementRequired: 'Please tick this box to continue.',
   captchaRequired: 'Please complete the "I am human" check.',
   // Open sign-up: the same rule as the database (no line breaks or text-direction characters).
   nameCharacters: 'Please type your name on one line, without special formatting characters.',

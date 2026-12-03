@@ -12,6 +12,7 @@ export type PortalArea =
   | 'twoStepVerify' // code step after the password
   | 'setPassword' // after a reset link
   | 'join' // the setup form after an invite link (invited accounts only)
+  | 'careTerms' // "Before you continue": care terms for a signed-up user promoted to parent
   | 'twoStepSetup' // linking an authenticator (admins)
   | 'member' // anyone signed in with an active account (home, account)
   | 'staff' // tutors and admins
@@ -136,6 +137,15 @@ export function decidePortalAccess(
   if (area === 'twoStepSetup') {
     return role === 'admin' ? ALLOW : { kind: 'redirect', to: home };
   }
+
+  // 7b. A signed-up user promoted to parent agrees to the care terms before anything else. Only
+  //     promotions owe them (the database sets and clears care_terms_due_at).
+  if (state.careTermsDue && role === 'parent') {
+    return area === 'careTerms'
+      ? ALLOW
+      : { kind: 'redirect', to: withNext(PORTAL_ROUTES.careTerms, currentPath) };
+  }
+  if (area === 'careTerms') return { kind: 'redirect', to: home };
 
   // 8. Already signed in: skip the sign-in page
   if (area === 'signedOutOnly') return { kind: 'redirect', to: home };

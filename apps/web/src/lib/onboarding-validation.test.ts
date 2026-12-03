@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  agreementsFor,
   asksForPhone,
   asksForYearLevel,
   initialYearLevel,
   isYearLevelChoice,
+  NO_AGREEMENTS,
   toOnboardingInput,
   validateOnboarding,
 } from './onboarding-validation';
@@ -18,7 +20,14 @@ const valid: OnboardingValues = {
   password: 'a long enough password',
   confirmation: 'a long enough password',
   acceptsTerms: true,
-  consents: { marketing: true, resultsPublicity: true, videoPublicity: true },
+  agreements: { health: true, pickup: true, conduct: true },
+  consents: {
+    marketing: true,
+    resultsPublicity: true,
+    videoPublicity: true,
+    recording: true,
+    leaveAlone: true,
+  },
 };
 
 describe('which fields each role gets', () => {
@@ -76,6 +85,40 @@ describe('validateOnboarding', () => {
   it('needs the terms box ticked', () => {
     expect(validateOnboarding({ ...valid, acceptsTerms: false }, 'parent').terms).toBeTruthy();
   });
+
+  it('needs parents to tick the health and pick-up boxes', () => {
+    const errors = validateOnboarding({ ...valid, agreements: NO_AGREEMENTS }, 'parent');
+    expect(errors.health).toBeTruthy();
+    expect(errors.pickup).toBeTruthy();
+    expect(errors.conduct).toBeUndefined();
+    expect(
+      validateOnboarding(
+        { ...valid, agreements: { ...valid.agreements, pickup: false } },
+        'parent',
+      ),
+    ).toEqual({ pickup: expect.any(String) });
+  });
+
+  it('needs students to tick the code of conduct box', () => {
+    const errors = validateOnboarding({ ...valid, agreements: NO_AGREEMENTS }, 'student');
+    expect(errors.conduct).toBeTruthy();
+    expect(errors.health).toBeUndefined();
+    expect(errors.pickup).toBeUndefined();
+  });
+
+  it("doesn't ask staff for any of these boxes", () => {
+    expect(validateOnboarding({ ...valid, agreements: NO_AGREEMENTS }, 'tutor')).toEqual({});
+    expect(validateOnboarding({ ...valid, agreements: NO_AGREEMENTS }, 'admin')).toEqual({});
+  });
+});
+
+describe('agreementsFor', () => {
+  it('gives parents the care terms, students the code of conduct, staff nothing', () => {
+    expect(agreementsFor('parent')).toEqual(['health', 'pickup']);
+    expect(agreementsFor('student')).toEqual(['conduct']);
+    expect(agreementsFor('tutor')).toEqual([]);
+    expect(agreementsFor('admin')).toEqual([]);
+  });
 });
 
 describe('toOnboardingInput', () => {
@@ -86,6 +129,7 @@ describe('toOnboardingInput', () => {
       phone: '0412 345 678',
       yearLevel: null,
       acceptsTerms: true,
+      agreements: NO_AGREEMENTS,
       consents: NO_CONSENTS,
     });
     expect(toOnboardingInput(valid, 'student')).toMatchObject({ phone: null, yearLevel: '9' });
@@ -97,6 +141,20 @@ describe('toOnboardingInput', () => {
     for (const role of ['tutor', 'admin', 'student'] as const) {
       expect(toOnboardingInput(valid, role).consents).toEqual(NO_CONSENTS);
     }
+  });
+
+  it("sends each role's own required boxes and false for the rest", () => {
+    expect(toOnboardingInput(valid, 'parent').agreements).toEqual({
+      health: true,
+      pickup: true,
+      conduct: false,
+    });
+    expect(toOnboardingInput(valid, 'student').agreements).toEqual({
+      health: false,
+      pickup: false,
+      conduct: true,
+    });
+    expect(toOnboardingInput(valid, 'admin').agreements).toEqual(NO_AGREEMENTS);
   });
 
   it('never requires the optional permissions', () => {

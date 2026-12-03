@@ -159,7 +159,7 @@ reset role;
 
 select results_eq(
   $$ select action, target_id, details from public.audit_log where actor_id = '00000000-0000-0000-0000-0000000000f1' $$,
-  $$ values ('account_activated', '00000000-0000-0000-0000-0000000000f1'::uuid, '{"role": "tutor", "marketing": false, "results_publicity": false, "video_publicity": false}'::jsonb) $$,
+  $$ values ('account_activated', '00000000-0000-0000-0000-0000000000f1'::uuid, '{"role": "tutor", "marketing": false, "results_publicity": false, "video_publicity": false, "recording": false, "leave_alone": false}'::jsonb) $$,
   'Activation is audited, with the optional choices (none for a tutor)'
 );
 
@@ -172,19 +172,19 @@ where id in ('00000000-0000-0000-0000-0000000005f1', '00000000-0000-0000-0000-00
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000005f1');
 select throws_ok(
-  $$ select public.complete_onboarding('New Kid', null, null, true) $$,
+  $$ select public.complete_onboarding('New Kid', null, null, true, accepts_conduct => true) $$,
   'invalid_year_level', 'A student must choose a year level'
 );
 select throws_ok(
-  $$ select public.complete_onboarding('New Kid', null, '13', true) $$,
+  $$ select public.complete_onboarding('New Kid', null, '13', true, accepts_conduct => true) $$,
   'invalid_year_level', 'Only Years 2–12 or other'
 );
 select throws_ok(
-  $$ select public.complete_onboarding('New Kid', '0412 345 678', '9', true) $$,
+  $$ select public.complete_onboarding('New Kid', '0412 345 678', '9', true, accepts_conduct => true) $$,
   'invalid_input', 'A student cannot send a phone number'
 );
 select lives_ok(
-  $$ select public.complete_onboarding('New Kid', null, '9', true) $$,
+  $$ select public.complete_onboarding('New Kid', null, '9', true, accepts_conduct => true) $$,
   'A student with a year level is activated'
 );
 reset role;
@@ -197,12 +197,12 @@ select is(
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000006f1');
 select throws_ok(
-  $$ select public.complete_onboarding('New Parent', null, '9', true) $$,
+  $$ select public.complete_onboarding('New Parent', null, '9', true, accepts_health_terms => true, accepts_pickup_terms => true) $$,
   'invalid_input', 'A parent cannot send a year level'
 );
 select lives_ok(
-  $$ select public.complete_onboarding('New Parent', null, null, true) $$,
-  'A parent needs only name, password and terms'
+  $$ select public.complete_onboarding('New Parent', null, null, true, accepts_health_terms => true, accepts_pickup_terms => true) $$,
+  'A parent needs only name, password, terms and the care terms'
 );
 select is(private.my_active_role()::text, 'parent', 'The parent now has access');
 reset role;

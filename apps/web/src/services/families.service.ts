@@ -21,6 +21,8 @@ type AccountRow = ConsentColumns & {
   joined_at: string | null;
   last_sign_in_at: string | null;
   terms_accepted_at: string | null;
+  health_terms_accepted_at: string | null;
+  conduct_accepted_at: string | null;
 };
 
 type StudentFamilyRow = {
@@ -35,7 +37,7 @@ type StudentFamilyRow = {
   enrolments: { class: { id: string; name: string } | null }[];
 };
 
-const ACCOUNT_COLUMNS = `id, email, full_name, is_active, invited_at, joined_at, last_sign_in_at, terms_accepted_at, ${CONSENT_COLUMNS}`;
+const ACCOUNT_COLUMNS = `id, email, full_name, is_active, invited_at, joined_at, last_sign_in_at, terms_accepted_at, health_terms_accepted_at, conduct_accepted_at, ${CONSENT_COLUMNS}`;
 
 const STUDENT_FAMILY_COLUMNS = `id, full_name, year_level, is_active, consent_recorded_at, consent_source,
   account:profiles!students_profile_id_fkey(${ACCOUNT_COLUMNS}),
@@ -52,6 +54,9 @@ function toFamilyAccount(row: AccountRow): FamilyAccount {
     joinedAt: row.joined_at,
     lastSignInAt: row.last_sign_in_at,
     termsAcceptedAt: row.terms_accepted_at,
+    // complete_onboarding sets the health and pick-up times together, so one stands for both.
+    careTermsAcceptedAt: row.health_terms_accepted_at,
+    conductAcceptedAt: row.conduct_accepted_at,
     consents: consentsFromColumns(row),
   };
 }

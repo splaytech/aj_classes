@@ -4,8 +4,8 @@
 // from the link or the browser.
 
 import { PORTAL_VALIDATION, PROFILE_LIMITS, PROFILE_VALIDATION, YEAR_LEVELS } from '@/constants';
-import type { AppRole } from '@/constants';
-import type { Consents, OnboardingInput } from '@/services';
+import type { AgreementKind, AppRole } from '@/constants';
+import type { Agreements, Consents, OnboardingInput } from '@/services';
 
 import { NO_CONSENTS, asksForConsents } from './consents';
 
@@ -22,12 +22,25 @@ export type OnboardingValues = {
   password: string;
   confirmation: string;
   acceptsTerms: boolean;
+  /** Required for the role's own boxes (agreementsFor); the others stay false. */
+  agreements: Agreements;
   /** Optional, parents only (invite-onboarding.md, "Consents"). Never required. */
   consents: Consents;
 };
 
-export type OnboardingField = 'fullName' | 'phone' | 'yearLevel' | 'password' | 'confirm' | 'terms';
+export type OnboardingField =
+  'fullName' | 'phone' | 'yearLevel' | 'password' | 'confirm' | 'terms' | AgreementKind;
 export type OnboardingErrors = Partial<Record<OnboardingField, string>>;
+
+/** Nothing agreed: the form's starting value. */
+export const NO_AGREEMENTS: Agreements = { health: false, pickup: false, conduct: false };
+
+/** The required boxes beside the Terms: parents the care terms, students the code of conduct. */
+export function agreementsFor(role: AppRole): AgreementKind[] {
+  if (role === 'parent') return ['health', 'pickup'];
+  if (role === 'student') return ['conduct'];
+  return [];
+}
 
 /** Staff give a phone number. */
 export function asksForPhone(role: AppRole): boolean {
@@ -68,6 +81,9 @@ export function validateOnboarding(values: OnboardingValues, role: AppRole): Onb
   if (confirm) errors.confirm = confirm;
 
   if (!values.acceptsTerms) errors.terms = PORTAL_VALIDATION.termsRequired;
+  for (const kind of agreementsFor(role)) {
+    if (!values.agreements[kind]) errors[kind] = PORTAL_VALIDATION.agreementRequired;
+  }
   return errors;
 }
 
@@ -79,6 +95,10 @@ export function toOnboardingInput(values: OnboardingValues, role: AppRole): Onbo
     phone: asksForPhone(role) ? values.phone.trim() : null,
     yearLevel: asksForYearLevel(role) ? values.yearLevel : null,
     acceptsTerms: values.acceptsTerms,
+    agreements: {
+      ...NO_AGREEMENTS,
+      ...Object.fromEntries(agreementsFor(role).map((kind) => [kind, values.agreements[kind]])),
+    },
     consents: asksForConsents(role) ? values.consents : NO_CONSENTS,
   };
 }

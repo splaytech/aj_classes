@@ -801,18 +801,24 @@ export type Database = {
         Row: {
           avatar_path: string | null;
           bio: string;
+          care_terms_due_at: string | null;
+          conduct_accepted_at: string | null;
           created_at: string;
           email: string;
           full_name: string;
+          health_terms_accepted_at: string | null;
           id: string;
           invited_at: string | null;
           is_active: boolean;
           joined_at: string | null;
           last_sign_in_at: string | null;
+          leave_alone_consent_at: string | null;
           marketing_consent_at: string | null;
           password_set_at: string | null;
           phone: string | null;
+          pickup_terms_accepted_at: string | null;
           qualifications: string[];
+          recording_consent_at: string | null;
           results_publicity_consent_at: string | null;
           role: Database['public']['Enums']['app_role'];
           status: Database['public']['Enums']['account_status'];
@@ -825,18 +831,24 @@ export type Database = {
         Insert: {
           avatar_path?: string | null;
           bio?: string;
+          care_terms_due_at?: string | null;
+          conduct_accepted_at?: string | null;
           created_at?: string;
           email: string;
           full_name?: string;
+          health_terms_accepted_at?: string | null;
           id: string;
           invited_at?: string | null;
           is_active?: boolean;
           joined_at?: string | null;
           last_sign_in_at?: string | null;
+          leave_alone_consent_at?: string | null;
           marketing_consent_at?: string | null;
           password_set_at?: string | null;
           phone?: string | null;
+          pickup_terms_accepted_at?: string | null;
           qualifications?: string[];
+          recording_consent_at?: string | null;
           results_publicity_consent_at?: string | null;
           role?: Database['public']['Enums']['app_role'];
           status?: Database['public']['Enums']['account_status'];
@@ -848,18 +860,24 @@ export type Database = {
         Update: {
           avatar_path?: string | null;
           bio?: string;
+          care_terms_due_at?: string | null;
+          conduct_accepted_at?: string | null;
           created_at?: string;
           email?: string;
           full_name?: string;
+          health_terms_accepted_at?: string | null;
           id?: string;
           invited_at?: string | null;
           is_active?: boolean;
           joined_at?: string | null;
           last_sign_in_at?: string | null;
+          leave_alone_consent_at?: string | null;
           marketing_consent_at?: string | null;
           password_set_at?: string | null;
           phone?: string | null;
+          pickup_terms_accepted_at?: string | null;
           qualifications?: string[];
+          recording_consent_at?: string | null;
           results_publicity_consent_at?: string | null;
           role?: Database['public']['Enums']['app_role'];
           status?: Database['public']['Enums']['account_status'];
@@ -964,6 +982,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_care_terms: {
+        Args: { accepts_health_terms: boolean; accepts_pickup_terms: boolean };
+        Returns: undefined;
+      };
       admin_email_problems: {
         Args: { max_rows?: number };
         Returns: {
@@ -1038,7 +1060,12 @@ export type Database = {
       am_i_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       complete_onboarding: {
         Args: {
+          accepts_conduct?: boolean;
+          accepts_health_terms?: boolean;
+          accepts_pickup_terms?: boolean;
           accepts_terms?: boolean;
+          allows_leaving_alone?: boolean;
+          allows_recording?: boolean;
           allows_results_publicity?: boolean;
           allows_video_publicity?: boolean;
           new_full_name: string;
@@ -1217,6 +1244,8 @@ export type Database = {
       parent_give_consent: { Args: { target_student: string }; Returns: undefined };
       set_my_consents: {
         Args: {
+          allows_leaving_alone?: boolean;
+          allows_recording?: boolean;
           allows_results_publicity: boolean;
           allows_video_publicity: boolean;
           wants_marketing: boolean;
