@@ -140,7 +140,7 @@ select results_eq(
 select is(public.mock_test_open(pg_temp.tid(1)) - 'id' - 'closes_at' - 'tags' - 'instructions',
   jsonb_build_object('title', 'Coded A', 'status', 'not_started', 'question_count', 2, 'total_marks', 2,
                      'pass_mark', null, 'score', null, 'total', null, 'percentage', null, 'passed', null,
-                     'submitted_at', null, 'needs_code', true, 'locked', true, 'questions', '[]'::jsonb),
+                     'submitted_at', null, 'needs_code', true, 'locked', true, 'questions', '[]'::jsonb, 'answers_held', false),
   'Opening a locked test shows its details and no questions');
 select throws_ok(format('select public.mock_start(%L)', pg_temp.tid(1)), 'P0001', 'mock_locked', 'A locked test can''t be started');
 select throws_ok(format('select public.mock_save_answer(%L, %L, 0)', pg_temp.tid(1), '00000000-0000-0000-0000-0000000a0001'),

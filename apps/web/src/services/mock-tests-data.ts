@@ -76,6 +76,8 @@ export type MockOpenJson = {
   passed: boolean | null;
   needs_code: boolean;
   locked: boolean;
+  closes_at: string | null;
+  answers_held: boolean;
   tags: MockTagRow;
   questions: {
     id: string;
@@ -212,6 +214,8 @@ export function toMockTestView(json: MockOpenJson): MockTestView {
     tags: toMockTags(json.tags),
     needsCode: json.needs_code,
     locked: json.locked,
+    closesAt: json.closes_at,
+    answersHeld: json.answers_held,
     questions: json.questions.map(toMockTakeQuestion),
   };
 }

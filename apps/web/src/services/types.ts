@@ -643,7 +643,7 @@ export type MockTestListItem = {
   unlocked: boolean;
 };
 
-/** `correctOption` and `explanation` are only there once the person has submitted. */
+/** `correctOption` and `explanation` are only there once submitted and no longer held. */
 export type MockTakeQuestion = {
   id: string;
   position: number;
@@ -653,7 +653,7 @@ export type MockTakeQuestion = {
   correctOption?: number;
   explanation?: string;
   marks: number;
-  /** Only once submitted. */
+  /** Only once submitted and no longer held. */
   marksEarned?: number;
 };
 
@@ -673,6 +673,9 @@ export type MockTestView = {
   needsCode: boolean;
   /** Needs a code this person hasn't used yet: no Start until they enter one. */
   locked: boolean;
+  closesAt: string | null;
+  /** Submitted, but the closing date is still ahead: no correct answers or explanations yet. */
+  answersHeld: boolean;
   questions: MockTakeQuestion[];
 };
 

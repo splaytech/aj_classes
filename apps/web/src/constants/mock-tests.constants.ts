@@ -169,7 +169,8 @@ export const MOCK_QUESTION_DIALOG = {
   addOption: QUESTION_DIALOG.addOption,
   removeOption: QUESTION_DIALOG.removeOption,
   explanationLabel: 'Explanation (optional)',
-  explanationHint: 'Shown with the correct answer once the mock test has been submitted.',
+  explanationHint:
+    'Shown with the correct answer after submitting, or after the closing date if the test has one.',
   save: QUESTION_DIALOG.save,
   saving: QUESTION_DIALOG.saving,
 } as const;
@@ -228,7 +229,8 @@ export const MOCK_TEST_EDIT_PAGE = {
 // Times show in the viewer's local time.
 export const MOCK_CLOSING = {
   fieldLabel: 'Closes (optional)',
-  fieldHint: 'Leave empty and it never closes. Times are in your local time.',
+  fieldHint:
+    'With a date, people see the correct answers only after it. Leave empty and it never closes, and answers show on submit. Times are in your local time.',
   clear: 'Clear closing date',
   closes: (when: string) => `Closes ${when}`,
   closed: (when: string) => `Closed ${when}`,
@@ -237,7 +239,7 @@ export const MOCK_CLOSING = {
   setClosingTitle: 'Set closing date',
   // Ruling S-1: people who submitted keep their result; everyone else loses access (Test Manager F-1).
   setClosingText:
-    'From this time, people who haven’t submitted it can’t see or take this mock test, and anyone part-way through can’t finish. People who submitted it still see their result. Clear the date or pick a later one to open it again.',
+    'From this time, people who haven’t submitted it can’t see or take this mock test, and anyone part-way through can’t finish. People who submitted it still see their result. Correct answers show from this time. Clear the date or pick a later one to open it again; picking a later one hides the answers until then.',
   save: 'Save',
   saving: 'Saving…',
   saved: 'Closing date saved.',
@@ -246,7 +248,7 @@ export const MOCK_CLOSING = {
   closingNow: 'Closing…',
   confirmCloseNowTitle: 'Close this mock test now?',
   confirmCloseNowText:
-    'People who haven’t submitted it won’t see it any more, and anyone part-way through can’t finish. People who submitted it still see their result. You can open it again with Set closing date.',
+    'People who haven’t submitted it won’t see it any more, and anyone part-way through can’t finish. People who submitted it still see their result, now with the correct answers. You can open it again with Set closing date.',
   closedNow: 'Closed. Only people who submitted it can still see their result.',
 } as const;
 
@@ -302,6 +304,8 @@ export const MOCK_RESULT = {
   correctAnswer: 'Correct answer',
   noAnswer: 'No answer.',
   explanation: 'Explanation',
+  answersHeld: (when: string) =>
+    `Correct answers and explanations will show here after this test closes on ${when}.`,
   line: (label: string, text: string) => `${label}: ${text}`,
   choice: (letter: string, text: string) => `${letter}. ${text}`,
 } as const;

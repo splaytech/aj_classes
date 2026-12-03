@@ -19,10 +19,10 @@ Saurabh's requirement, verbatim (2026-12-03): "I want everyone to be able to see
 - **Refusals say why** (unknown, for another test, already used, cancelled, test closed), and count towards a limit of 10 refused tries per account per rolling 15 minutes, like Test Night.
 - **Audit:** making, using and cancelling codes are in the activity log. The admin results page shows the code each person used.
 - **L-6 fixed for every test:** a submit with no answered question is refused (`mock_no_answers`), so a blank submit can no longer reveal the answer key. The take form says "Answer at least one question before you submit" instead of opening the confirmation. The pgTAP taker journey that submitted all blanks now answers one question.
-- **Answer key after submit:** unchanged. A person sees the correct answers after their own submit, as for free tests. [ASSUMPTION] Holding the key until a code test closes (so a buyer can't pass answers to the next buyer) is not built; see Open items.
+- **Answer key (Saurabh, 3 Dec 2026):** "takers see answers only after mock test date ends, if it has no end date then takers see answers immidiately after submitting the mock test to see there result." With a closing date, correct answers, explanations and per-question marks are held until it passes (migration `20261205100000`). [ASSUMPTION] The score, percentage and pass result still show on submit. This applies to free tests too. Moving the date of a closed test into the future hides the answers again; clearing the date shows them.
 
 ## Open items for Saurabh
 
-1. Hold the answer key until a code test closes? Today a code holder sees the key straight after submitting and could share it.
-2. The Privacy Policy says admins can see a mock test taker's name and score. With codes they also see which code each person used. Add "and the code you used"?
-3. Released tests made before this change stay free. To sell one, take it back to draft (only possible while nobody has submitted it), turn on "Needs a code", and release it again.
+1. Released tests made before this change stay free. To sell one, take it back to draft (only possible while nobody has submitted it), turn on “Needs a code”, and release it again.
+
+Closed: the Privacy Policy needs no mention of the code used (Saurabh, 3 Dec 2026).

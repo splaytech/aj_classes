@@ -679,6 +679,21 @@ describe('getMyMockTest', () => {
     expect(result.ok && result.data.score).toBe(1);
   });
 
+  it('says when the answers are held until the closing date', async () => {
+    reply({
+      ...base,
+      status: 'submitted',
+      closes_at: '2999-01-01T09:00:00+00:00',
+      answers_held: true,
+      questions: [],
+    });
+    const result = await getMyMockTest('t1');
+    expect(result.ok && result.data).toMatchObject({
+      closesAt: '2999-01-01T09:00:00+00:00',
+      answersHeld: true,
+    });
+  });
+
   it('carries the test facts before submit, and no marksEarned', async () => {
     reply({
       ...base,

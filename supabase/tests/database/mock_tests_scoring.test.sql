@@ -301,10 +301,11 @@ select is((select to_jsonb(l) - 'id' - 'released_at' from public.mock_tests_for_
 select is(public.mock_test_open(pg_temp.tid(1)) - 'id' - 'closes_at' - 'tags',
   jsonb_build_object('title', 'Scoring mock', 'instructions', '', 'status', 'not_started', 'question_count', 3,
                      'total_marks', 10, 'pass_mark', 60, 'score', null, 'total', null, 'percentage', null,
-                     'passed', null, 'submitted_at', null, 'questions', '[]'::jsonb, 'needs_code', false, 'locked', false),
+                     'passed', null, 'submitted_at', null, 'questions', '[]'::jsonb, 'needs_code', false, 'locked', false,
+                     'answers_held', false),
   'case 6 (AC 11, 12): before Start the open view has total_marks and pass_mark, a null result and no questions');
 select is((select array_agg(k order by k) from jsonb_object_keys(public.mock_test_open(pg_temp.tid(1))) k),
-  array['closes_at','id','instructions','locked','needs_code','pass_mark','passed','percentage','question_count','questions',
+  array['answers_held','closes_at','id','instructions','locked','needs_code','pass_mark','passed','percentage','question_count','questions',
         'score','status','submitted_at','tags','title','total','total_marks'],
   'case 6 (AC 11): the open view''s top-level keys are the contract of §1.4');
 select is(public.mock_test_open(pg_temp.tid(2))->'pass_mark', 'null'::jsonb,
@@ -419,7 +420,7 @@ select is((select array_agg((q->>'marks_earned')::int order by (q->>'position'):
 select is(public.mock_test_open(pg_temp.tid(1)) - 'questions' - 'id' - 'submitted_at' - 'closes_at' - 'tags',
   jsonb_build_object('title', 'Scoring mock', 'instructions', '', 'status', 'submitted', 'question_count', 3,
                      'total_marks', 10, 'pass_mark', 60, 'score', 8, 'total', 10, 'percentage', 80, 'passed', true,
-                     'needs_code', false, 'locked', false),
+                     'needs_code', false, 'locked', false, 'answers_held', false),
   'case 6 (AC 11, 12, 15): after submit the open view has score, total, percentage and passed');
 select ok((public.mock_test_open(pg_temp.tid(1))->>'submitted_at') is not null, 'case 6 (AC 15): and the submit time');
 select is((select jsonb_build_array(score, total, percentage, passed) from public.mock_tests_for_me() where id = pg_temp.tid(1)),
