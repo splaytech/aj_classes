@@ -122,4 +122,39 @@ describe('Privacy Policy content', () => {
     const headings = PRIVACY.sections.map((section) => section.heading);
     expect(headings).not.toContain('Student and parent portal accounts');
   });
+
+  it('covers photos, videos and testimonials by age, with a release, safety rules and removal (December 2026)', () => {
+    const media = PRIVACY.sections.find(
+      (item) => item.heading === 'Photos, videos and testimonials',
+    );
+    expect(media?.text).toContain('we also ask for a signed media release for that photo or video');
+    expect(media?.text).toContain(
+      'For a student under 18, a parent or guardian signs, and we also ask the student',
+    );
+    expect(media?.text).toContain('When a student turns 18, we ask them to confirm');
+    expect(media?.text).toContain('makes no difference to enrolment, classes or fees');
+    expect(media?.text).toContain(
+      'never show a school uniform or crest, a home suburb or a location tag',
+    );
+    expect(media?.text).toContain('Google and Meta, in the United States');
+    expect(media?.text).toContain('at least every 2 years');
+    // Matches the 7 days in the written media consent form (docs/requirements/release-2).
+    expect(media?.text).toContain('within 7 days we remove the item');
+    expect(media?.text).toContain('stop any paid promotion');
+    const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
+    expect(choices?.text).not.toContain('we can’t always remove something already shared');
+    expect(choices?.text).toContain('see Photos, videos and testimonials');
+  });
+
+  it('has a plain-English summary for students, a breach statement and complaint times (December 2026)', () => {
+    expect(PRIVACY.sections[0]?.heading).toBe('For students: the short version');
+    expect(PRIVACY.intro).toContain('we follow the Australian Privacy Principles');
+    const children = PRIVACY.sections.find((item) => item.heading === 'Children');
+    expect(children?.text).toContain('we ask the student');
+    const breaches = PRIVACY.sections.find((item) => item.heading === 'Data breaches');
+    expect(breaches?.text).toContain('likely to cause serious harm');
+    const complaints = PRIVACY.sections.find((item) => item.heading === 'Complaints');
+    expect(complaints?.text).toContain('within 5 business days');
+    expect(complaints?.text).toContain('within 30 days');
+  });
 });

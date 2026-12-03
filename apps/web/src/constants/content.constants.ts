@@ -381,8 +381,14 @@ export const PRIVACY = {
   heading: 'Privacy Policy',
   lastUpdated: 'Last updated: December 2026',
   intro:
-    'AJ Classes ("we", "us") respects your privacy. This notice explains what personal information we collect through ajclasses.com.au and how we use it.',
+    'AJ Classes ("we", "us") respects your privacy. This notice explains what personal information we collect through ajclasses.com.au, our portal, enrolment and classes, and how we use it. Whether or not the Privacy Act’s small business exemption applies to us, we follow the Australian Privacy Principles, and we handle health information in line with Victoria’s Health Records Act 2001.',
   sections: [
+    {
+      // December 2026 review: a plain-English summary for younger students (the draft Children's
+      // Online Privacy Code asks for age-appropriate notices). Draft for Saurabh's approval.
+      heading: 'For students: the short version',
+      text: 'We keep your name, your classes, your work and your marks so your tutors can teach you and your parents can see how you’re going. Only you, your parents and AJ Classes staff can see them. We never put your photo, a video of you, your full name or your results online unless your parent or guardian signs a form saying yes, and we ask you too. If you don’t want something shared, tell us or your parent at any time and we’ll take it down.',
+    },
     {
       heading: 'What we collect',
       text: "When you register interest, contact us, subscribe, or sign up for a portal account, we collect the details you give us: your name, email address, and, if you choose to give them, your phone number and message. We don't ask for sensitive information, except health details parents send us about their child (see Health information) and the Working with Children Check or VIT registration details we ask job applicants for (see Job applications).",
@@ -416,7 +422,14 @@ export const PRIVACY = {
       // invite-onboarding.md, "Consents". Wording for the owner to review. The recording and
       // leaving-alone permissions are drafts for Saurabh's approval (December 2026).
       heading: 'Optional permissions',
-      text: 'Parents linked to a student can choose, when they set up their account or later in Account → Your choices, separately and only if they want to: to receive news, offers and enrolment updates by email and SMS; to let us share their child’s name and selective school or scholarship result on our website and social media; to let us publish a testimonial video they provide; to let us record online classes and walkthroughs their child takes part in, for students to review; and to let their child leave the centre on their own after class. None of these is needed to use the portal. Parents can change or withdraw any of them at any time in Account → Your choices, or by emailing hello@ajclasses.com.au; withdrawing stops future use, though we can’t always remove something already shared. Emails, SMS and calls about classes, accounts and invoices are part of our service and are covered by our Terms.',
+      text: 'Parents linked to a student can choose, when they set up their account or later in Account → Your choices, separately and only if they want to: to receive news, offers and enrolment updates by email and SMS; to let us share their child’s name and selective school or scholarship result on our website and social media; to let us publish a testimonial video they provide (each one also needs a signed release, see Photos, videos and testimonials); to let us record online classes and walkthroughs their child takes part in, for students to review; and to let their child leave the centre on their own after class. None of these is needed to use the portal. Parents can change or withdraw any of them at any time in Account → Your choices, or by emailing hello@ajclasses.com.au; withdrawing stops future use, and for photos, videos and results we follow the removal steps in Photos, videos and testimonials. Emails, SMS and calls about classes, accounts and invoices are part of our service and are covered by our Terms.',
+    },
+    {
+      // December 2026 review of the testimonial wording (consent by age, a signed release per
+      // item, identifiability, platforms, editing, retention, takedown). The 7-day removal matches
+      // the written media consent form. Draft for Saurabh's approval.
+      heading: 'Photos, videos and testimonials',
+      text: 'We never publish a student’s photo, video, name or result without written consent. The portal choices above tell us what a parent is open to; before we publish anything, we also ask for a signed media release for that photo or video. The release says what is recorded and who appears in it, where it will be used (our website, YouTube, Instagram, Facebook, paid ads or printed brochures), for how long, and how we may edit it. For a student under 18, a parent or guardian signs, and we also ask the student, who must be happy to take part. When a student turns 18, we ask them to confirm before we keep using it. Adults, such as parents, past students and tutors, sign their own release. Taking part is voluntary and makes no difference to enrolment, classes or fees. To keep students safe, we show a first name and surname initial unless a parent chooses the full name, and we never show a school uniform or crest, a home suburb or a location tag. Please tell us if a court order or a safety concern means a child or parent shouldn’t be identified, and we won’t publish them. We edit only to shorten a video, add captions and our branding, and take out names of other people; we never change what someone meant. Captions are made on our own computers. Testimonials are genuine and in the person’s own words, and if we ever give anything in return for one, we say so next to it. YouTube, Instagram and Facebook are run by overseas companies (Google and Meta, in the United States) under their own privacy terms; once something is posted there, we can’t control how those companies or other people use or copy it. If you send us a video by WhatsApp or email, it passes through those services. We review everything we publish at least every 2 years and ask for consent again before we keep using it. To withdraw consent, email hello@ajclasses.com.au: within 7 days we remove the item from our website and our own social media accounts and stop any paid promotion, and we ask the platforms to remove copies shared by others that we know of, though we can’t guarantee they will.',
     },
     {
       // December 2026, from the school consent forms Saurabh shared. Draft for his approval.
@@ -436,19 +449,25 @@ export const PRIVACY = {
     },
     {
       heading: 'How long we keep it',
-      text: "Only as long as we need it to respond to you and provide our services, then we delete it. Applications from people we don't hire are kept for up to 12 months, as described above.",
+      text: "Only as long as we need it to respond to you and provide our services, then we delete it. Applications from people we don't hire are kept for up to 12 months, as described above. Published photos, videos and results are reviewed at least every 2 years, and class recordings are deleted once they're no longer needed for review.",
     },
     {
       heading: 'Children',
-      text: "Our students are school-aged. We ask parents or guardians to make enquiries on behalf of children where possible, and a child's portal account is only set up with a parent's or guardian's permission.",
+      text: "Most of our students are under 18. A parent or guardian enrols a child and makes the choices in this policy on the child's behalf, and a child's portal account is only set up with a parent's or guardian's permission. We ask parents or guardians to make enquiries for children where possible. For photos, videos and results we also ask the student (see Photos, videos and testimonials). Adult students give their own consent. Consent a parent gave for publicity doesn't carry on automatically once a student turns 18: we ask the student.",
     },
     {
       heading: 'Access and correction',
-      text: 'You can ask to see, correct or delete the information we hold about you by emailing hello@ajclasses.com.au.',
+      text: 'You can ask to see, correct or delete the information we hold about you by emailing hello@ajclasses.com.au. We’ll reply within 30 days.',
+    },
+    {
+      // December 2026 review: a named privacy contact, response times and a breach statement.
+      // Drafts for Saurabh's approval.
+      heading: 'Data breaches',
+      text: "We keep personal information secure: only people who need it can see it, admins use two-step sign-in, and our providers protect data in transit. If a data breach is likely to cause serious harm to anyone, we'll tell the people affected as soon as we can, explain what happened and what they can do, and notify the Office of the Australian Information Commissioner where the law requires.",
     },
     {
       heading: 'Complaints',
-      text: "If you have a privacy concern, email us first. If you're not satisfied with our response, you can contact the Office of the Australian Information Commissioner (oaic.gov.au).",
+      text: "Our privacy contact is the AJ Classes Privacy Officer, at hello@ajclasses.com.au. If you have a privacy concern, email us first: we'll acknowledge it within 5 business days and aim to resolve it within 30 days. If you're not satisfied with our response, you can contact the Office of the Australian Information Commissioner (oaic.gov.au).",
     },
   ],
   backHome: '← Back to home',
@@ -496,6 +515,12 @@ export const TERMS = {
     {
       heading: 'Student code of conduct',
       text: 'Students agree to be respectful to tutors and other students, not to record, screenshot or share classes, tests, answers or other students’ work, and to do their own work in tests. If a student breaks these rules, we’ll talk to their parent, and we may deactivate the student’s account.',
+    },
+    {
+      // December 2026 review (Victorian Child Safe Standards: image and filming rules). Draft for
+      // Saurabh's approval.
+      heading: 'Photos, filming and recording',
+      text: 'Only AJ Classes staff photograph, film or record students, only for AJ Classes purposes, with the consent described in our Privacy Policy, and always openly, never in private with a student. Parents, visitors and students must not photograph, film or record other students at our centre or in online classes.',
     },
     {
       // December 2026 (Saurabh): term fees in full and in advance, no refunds once paid. The

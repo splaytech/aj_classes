@@ -91,4 +91,12 @@ describe('/terms (open sign-up AC-50)', () => {
     const order = TERMS.sections.map((section) => section.heading);
     expect(order.indexOf('Refunds')).toBe(order.indexOf('Fees and payment') + 1);
   });
+
+  it('says who may film or record students (December 2026)', () => {
+    const text =
+      TERMS.sections.find((section) => section.heading === 'Photos, filming and recording')?.text ??
+      '';
+    expect(text).toContain('Only AJ Classes staff photograph, film or record students');
+    expect(text).toContain('must not photograph, film or record other students');
+  });
 });
