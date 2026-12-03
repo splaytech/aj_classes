@@ -177,7 +177,8 @@ config_value() {
 #     mailbox ever being proven: AC-14) and sign-up on as pushed;
 #   - Turnstile on, and Auth's hourly e-mail limit as configured (R1, R2, R4 lean on both);
 #   - Google exactly as config.toml says; manual linking and anonymous sign-ins off;
-#   - e-mailed codes as long as config.toml says (8: security 06 finding 5), and SMS sign-up not
+#   - e-mailed codes as long as config.toml says (8: security 06 finding 5), e-mailed links and
+#     codes lasting as long as config.toml says (otp_expiry), and SMS sign-up not
 #     auto-confirmed (the quiet reply for existing e-mails: finding 10). Review-5 round 3.
 auth_settings_are_safe() {
   local google=false
@@ -185,6 +186,7 @@ auth_settings_are_safe() {
   curl -fsS --max-time 20 -H @"$AUTH_HEADER_FILE" "$MANAGEMENT_API" |
     jq -e --arg uri "$HOOK_URI" --argjson email_sent "$(config_value auth.rate_limit email_sent)" \
       --argjson google "$google" --argjson otp_length "$(config_value auth.email otp_length)" \
+      --argjson otp_exp "$(config_value auth.email otp_expiry)" \
       '.hook_before_user_created_enabled == true and .hook_before_user_created_uri == $uri
        and .mailer_autoconfirm == false and .disable_signup == false
        and .security_captcha_enabled == true and .security_captcha_provider == "turnstile"
@@ -192,7 +194,8 @@ auth_settings_are_safe() {
        and .external_google_enabled == $google
        and .security_manual_linking_enabled == false
        and .external_anonymous_users_enabled == false
-       and .mailer_otp_length == $otp_length and .sms_autoconfirm == false' >/dev/null
+       and .mailer_otp_length == $otp_length and .mailer_otp_exp == $otp_exp
+       and .sms_autoconfirm == false' >/dev/null
 }
 
 # Turns public sign-up off on the hosted project. Never ends the script silently (set -e): if the
@@ -337,8 +340,8 @@ if ! run supabase config push --project-ref "$PROJECT_REF"; then
 fi
 printf '  Checking the sign-up hook is on and confirmations are on\n'
 if $DRY_RUN; then
-  printf '  (dry run) would check %s: hook on (%s), mailer_autoconfirm false, disable_signup false, Turnstile on, rate_limit_email_sent = %s, Google as config.toml, manual linking and anonymous sign-ins off, mailer_otp_length = %s, sms_autoconfirm false\n' \
-    "$MANAGEMENT_API" "$HOOK_URI" "$(config_value auth.rate_limit email_sent)" "$(config_value auth.email otp_length)"
+  printf '  (dry run) would check %s: hook on (%s), mailer_autoconfirm false, disable_signup false, Turnstile on, rate_limit_email_sent = %s, Google as config.toml, manual linking and anonymous sign-ins off, mailer_otp_length = %s, mailer_otp_exp = %s, sms_autoconfirm false\n' \
+    "$MANAGEMENT_API" "$HOOK_URI" "$(config_value auth.rate_limit email_sent)" "$(config_value auth.email otp_length)" "$(config_value auth.email otp_expiry)"
 elif ! auth_settings_are_safe; then
   close_sign_up
   fail "The sign-up hook isn't on, or e-mail confirmations are off, so sign-up was closed again. Check Dashboard → Authentication → Hooks → Before User Created and Sign In / Providers → Confirm email, then run again."

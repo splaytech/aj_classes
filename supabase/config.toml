@@ -242,8 +242,9 @@ max_frequency = "60s"
 # 30 checks per 5 minutes per IP. The web portal's e-mailed-code field follows
 # AUTH_LIMITS.emailCodeLength; authenticator (TOTP) codes stay 6 digits.
 otp_length = 8
-# Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# Number of seconds before the email OTP and email links expire. 24 hours, Supabase's maximum
+# (Saurabh, 3 Dec 2026), so parents have a day to use a reset link or code. deploy.sh checks it.
+otp_expiry = 86400
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]

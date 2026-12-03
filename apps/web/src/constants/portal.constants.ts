@@ -175,7 +175,7 @@ export const FORGOT_PASSWORD_PAGE = {
   emailLabel: 'Email',
   submit: 'Send link',
   submitting: 'Sending…',
-  sent: `If that email has an account, we've sent a link. It expires in ${AUTH_LIMITS.linkExpiryHours} hour.`,
+  sent: `If that email has an account, we've sent a link. It expires in ${AUTH_LIMITS.linkExpiryHours} hours.`,
   backToLogin: '← Back to sign in',
 } as const;
 

@@ -27,7 +27,7 @@ export function afterRedeem(
 
 export function afterHop(result: Result, tokenHash: string): { kind: 'signedIn' } | InviteStep {
   if (result.ok) return { kind: 'signedIn' };
-  // The recovery token is gone: the account was deleted, or more than an hour passed.
+  // The recovery token is gone: the account was deleted, or more than 24 hours passed.
   if (result.error === 'linkExpired') return { kind: 'refused' };
   return { kind: 'retry', error: result.error, tokenHash };
 }
