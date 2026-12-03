@@ -8,8 +8,9 @@ import {
 } from './mock-tests.selectors.js';
 
 // Mock tests (docs/delivery/2026-11-17-mock-tests, 03 §8 ACs 1, 18, 25, 26, 32, 36), and Close now
-// (docs/delivery/2026-11-18-mock-test-closing AC 3 and 5.1). Every row carries an e2e-<run>- marker
-// in its title and is removed after the test.
+// (docs/delivery/2026-11-18-mock-test-closing AC 3 and 5.1), and codes (docs/delivery/2026-12-03-
+// mock-test-codes): the first test needs a code (the default), the scoring test is made without
+// one. Every row carries an e2e-<run>- marker in its title and is removed after the test.
 
 const STUDENT_EMAIL = 'student@local.test';
 const TUTOR_EMAIL = 'tutor@local.test';
@@ -134,7 +135,20 @@ test.describe('Mock tests', () => {
       { description: `mock test ${title} retagged` },
     );
 
-    // --- A student, in their own browser, opens the list, starts, answers and submits. ---
+    // --- The test needs a code (the default): the admin makes two and hands one to the student. ---
+    await adminMockTestSelectors.codeCountField(admin).fill('2');
+    await adminMockTestSelectors.makeCodesButton(admin).click();
+    await expect(admin.getByText('2 new codes made.')).toBeVisible();
+    await expect(adminMockTestSelectors.codesTable(admin).getByRole('row')).toHaveCount(3);
+    const [code] = await db.query<{ code: string }>(
+      `SELECT c.code FROM private.mock_test_codes c JOIN public.mock_tests t ON t.id = c.test_id
+        WHERE t.title = $1 ORDER BY c.code LIMIT 1`,
+      [title],
+    );
+    expect(code?.code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
+
+    // --- A student, in their own browser, opens the list, unlocks the test with the code,
+    // starts, answers and submits. ---
     const studentContext = await browser.newContext();
     cleanup.register(() => studentContext.close());
     const student = await studentContext.newPage();
@@ -151,7 +165,17 @@ test.describe('Mock tests', () => {
 
     await student.goto('/portal/student/mock-tests');
     await expect(takeMockTestSelectors.listHeading(student)).toBeVisible();
-    await takeMockTestSelectors.startLink(student, title).click();
+    await expect(takeMockTestSelectors.cardByTitle(student, title)).toContainText('Needs a code');
+    await takeMockTestSelectors.enterCodeLink(student, title).click();
+    await expect(takeMockTestSelectors.startButton(student)).toHaveCount(0);
+    await takeMockTestSelectors.codeField(student).fill('NOTACODE');
+    await takeMockTestSelectors.unlockButton(student).click();
+    await expect(
+      student.getByText('We don’t recognise that code. Check it and try again.'),
+    ).toBeVisible();
+    await takeMockTestSelectors.codeField(student).fill((code?.code ?? '').toLowerCase());
+    await takeMockTestSelectors.unlockButton(student).click();
+    await expect(takeMockTestSelectors.startButton(student)).toBeVisible();
 
     const inProgressReply = student.waitForResponse(async (response) => {
       if (!response.url().includes('/rpc/mock_test_open')) return false;
@@ -285,8 +309,13 @@ test.describe('Mock tests', () => {
     await adminMockTestSelectors.tagSelect(admin, 'Year level').click();
     await adminMockTestSelectors.tagOption(admin, 'Any year').click();
     await admin.keyboard.press('Escape'); // closes the multi-select menu, not the dialog
+    // Free practice: this test is made without a code.
+    await adminMockTestSelectors.needsCodeSwitch(admin).uncheck();
     await adminMockTestSelectors.createButton(admin).click();
     await expect(admin).toHaveURL(/\/portal\/admin\/mock-tests\/[0-9a-f-]{36}$/);
+    await expect(
+      admin.getByText('Anyone signed in can take this test. No code is needed.'),
+    ).toBeVisible();
 
     const questions = [
       { prompt: 'What is 5 + 5?', options: ['10', '11'], correct: 'A', marks: '3' },
@@ -353,6 +382,7 @@ test.describe('Mock tests', () => {
       'Score',
       'Percentage',
       'Result',
+      'Code',
     ]);
     const row = table.getByRole('row').nth(1);
     await expect(row).toContainText('Aarav Demo');
