@@ -1,5 +1,5 @@
-// The three optional permissions as separate, unticked-by-default checkboxes (invite-onboarding.md,
-// "Consents"). Used on the setup form and in Account → Your choices, so the wording is identical.
+// A parent's choices in Account → Your choices, one checkbox each under a short title
+// (invite-onboarding.md, "Consents"). This is also where a parent withdraws a choice.
 
 import { CONSENT_CHOICES, CONSENT_KINDS } from '@/constants';
 import type { ConsentKind } from '@/constants';
@@ -26,7 +26,9 @@ export function ConsentChoices({ idPrefix, values, onChange, disabled }: Consent
             disabled={disabled}
             onChange={(event) => onChange(kind, event.target.checked)}
           />
-          <span>{CONSENT_CHOICES.labels[kind]}</span>
+          <span>
+            <strong>{CONSENT_CHOICES.titles[kind]}</strong> {CONSENT_CHOICES.labels[kind]}
+          </span>
         </label>
       ))}
     </div>

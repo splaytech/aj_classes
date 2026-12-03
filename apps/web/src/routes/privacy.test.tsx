@@ -5,10 +5,17 @@ import { PRIVACY } from '@/constants';
 const PORTAL_HEADING = 'Portal accounts';
 
 describe('Privacy Policy content', () => {
-  it('explains the optional permissions and how to withdraw them', () => {
-    const section = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
+  it('explains the two setup boxes and how to change or withdraw a choice (Saurabh, 3 Dec 2026)', () => {
+    const section = PRIVACY.sections.find((item) => item.heading === 'Your choices');
     expect(section?.text).toContain('Account → Your choices');
-    expect(section?.text).toContain('None of these is needed');
+    expect(section?.text).toContain(
+      'covers emails and SMS from AJ Classes, including news and offers',
+    );
+    expect(section?.text).toContain('A second, optional box');
+    expect(section?.text).toContain('unsubscribe from news and offers');
+    const messages = PRIVACY.sections.find((item) => item.heading === 'Messages we send');
+    expect(messages?.text).toContain('parents who agreed when they set up their account');
+    expect(messages?.text).toContain('a parent’s agreement doesn’t extend to their child');
   });
 
   it('says how job applications are used and kept (we are hiring, 06-security 7-8)', () => {
@@ -37,19 +44,21 @@ describe('Privacy Policy content', () => {
     expect(portal?.text).toContain(
       'or by parents and guardians signing up themselves when sign-up is open',
     );
-    expect(portal?.text).toContain('whether you signed up with your e-mail or with Google');
-    expect(portal?.text).toContain('sees only our latest news');
+    expect(portal?.text).toContain('whether you signed up with your email or with Google');
+    expect(portal?.text).toContain('sees our latest news and can take our mock tests');
     const collect = PRIVACY.sections.find((item) => item.heading === 'What we collect');
     expect(collect?.text).toContain('or sign up for a portal account');
-    const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
-    expect(choices?.text).toContain('Parents linked to a student can choose');
+    const choices = PRIVACY.sections.find((item) => item.heading === 'Your choices');
+    expect(choices?.text).toContain(
+      'they tick one box to agree to our Terms & Conditions and this policy',
+    );
     expect(PRIVACY.lastUpdated).toBe('Last updated: December 2026');
   });
 
   it('covers class recordings, health information and the two new permissions (December 2026)', () => {
     const recordings = PRIVACY.sections.find((item) => item.heading === 'Class recordings');
     expect(recordings?.text).toContain(
-      'only if every parent of the students taking part has agreed',
+      'we don’t record a class where any parent of a student taking part has opted out',
     );
     expect(recordings?.text).toContain('never publicly');
     const health = PRIVACY.sections.find((item) => item.heading === 'Health information');
@@ -57,11 +66,13 @@ describe('Privacy Policy content', () => {
     expect(health?.text).toContain('This is sensitive information');
     const collect = PRIVACY.sections.find((item) => item.heading === 'What we collect');
     expect(collect?.text).toContain('(see Health information)');
-    const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
-    expect(choices?.text).toContain('to let us record online classes and walkthroughs');
-    expect(choices?.text).toContain('to let their child leave the centre on their own after class');
+    const choices = PRIVACY.sections.find((item) => item.heading === 'Your choices');
+    expect(choices?.text).toContain('opt out of class recordings');
+    expect(choices?.text).toContain('let their child leave the centre on their own after class');
     const portal = PRIVACY.sections.find((item) => item.heading === PORTAL_HEADING);
-    expect(portal?.text).toContain('when they agreed to our health and pick-up terms');
+    expect(portal?.text).toContain(
+      'when they agreed to our Terms, including the health and pick-up terms',
+    );
     expect(portal?.text).toContain('when they agreed to our student code of conduct');
   });
 
@@ -102,8 +113,9 @@ describe('Privacy Policy content', () => {
 
   it('names Resend as the overseas service that sends portal emails (APP 1.4)', () => {
     const section = PRIVACY.sections.find((item) => item.heading === PORTAL_HEADING);
+    // configs.md: the Resend domain is in the Tokyo region.
     expect(section?.text).toContain(
-      'Resend (United States) sends our sign-in and portal emails; all of these may process data outside Australia.',
+      'Resend (a United States company, sending from Japan) sends our sign-in and portal emails; all of these may process data outside Australia.',
     );
   });
 
@@ -121,5 +133,77 @@ describe('Privacy Policy content', () => {
   it('no longer calls the portal section student and parent only', () => {
     const headings = PRIVACY.sections.map((section) => section.heading);
     expect(headings).not.toContain('Student and parent portal accounts');
+  });
+
+  it('covers photos, videos and testimonials by age, with a release, safety rules and removal (December 2026)', () => {
+    const text = (heading: string) =>
+      PRIVACY.sections.find((item) => item.heading === heading)?.text ?? '';
+    const media = text('Photos, videos and testimonials');
+    expect(media).toContain(
+      'We never publish any of it without a signed media release for that item',
+    );
+    expect(media).toContain('A testimonial release doesn’t cover a child’s results');
+    expect(media).toContain('if the student says no, we don’t publish, even if a parent agreed');
+    expect(media).toContain('When a student turns 18, we ask them to confirm');
+    expect(media).toContain('makes no difference to enrolment, classes, marks or fees');
+    expect(media).toContain(
+      'never show a school uniform or crest, a home suburb or a location tag',
+    );
+    expect(media).toContain('You keep the copyright in a video or photo you make');
+    expect(media).toContain('Google and Meta, in the United States');
+    expect(media).toContain('at least every 2 years');
+    const safe = text('Keeping published content safe');
+    expect(safe).toContain('We don’t tag students');
+    expect(safe).toContain('face recognition, voice cloning or to train AI');
+    // Saurabh, 3 Dec 2026; the written media consent form (docs/requirements/release-2) matches.
+    const withdraw = text('Withdrawing media consent');
+    expect(withdraw).toContain('Within 5 business days we unpublish the item');
+    expect(withdraw).toContain(
+      'Within 30 to 45 days, depending on each platform’s own deletion process, we delete it from every platform we posted it on',
+    );
+    expect(withdraw).toContain('stop any paid promotion');
+    const choices = text('Your choices');
+    expect(choices).not.toContain('we can’t always remove something already shared');
+    expect(choices).toContain('(see Photos, videos and testimonials)');
+    expect(choices).toContain('we’ll follow the steps in Withdrawing media consent');
+  });
+
+  it('has a plain-English summary for students, a breach statement and complaint times (December 2026)', () => {
+    expect(PRIVACY.sections[0]?.heading).toBe('For students: the short version');
+    expect(PRIVACY.sections[0]?.text).toContain('If anything ever makes you feel unsafe');
+    expect(PRIVACY.sections[0]?.text).toContain('We never ask you to make a social media account');
+    // Not a claim of full APP compliance until the Privacy Act's coverage is confirmed.
+    expect(PRIVACY.intro).toContain('we aim to follow the Australian Privacy Principles');
+    const text = (heading: string) =>
+      PRIVACY.sections.find((item) => item.heading === heading)?.text ?? '';
+    expect(text('Children')).toContain('we ask the student');
+    expect(text('Keeping information secure')).toContain('likely to cause serious harm');
+    expect(text('Keeping information secure')).toContain('access ends when someone leaves');
+    expect(text('Complaints')).toContain('within 5 business days');
+    expect(text('Complaints')).toContain('within 30 days');
+    expect(text('Complaints')).toContain('Health Complaints Commissioner Victoria');
+  });
+
+  it('names where data is stored, the AI use, retention by record type and account closure (December 2026)', () => {
+    const text = (heading: string) =>
+      PRIVACY.sections.find((item) => item.heading === heading)?.text ?? '';
+    const stored = text('Where your information is stored');
+    expect(stored).toContain('Supabase, in Sydney, Australia');
+    expect(stored).toContain('Zoho’s Australian data centre');
+    expect(stored).toContain('sending from Japan');
+    const ai = text('AI and automated decisions');
+    expect(ai).toContain('We don’t use AI to mark students’ work');
+    expect(ai).toContain('Claude, by Anthropic');
+    const keep = text('How long we keep it');
+    expect(keep).toContain('Invoices and other financial records: 5 years');
+    expect(keep).toContain('Class recordings: until the end of the term');
+    expect(text('Closing an account and deleting information')).toContain('within 30 days');
+    expect(text('Messages we send')).toContain(
+      'a parent’s agreement doesn’t extend to their child',
+    );
+    expect(text('Health information')).toContain(
+      'securely destroy it within 3 months after they leave',
+    );
+    expect(text('Portal accounts')).toContain('never show the picture');
   });
 });

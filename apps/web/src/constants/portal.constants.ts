@@ -175,7 +175,7 @@ export const FORGOT_PASSWORD_PAGE = {
   emailLabel: 'Email',
   submit: 'Send link',
   submitting: 'Sending…',
-  sent: `If that email has an account, we've sent a link. It expires in ${AUTH_LIMITS.linkExpiryHours} hour.`,
+  sent: `If that email has an account, we've sent a link. It expires in ${AUTH_LIMITS.linkExpiryHours} hours.`,
   backToLogin: '← Back to sign in',
 } as const;
 
@@ -212,9 +212,10 @@ export const SET_PASSWORD_PAGE = {
   submitting: 'Saving…',
 } as const;
 
-// Optional permissions, offered to parents only, separate from the Terms so they're voluntary
-// (Privacy Act APP 6, Spam Act). Same wording on the setup form and Account → Your choices
-// (invite-onboarding.md, "Consents").
+// A parent's choices, kept as separate timestamps. At setup a parent sees two boxes (Saurabh,
+// 3 Dec 2026): the required Terms box turns on news by email and SMS and class recordings, and
+// the optional media box turns on results and testimonial videos (setupConsents). Parents change
+// each one later in Account → Your choices, which is also how they withdraw.
 export const CONSENT_KINDS = [
   'marketing',
   'resultsPublicity',
@@ -225,24 +226,30 @@ export const CONSENT_KINDS = [
 export type ConsentKind = (typeof CONSENT_KINDS)[number];
 
 export const CONSENT_CHOICES = {
-  heading: 'Optional permissions',
-  intro: 'Each one is up to you. You can change them at any time in Account → Your choices.',
+  /** What each choice is about, shown above its wording in Account → Your choices. */
+  titles: {
+    marketing: 'News and offers by email and SMS',
+    resultsPublicity: 'Sharing my child’s results',
+    videoPublicity: 'Parent testimonial videos',
+    recording: 'Class recordings',
+    leaveAlone: 'Leaving on their own',
+  } satisfies Record<ConsentKind, string>,
   labels: {
     marketing: 'Send me news, offers and enrolment updates by email and SMS.',
     resultsPublicity:
       'AJ Classes may share my child’s name and their selective school or scholarship result on its website and social media.',
     videoPublicity:
-      'If we provide a testimonial video, AJ Classes may publish it on its website and social media.',
+      'AJ Classes may publish my parent testimonial video on its website and social media.',
     // Draft for Saurabh's approval (December 2026, from the school consent forms he shared).
     recording:
-      'AJ Classes may record online classes and walkthroughs that my child takes part in, for students to review. Recordings aren’t made public.',
+      'AJ Classes may record online classes and walkthroughs that my child takes part in, for the students in that class to review. Recordings aren’t made public.',
     leaveAlone: 'My child may leave the centre on their own after class.',
   } satisfies Record<ConsentKind, string>,
   /** Short names for the admin's view of a parent's choices. */
   short: {
     marketing: 'News by email/SMS',
     resultsPublicity: 'Name and results',
-    videoPublicity: 'Testimonial video',
+    videoPublicity: 'Parent testimonial video',
     recording: 'Class recordings',
     leaveAlone: 'Leaves on their own',
   } satisfies Record<ConsentKind, string>,
@@ -250,9 +257,9 @@ export const CONSENT_CHOICES = {
   no: 'no',
 } as const;
 
-// Required boxes beside the Terms (December 2026, from the school consent forms Saurabh shared):
-// parents agree to the care terms, students to the code of conduct. Each is its own box so it's
-// read, not bundled into the Terms tick. Medical details themselves are sent outside the portal.
+// What complete_onboarding records besides the Terms: the care terms (health, pick-up) for parents
+// and the code of conduct for students. Parents agree to the care terms through their one Terms
+// box (Saurabh, 3 Dec 2026); students tick the code of conduct as its own box.
 export const AGREEMENT_KINDS = ['health', 'pickup', 'conduct'] as const;
 export type AgreementKind = (typeof AGREEMENT_KINDS)[number];
 
@@ -276,20 +283,31 @@ export const JOIN_PAGE = {
   terms: {
     before: 'I agree to the ',
     termsLink: 'Terms & Conditions',
-    between: ' and ',
+    between: ' and have read the ',
     privacyLink: 'Privacy Policy',
     // Service messages need no separate consent (Spam Act); marketing is asked separately below.
-    after: ', including emails, SMS and calls about classes, my account and invoices.',
+    // No invoices here: students and staff see this box too (December 2026 review).
+    after: ', including emails, SMS and calls about classes and my account.',
   },
-  // Drafts for Saurabh's approval.
+  // Parents see two boxes (Saurabh, 3 Dec 2026): this required one, which covers the Terms
+  // (fees, refunds, health, pick-up), the Privacy Policy and emails and SMS, and the optional
+  // media box below. Also on "Before you continue" for promoted parents.
+  parentTerms: {
+    before: 'I agree to the ',
+    termsLink: 'Terms & Conditions',
+    between: ', including fees and refunds, and the ',
+    privacyLink: 'Privacy Policy',
+    after: ', including emails and SMS from AJ Classes.',
+  },
+  media: {
+    label:
+      'AJ Classes may share my child’s name, result and photo, or parent’s testimonial video, on its website, social media and in its advertising.',
+    hint: 'Optional. You can change this at any time in Account → Your choices.',
+  },
   agreements: {
-    health:
-      'I’ll tell AJ Classes in writing about any medical condition, allergy or medication my child has (for example asthma or anaphylaxis) and keep my contact details up to date. In an emergency, staff may give first aid and call an ambulance, and any costs are mine.',
-    pickup:
-      'AJ Classes supervises my child only during their class times at the centre. I’m responsible for drop-off and pick-up.',
     conduct:
       'I’ll be respectful, won’t record, screenshot or share classes, tests or other students’ work, and will do my own work in tests.',
-  } satisfies Record<AgreementKind, string>,
+  },
   submit: 'Finish setup',
   submitting: 'Setting up…',
   codeSent:
@@ -297,19 +315,13 @@ export const JOIN_PAGE = {
   signOut: 'Not you? Sign out',
 } as const;
 
-// A signed-up user promoted to parent: the two care boxes from the setup form, once, before any
-// other portal page (Saurabh, 3 Dec 2026). The box wording is JOIN_PAGE.agreements.
+// A signed-up user promoted to parent agrees, once, to the parent Terms box before any other
+// portal page (Saurabh, 3 Dec 2026). The box wording is JOIN_PAGE.parentTerms.
 export const CARE_TERMS_PAGE = {
   heading: 'Before you continue',
   intro:
-    'You’re now linked to your child as a parent. Please agree to these before you use the portal.',
-  legal: {
-    before: 'They’re part of our ',
-    termsLink: 'Terms & Conditions',
-    between: '. Our ',
-    privacyLink: 'Privacy Policy',
-    after: ' explains how we handle health details.',
-  },
+    'You’re now linked to your child as a parent. Please agree to our terms for enrolled families before you use the portal.',
+  choicesHint: 'You can choose what we may share about your child in Account → Your choices.',
   submit: 'Continue',
   submitting: 'Saving…',
   signOut: 'Sign out',
@@ -319,7 +331,7 @@ export const ACCOUNT_PAGE = {
   heading: 'Your account',
   choices: {
     heading: 'Your choices',
-    intro: 'Optional permissions. Changes apply as soon as you save them.',
+    intro: 'You can change these at any time. Changes apply as soon as you save them.',
     save: 'Save choices',
     saving: 'Saving…',
     saved: 'Your choices are saved.',

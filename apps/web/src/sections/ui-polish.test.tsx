@@ -85,7 +85,7 @@ describe('approach steps', () => {
 });
 
 describe('credential badge', () => {
-  it('shows the Working With Children Check as a badge linking to the government page', () => {
+  it('shows the Working with Children Check as a badge linking to the government page', () => {
     render(<About />);
     const badge = screen.getByRole('link', { name: ABOUT.badgeLinkLabel });
     expect(badge).toHaveTextContent(ABOUT.badge);

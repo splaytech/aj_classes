@@ -41,7 +41,7 @@ function describeDetails(entry: ActivityEntry): string {
     const to = ROLE_LABELS[details.to as StaffRole] ?? String(details.to);
     return ACTIVITY_PAGE.roleChange(from, to);
   }
-  // A parent's optional permissions: what they chose at setup, and each later change.
+  // A parent's choices: what they chose at setup, and each later change.
   if (
     entry.action === 'consent_changed' ||
     (entry.action === 'account_activated' && details.role === 'parent')

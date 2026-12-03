@@ -65,4 +65,5 @@ export { SubmissionsTable } from './SubmissionsTable';
 export { ThemeToggle } from './ThemeToggle';
 export { WeekTimetable } from './WeekTimetable';
 export { AgreementBox } from './AgreementBox';
+export { ParentTermsBox } from './ParentTermsBox';
 export { ConsentChoices } from './ConsentChoices';

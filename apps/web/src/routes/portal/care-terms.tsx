@@ -1,19 +1,18 @@
-// "Before you continue": a signed-up user promoted to parent agrees to the two care terms (health
-// and emergencies, drop-off and pick-up) once, before any other portal page (Saurabh, 3 Dec 2026).
-// Invited parents tick the same boxes on /portal/join. Only someone who owes them gets here
-// (portal-access 'careTerms'); afterwards they carry on to the page they were going to.
+// "Before you continue": a signed-up user promoted to parent ticks the parent Terms box once, before
+// any other portal page (Saurabh, 3 Dec 2026); it records the care terms (health and emergencies,
+// drop-off and pick-up). Invited parents tick the same box on /portal/join. Only someone who owes
+// it gets here (portal-access 'careTerms'); afterwards they carry on to the page they were going to.
 
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { ClientLoaderFunctionArgs } from 'react-router';
 
-import { AgreementBox, AuthCard, FormAlert, LegalLink } from '@/components/portal';
+import { AuthCard, FormAlert, ParentTermsBox } from '@/components/portal';
 import formStyles from '@/components/portal/PortalForm.module.css';
 import { Button } from '@/components/ui';
 import {
   CARE_TERMS_PAGE,
-  LEGAL_LINKS,
   PORTAL_ERRORS,
   PORTAL_QUERY,
   PORTAL_ROUTES,
@@ -24,9 +23,6 @@ import { safeNextPath } from '@/lib/portal-access';
 import { guardPortalPage } from '@/lib/portal-guard';
 import { buildPortalMeta } from '@/lib/seo';
 import { acceptCareTerms, signOut } from '@/services';
-
-const CARE_KINDS = ['health', 'pickup'] as const;
-type CareKind = (typeof CARE_KINDS)[number];
 
 export function meta() {
   return buildPortalMeta(PORTAL_SEO.careTerms);
@@ -40,25 +36,19 @@ export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
 export default function CareTermsPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [agreed, setAgreed] = useState<Record<CareKind, boolean>>({ health: false, pickup: false });
-  const [errors, setErrors] = useState<Partial<Record<CareKind, string>>>({});
+  const [agreed, setAgreed] = useState(false);
+  const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = Object.fromEntries(
-      CARE_KINDS.filter((kind) => !agreed[kind]).map((kind) => [
-        kind,
-        PORTAL_VALIDATION.agreementRequired,
-      ]),
-    );
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    setError(agreed ? '' : PORTAL_VALIDATION.agreementRequired);
+    if (!agreed) return;
 
     setFormError('');
     setSaving(true);
-    const result = await acceptCareTerms(agreed);
+    const result = await acceptCareTerms({ health: true, pickup: true });
     if (result.ok) {
       const next = safeNextPath(searchParams.get(PORTAL_QUERY.next));
       navigate(next ?? PORTAL_ROUTES.root, { replace: true });
@@ -76,24 +66,14 @@ export default function CareTermsPage() {
   return (
     <AuthCard heading={CARE_TERMS_PAGE.heading} intro={CARE_TERMS_PAGE.intro}>
       <form className={formStyles.form} onSubmit={handleSubmit} noValidate>
-        {CARE_KINDS.map((kind) => (
-          <AgreementBox
-            key={kind}
-            id={`care-terms-${kind}`}
-            kind={kind}
-            checked={agreed[kind]}
-            onChange={(value) => setAgreed((current) => ({ ...current, [kind]: value }))}
-            error={errors[kind]}
-            disabled={saving}
-          />
-        ))}
-        <p className={formStyles.hint}>
-          {CARE_TERMS_PAGE.legal.before}
-          <LegalLink href={LEGAL_LINKS.terms}>{CARE_TERMS_PAGE.legal.termsLink}</LegalLink>
-          {CARE_TERMS_PAGE.legal.between}
-          <LegalLink href={LEGAL_LINKS.privacy}>{CARE_TERMS_PAGE.legal.privacyLink}</LegalLink>
-          {CARE_TERMS_PAGE.legal.after}
-        </p>
+        <ParentTermsBox
+          id="care-terms"
+          checked={agreed}
+          onChange={setAgreed}
+          error={error}
+          disabled={saving}
+        />
+        <p className={formStyles.hint}>{CARE_TERMS_PAGE.choicesHint}</p>
         <FormAlert message={formError} />
         <Button type="submit" disabled={saving}>
           {saving ? CARE_TERMS_PAGE.submitting : CARE_TERMS_PAGE.submit}

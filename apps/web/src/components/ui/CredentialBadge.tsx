@@ -1,4 +1,4 @@
-// A small verified credential, e.g. "Working With Children Check held": a soft green pill with
+// A small verified credential, e.g. "Working with Children Check held": a soft green pill with
 // a tick, for team cards and staff profiles (ui-polish.md §3, item 4). With `href` it links to
 // the official page about the credential, opening in a new tab.
 
