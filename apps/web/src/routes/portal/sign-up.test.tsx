@@ -119,7 +119,7 @@ describe('/portal/sign-up', () => {
       await screen.findByRole('heading', { name: SIGN_UP_PAGE.sent.heading }),
     ).toBeInTheDocument();
     expect(screen.getByText(SIGN_UP_PAGE.sent.text)).toBeInTheDocument();
-    expect(SIGN_UP_PAGE.sent.text).toContain('1 hour');
+    expect(SIGN_UP_PAGE.sent.text).toContain('24 hours');
     expect(screen.getByRole('link', { name: SIGN_UP_PAGE.sent.help.reset })).toHaveAttribute(
       'href',
       PORTAL_ROUTES.forgotPassword,

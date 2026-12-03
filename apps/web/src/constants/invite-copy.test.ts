@@ -15,10 +15,10 @@ describe('invite and reset link copy', () => {
     );
   });
 
-  it('keeps the password-reset link at 1 hour (AC 32)', () => {
-    expect(AUTH_LIMITS.linkExpiryHours).toBe(1);
+  it('keeps e-mailed links at 24 hours, the configured otp_expiry (Saurabh, 3 Dec 2026)', () => {
+    expect(AUTH_LIMITS.linkExpiryHours).toBe(24);
     expect(FORGOT_PASSWORD_PAGE.sent).toBe(
-      "If that email has an account, we've sent a link. It expires in 1 hour.",
+      "If that email has an account, we've sent a link. It expires in 24 hours.",
     );
   });
 });

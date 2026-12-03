@@ -1,6 +1,6 @@
 // Where password-reset emails land (design §9.1). Nothing happens until the person clicks
 // Continue, so an email scanner that opens the link can't use it up. The token is then removed
-// from the address bar. Supabase uses the token up here (single use, 1 hour).
+// from the address bar. Supabase uses the token up here (single use, 24 hours).
 // Invites land on /portal/invite now (ADR-0010). An old-format invite link (`type=invite`) still
 // shows the welcome card, but Continue refuses it here without any request (AC 38).
 // A sign-up confirmation (`type=email`, open sign-up) goes on to the finish step (/portal/join).
