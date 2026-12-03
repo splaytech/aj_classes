@@ -10,7 +10,8 @@
  * testimonials" section (one release per item, who else appears, paid ads and print,
  * 2-year review, editing, voluntary, the child's agreement, safety concerns, and on
  * withdrawal: unpublished within 5 business days, deleted within 30 to 45 days
- * depending on the platform). Run `buildConsentForm` again to make the new form;
+ * depending on the platform; each place chosen separately; the child's veto; music
+ * and AI-assisted editing). Run `buildConsentForm` again to make the new form;
  * the old one stays as it was for the consents already given.
  *
  * HOW TO RUN
@@ -73,10 +74,14 @@ const TITLES = {
 // Strict dd/MM/yyyy, e.g. 01/12/2020.
 const DOB_PATTERN = '^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/(19|20)[0-9]{2}$';
 
+// One choice per place and per kind of content, as the Privacy Policy promises
+// ("each chosen separately").
 const SHARE_CHOICES = [
-  'Testimonial video, on YouTube, Instagram, Facebook and the AJ Classes website',
-  'Photo of my child, with their name and school offer / scholarship',
-  'Name and school offer / scholarship only (no photo)',
+  'Testimonial video on the AJ Classes website',
+  'Testimonial video on YouTube',
+  'Testimonial video on Instagram and Facebook',
+  'Photo of my child',
+  'My child’s name with their school offer or scholarship',
   'Paid ads on Facebook, Instagram or YouTube',
   'Printed brochures and flyers',
 ];
@@ -85,12 +90,16 @@ const DECLARATION_TEXT =
   'I am the parent or legal guardian of this child and can give this consent. ' +
   'I have read the AJ Classes Privacy Policy (ajclasses.com.au/privacy). ' +
   'AJ Classes may use the item for up to ' + CONFIG.REVIEW_YEARS + ' years, then will ask me again. ' +
-  'It may be shortened, captioned and branded, and names of other people taken out, ' +
-  'but what was said will not be changed. YouTube, Instagram and Facebook are run by ' +
+  'It may be shortened, captioned and branded, with background music added and names of ' +
+  'other people taken out, but what was said will not be changed. An AI assistant (Claude, ' +
+  'by Anthropic, in the United States) may see the transcript and still frames to help edit it. ' +
+  'AJ Classes will show me the final version if I ask, and will ask me again before using it ' +
+  'in a different way. If my child says no, AJ Classes will not publish it, even with this ' +
+  'form. YouTube, Instagram and Facebook are run by ' +
   'overseas companies under their own privacy terms. I can change or withdraw this consent ' +
   'at any time by emailing ' + CONFIG.CONTACT_EMAIL + ': within ' + CONFIG.UNPUBLISH_BUSINESS_DAYS +
   ' business days AJ Classes will unpublish the item from its website and social media accounts ' +
-  'and stop any paid promotion, and within ' + CONFIG.DELETE_DAYS_MIN + ' to ' + CONFIG.DELETE_DAYS_MAX +
+  'and stop any paid promotion and any new printed use, and within ' + CONFIG.DELETE_DAYS_MIN + ' to ' + CONFIG.DELETE_DAYS_MAX +
   ' days, depending on each platform’s own deletion process, delete it from every ' +
   'platform it was posted on. AJ Classes will also ask the platforms to remove copies shared by ' +
   'others that it knows of. Copies already shared or downloaded by others may not be fully removable.';
