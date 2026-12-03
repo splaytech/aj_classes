@@ -301,7 +301,7 @@ export const JOIN_PAGE = {
   },
   media: {
     label:
-      'AJ Classes may share my child’s name, result and photo, and my parent testimonial video, on its website, social media and in its advertising.',
+      'AJ Classes may share my child’s name, result and photo, or parent’s testimonial video, on its website, social media and in its advertising.',
     hint: 'Optional. You can change this at any time in Account → Your choices.',
   },
   agreements: {
