@@ -779,6 +779,9 @@ export const ACTIVITY_LABELS = {
   care_terms_accepted: 'Agreed to the care terms',
   sign_up_opened: 'Opened sign-up',
   sign_up_closed: 'Closed sign-up',
+  mock_codes_made: 'Made mock test codes',
+  mock_code_used: 'Used a mock test code',
+  mock_code_cancelled: 'Cancelled a mock test code',
 } as const;
 
 export const ACTIVITY_PAGE = {
@@ -789,6 +792,9 @@ export const ACTIVITY_PAGE = {
   roleChange: (from: string, to: string) => `${from} → ${to}`,
   fields: (fields: string) => `Fields: ${fields}`,
   student: (name: string) => `Student: ${name}`,
+  mockCodes: (title: string, count: number) =>
+    `${title}: ${count === 1 ? '1 code' : `${count} codes`}`,
+  mockCode: (title: string, code: string) => `${title}: ${code}`,
   someone: 'Someone',
   listSeparator: ' · ',
 } as const;

@@ -288,8 +288,8 @@ async function templateChecks() {
     mail?.contentType,
   );
   check(
-    'The expiry line says 1 hour',
-    mail?.HTML.includes('This link expires in 1 hour and works once.'),
+    'The expiry line says 24 hours',
+    mail?.HTML.includes('This link expires in 24 hours and works once.'),
   );
 }
 

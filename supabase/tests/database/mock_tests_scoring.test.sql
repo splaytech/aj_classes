@@ -8,6 +8,9 @@
 
 begin;
 select no_plan();
+-- These cases are about tests that need no code (mock_test_codes.test.sql covers codes): new
+-- tests here keep the pre-20261204100000 default. Rolled back with everything else.
+alter table public.mock_tests alter column needs_code set default false;
 select tests.remove_all_accounts();
 select tests.remove_all_classes();
 delete from public.mock_tests;
@@ -192,13 +195,13 @@ reset role;
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_tests'
              and privilege_type = 'UPDATE'),
-  array['any_year','instructions','pass_mark','stream','subject','title','year_levels'],
-  'case 1 (AC 7): authenticated may update on mock_tests exactly the old columns plus pass_mark');
+  array['any_year','instructions','needs_code','pass_mark','stream','subject','title','year_levels'],
+  'case 1 (AC 7): authenticated may update on mock_tests exactly the old columns plus pass_mark (and needs_code, 20261204100000)');
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_tests'
              and privilege_type = 'INSERT'),
-  array['any_year','instructions','pass_mark','stream','subject','title','year_levels'],
-  'case 1 (AC 7): authenticated may insert on mock_tests exactly the old columns plus pass_mark');
+  array['any_year','instructions','needs_code','pass_mark','stream','subject','title','year_levels'],
+  'case 1 (AC 7): authenticated may insert on mock_tests exactly the old columns plus pass_mark (and needs_code, 20261204100000)');
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_test_questions'
              and privilege_type = 'UPDATE'),
@@ -292,15 +295,17 @@ select tests.authenticate_as('00000000-0000-0000-0000-0000000000e2');
 select is((select to_jsonb(l) - 'id' - 'released_at' from public.mock_tests_for_me() l where l.id = pg_temp.tid(1)),
   jsonb_build_object('title', 'Scoring mock', 'question_count', 3, 'status', 'not_started', 'score', null,
                      'total', null, 'submitted_at', null, 'closes_at', null, 'subject', 'maths', 'stream', 'naplan',
-                     'year_levels', '[]'::jsonb, 'any_year', true, 'percentage', null, 'passed', null),
+                     'year_levels', '[]'::jsonb, 'any_year', true, 'percentage', null, 'passed', null,
+                     'needs_code', false, 'unlocked', true),
   'case 6 (AC 19): a not-started list row has null score, total, percentage and passed');
 select is(public.mock_test_open(pg_temp.tid(1)) - 'id' - 'closes_at' - 'tags',
   jsonb_build_object('title', 'Scoring mock', 'instructions', '', 'status', 'not_started', 'question_count', 3,
                      'total_marks', 10, 'pass_mark', 60, 'score', null, 'total', null, 'percentage', null,
-                     'passed', null, 'submitted_at', null, 'questions', '[]'::jsonb),
+                     'passed', null, 'submitted_at', null, 'questions', '[]'::jsonb, 'needs_code', false, 'locked', false,
+                     'answers_held', false),
   'case 6 (AC 11, 12): before Start the open view has total_marks and pass_mark, a null result and no questions');
 select is((select array_agg(k order by k) from jsonb_object_keys(public.mock_test_open(pg_temp.tid(1))) k),
-  array['closes_at','id','instructions','pass_mark','passed','percentage','question_count','questions',
+  array['answers_held','closes_at','id','instructions','locked','needs_code','pass_mark','passed','percentage','question_count','questions',
         'score','status','submitted_at','tags','title','total','total_marks'],
   'case 6 (AC 11): the open view''s top-level keys are the contract of §1.4');
 select is(public.mock_test_open(pg_temp.tid(2))->'pass_mark', 'null'::jsonb,
@@ -414,7 +419,8 @@ select is((select array_agg((q->>'marks_earned')::int order by (q->>'position'):
   array[3, 0, 5], 'case 6 (AC 15): marks_earned per question is 3, 0, 5');
 select is(public.mock_test_open(pg_temp.tid(1)) - 'questions' - 'id' - 'submitted_at' - 'closes_at' - 'tags',
   jsonb_build_object('title', 'Scoring mock', 'instructions', '', 'status', 'submitted', 'question_count', 3,
-                     'total_marks', 10, 'pass_mark', 60, 'score', 8, 'total', 10, 'percentage', 80, 'passed', true),
+                     'total_marks', 10, 'pass_mark', 60, 'score', 8, 'total', 10, 'percentage', 80, 'passed', true,
+                     'needs_code', false, 'locked', false, 'answers_held', false),
   'case 6 (AC 11, 12, 15): after submit the open view has score, total, percentage and passed');
 select ok((public.mock_test_open(pg_temp.tid(1))->>'submitted_at') is not null, 'case 6 (AC 15): and the submit time');
 select is((select jsonb_build_array(score, total, percentage, passed) from public.mock_tests_for_me() where id = pg_temp.tid(1)),
@@ -429,8 +435,8 @@ reset role;
 select is((select p.proargnames from pg_proc p join pg_namespace n on n.oid = p.pronamespace
            where n.nspname = 'public' and p.proname = 'mock_tests_for_me'),
   array['id','title','question_count','status','score','total','submitted_at','released_at','closes_at','subject',
-        'stream','year_levels','any_year','percentage','passed'],
-  'case 6 (AC 19): mock_tests_for_me returns the §1.4 columns in order, percentage and passed last');
+        'stream','year_levels','any_year','percentage','passed','needs_code','unlocked'],
+  'case 6 (AC 19): mock_tests_for_me returns the §1.4 columns in order, then needs_code and unlocked (20261204100000)');
 
 -- ===========================================================================
 -- Case 7: per-question sums equal the score, for every submitted attempt (AC 22, 23)
@@ -550,14 +556,14 @@ reset role;
 
 select is((select p.proargnames from pg_proc p join pg_namespace n on n.oid = p.pronamespace
            where n.nspname = 'public' and p.proname = 'mock_test_results'),
-  array['target','attempt_id','taker_name','submitted_at','score','total','percentage','passed','total_rows'],
-  'case 10 (AC 28): the results function has exactly the contract columns, in order');
+  array['target','attempt_id','taker_name','submitted_at','score','total','percentage','passed','total_rows','code'],
+  'case 10 (AC 28): the results function has exactly the contract columns, in order (code added by 20261204100000)');
 select is((select p.proargmodes from pg_proc p join pg_namespace n on n.oid = p.pronamespace
            where n.nspname = 'public' and p.proname = 'mock_test_results'),
-  array['i','t','t','t','t','t','t','t','t']::"char"[], 'case 10 (AC 28): one input and eight table columns');
+  array['i','t','t','t','t','t','t','t','t','t']::"char"[], 'case 10 (AC 28): one input and nine table columns');
 select is((select array_agg(k order by k) from jsonb_object_keys((select to_jsonb(r) from public.mock_test_results(pg_temp.tid(1)) r limit 1)) k),
-  array['attempt_id','passed','percentage','score','submitted_at','taker_name','total','total_rows'],
-  'case 10 (AC 28): a result row has those eight keys');
+  array['attempt_id','code','passed','percentage','score','submitted_at','taker_name','total','total_rows'],
+  'case 10 (AC 28): a result row has those nine keys');
 select ok(not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace,
                       unnest(p.proargnames) a
                       where n.nspname = 'public' and p.proname = 'mock_test_results'

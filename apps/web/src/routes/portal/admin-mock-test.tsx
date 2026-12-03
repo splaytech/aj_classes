@@ -4,7 +4,8 @@
 // can be set, changed or cleared, it can be closed now, and it can go back to draft only while
 // nobody has submitted it (in-progress attempts are deleted; docs/delivery/2026-11-18-mock-test-
 // closing). The database enforces every one of these rules; this page just shows the controls
-// that can work and the plain reason when one is refused.
+// that can work and the plain reason when one is refused. A test that needs a code has a Codes
+// section to make, copy and cancel them (docs/delivery/2026-12-03-mock-test-codes).
 
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -19,6 +20,7 @@ import {
   LoadError,
   MockClosedChip,
   MockClosingDialog,
+  MockCodesPanel,
   MockQuestionList,
   MockReleaseDialog,
   MockTagLine,
@@ -260,6 +262,13 @@ export default function AdminMockTestPage() {
             </Typography>
           </Stack>
         </SectionCard>
+
+        <MockCodesPanel
+          testId={test.id}
+          needsCode={test.needsCode}
+          isDraft={isDraft}
+          isClosed={!isDraft && isClosed}
+        />
 
         <SectionCard title={MOCK_TEST_EDIT_PAGE.instructionsHeading}>
           {/* Plain text only: React escapes it; line breaks are kept. */}

@@ -3,6 +3,7 @@ import { createRoutesStub } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  MOCK_CODE_ENTRY,
   MOCK_PASS_LABELS,
   MOCK_RESULT,
   MOCK_TAGS,
@@ -13,13 +14,14 @@ import {
   mockTestsPath,
 } from '@/constants';
 import type { MockTakerArea } from '@/constants';
-import { startMockTest, submitMockTest } from '@/services';
+import { redeemMockCode, startMockTest, submitMockTest } from '@/services';
 import type { MockTestView, Result } from '@/services';
 import { setupUser } from '@/test/user';
 
 import MockTestPage, * as mockTestRoute from './mock-test';
 
 vi.mock('@/services', () => ({
+  redeemMockCode: vi.fn(),
   startMockTest: vi.fn(),
   saveMockAnswer: vi.fn(),
   submitMockTest: vi.fn(),
@@ -38,6 +40,10 @@ const BASE: MockTestView = {
   percentage: null,
   passed: null,
   tags: { subject: 'maths', stream: 'naplan', yearLevels: [], anyYear: true },
+  needsCode: false,
+  locked: false,
+  closesAt: null,
+  answersHeld: false,
   questions: [],
 };
 
@@ -51,7 +57,8 @@ const IN_PROGRESS: MockTestView = {
       prompt: 'First?',
       options: ['Yes', 'No'],
       marks: 1,
-      selectedOption: null,
+      // One answer saved: Submit needs at least one (L-6).
+      selectedOption: 0,
     },
     {
       id: 'q2',
@@ -260,5 +267,67 @@ describe('mock test page, problems', () => {
 
   it('exports its own ErrorBoundary (AC 39)', () => {
     expect(mockTestRoute.ErrorBoundary).toBeTypeOf('function');
+  });
+});
+
+describe('mock test page, needs a code (docs/delivery/2026-12-03-mock-test-codes)', () => {
+  const LOCKED: MockTestView = { ...BASE, needsCode: true, locked: true };
+
+  beforeEach(() => {
+    vi.mocked(redeemMockCode).mockReset();
+  });
+
+  it('shows the instructions and the code form instead of Start', async () => {
+    renderTest([{ ok: true, data: LOCKED }]);
+
+    expect(await screen.findByText(BASE.instructions)).toBeInTheDocument();
+    expect(screen.getByText(MOCK_CODE_ENTRY.lockedChip)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: MOCK_CODE_ENTRY.heading })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: MOCK_CODE_ENTRY.label })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: MOCK_TAKE_PAGE.start })).not.toBeInTheDocument();
+  });
+
+  it('unlocks with a code, then reloads to show Start', async () => {
+    vi.mocked(redeemMockCode).mockResolvedValue({ ok: true, data: undefined });
+    const user = setupUser();
+    const loader = renderTest([
+      { ok: true, data: LOCKED },
+      { ok: true, data: { ...LOCKED, locked: false } },
+    ]);
+
+    await user.type(
+      await screen.findByRole('textbox', { name: MOCK_CODE_ENTRY.label }),
+      'abcd-2345',
+    );
+    await user.click(screen.getByRole('button', { name: MOCK_CODE_ENTRY.unlock }));
+
+    expect(redeemMockCode).toHaveBeenCalledWith('t1', 'abcd-2345');
+    expect(await screen.findByRole('button', { name: MOCK_TAKE_PAGE.start })).toBeEnabled();
+    expect(loader).toHaveBeenCalledTimes(2);
+  });
+
+  it('says why a code was refused and keeps the form', async () => {
+    vi.mocked(redeemMockCode).mockResolvedValue({ ok: false, error: 'mockCodeTaken' });
+    const user = setupUser();
+    renderTest([{ ok: true, data: LOCKED }]);
+
+    await user.type(
+      await screen.findByRole('textbox', { name: MOCK_CODE_ENTRY.label }),
+      'USED2345',
+    );
+    await user.click(screen.getByRole('button', { name: MOCK_CODE_ENTRY.unlock }));
+
+    expect(await screen.findByText(PORTAL_ERRORS.mockCodeTaken)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: MOCK_CODE_ENTRY.unlock })).toBeEnabled();
+  });
+
+  it('asks for a code before sending an empty one', async () => {
+    const user = setupUser();
+    renderTest([{ ok: true, data: LOCKED }]);
+
+    await user.click(await screen.findByRole('button', { name: MOCK_CODE_ENTRY.unlock }));
+
+    expect(await screen.findByText(MOCK_CODE_ENTRY.empty)).toBeInTheDocument();
+    expect(redeemMockCode).not.toHaveBeenCalled();
   });
 });

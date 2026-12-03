@@ -55,6 +55,15 @@ function describeDetails(entry: ActivityEntry): string {
   if (typeof details.student_name === 'string' && entry.action !== 'consent_recorded') {
     return ACTIVITY_PAGE.student(details.student_name);
   }
+  // Mock test codes: which test, and how many were made or which code.
+  if (typeof details.test_title === 'string') {
+    if (entry.action === 'mock_codes_made' && typeof details.count === 'number') {
+      return ACTIVITY_PAGE.mockCodes(details.test_title, details.count);
+    }
+    if (typeof details.code === 'string') {
+      return ACTIVITY_PAGE.mockCode(details.test_title, details.code);
+    }
+  }
   return '';
 }
 
