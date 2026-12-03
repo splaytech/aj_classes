@@ -86,7 +86,7 @@ export type OnboardingInput = {
   consents: Consents;
 };
 
-/** A parent's optional permissions (invite-onboarding.md, "Consents"). true = agreed. */
+/** A parent's choices (invite-onboarding.md, "Consents"). true = agreed. */
 export type Consents = Record<ConsentKind, boolean>;
 
 /** The required care terms and code of conduct on the setup form. true = agreed. */
@@ -448,7 +448,7 @@ export type FamilyAccount = {
   careTermsAcceptedAt: string | null;
   /** Students set up from December 2026: when they agreed to the code of conduct. */
   conductAcceptedAt: string | null;
-  /** Optional permissions; only parents are offered them, so a student's are all false. */
+  /** A parent's choices; only parents have them, so a student's are all false. */
   consents: Consents;
 };
 

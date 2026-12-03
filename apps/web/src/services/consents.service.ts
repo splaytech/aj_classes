@@ -1,4 +1,4 @@
-// A parent's optional permissions (invite-onboarding.md, "Consents"): read their own, and change
+// A parent's choices (invite-onboarding.md, "Consents"): read their own, and change
 // them in Account → Your choices. The database checks it's an active parent changing their own.
 // Also the care terms a signed-up user promoted to parent owes (20261203100000).
 

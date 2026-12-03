@@ -1,15 +1,13 @@
-// One required box beside the Terms: the care terms for parents, the code of conduct for students
-// (December 2026). Used on the setup form and on "Before you continue", so the wording is identical.
+// A student's required code of conduct box beside the Terms (December 2026).
 
 import { JOIN_PAGE } from '@/constants';
-import type { AgreementKind } from '@/constants';
 
 import { errorIdFor } from './PortalField';
 import formStyles from './PortalForm.module.css';
 
 type AgreementBoxProps = {
   id: string;
-  kind: AgreementKind;
+  kind: keyof typeof JOIN_PAGE.agreements;
   checked: boolean;
   onChange: (agreed: boolean) => void;
   error?: string;

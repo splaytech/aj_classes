@@ -71,9 +71,9 @@ export const FINISH_SIGN_UP = {
   terms: {
     before: "I'm a parent or guardian, and I agree to the ",
     termsLink: 'Terms & Conditions',
-    between: ' and have read the ',
+    between: ', including fees and refunds, and the ',
     privacyLink: 'Privacy Policy',
-    after: '.',
+    after: ', including emails and SMS from AJ Classes.',
   },
   submit: 'Finish',
   submitting: 'Finishing…',

@@ -5,6 +5,7 @@ import {
   asksForConsents,
   consentsFromColumns,
   describeConsentChoices,
+  setupConsents,
 } from './consents';
 
 describe('consents', () => {
@@ -13,6 +14,21 @@ describe('consents', () => {
     expect(asksForConsents('student')).toBe(false);
     expect(asksForConsents('tutor')).toBe(false);
     expect(asksForConsents('admin')).toBe(false);
+  });
+
+  it('come from the two setup boxes: Terms (news, recordings) and media (results, videos)', () => {
+    expect(setupConsents(true, false)).toEqual({
+      marketing: true,
+      resultsPublicity: false,
+      videoPublicity: false,
+      recording: true,
+      leaveAlone: false,
+    });
+    expect(setupConsents(true, true)).toMatchObject({
+      resultsPublicity: true,
+      videoPublicity: true,
+    });
+    expect(setupConsents(false, false)).toEqual(NO_CONSENTS);
   });
 
   it('start with nothing agreed', () => {
@@ -45,9 +61,9 @@ describe('consents', () => {
         results_publicity: false,
         video_publicity: true,
       }),
-    ).toBe('News by email/SMS: yes · Name and results: no · Testimonial video: yes');
+    ).toBe('News by email/SMS: yes · Name and results: no · Parent testimonial video: yes');
     expect(describeConsentChoices({ marketing: false, video_publicity: true })).toBe(
-      'News by email/SMS: no · Testimonial video: yes',
+      'News by email/SMS: no · Parent testimonial video: yes',
     );
     expect(describeConsentChoices({ recording: true, leave_alone: false })).toBe(
       'Class recordings: yes · Leaves on their own: no',

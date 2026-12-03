@@ -1,5 +1,5 @@
-// A parent's optional permissions (invite-onboarding.md, "Consents"). Stored as "agreed at"
-// timestamps; null means no. Only parents are offered them (a minor can't agree to publicity).
+// A parent's choices (invite-onboarding.md, "Consents"). Stored as "agreed at" timestamps; null
+// means no. Only parents have them (a minor can't agree to publicity).
 
 import { ACTIVITY_PAGE, CONSENT_CHOICES, CONSENT_KINDS } from '@/constants';
 import type { AppRole, ConsentKind } from '@/constants';
@@ -16,6 +16,22 @@ export const NO_CONSENTS: Consents = {
 
 export function asksForConsents(role: AppRole): boolean {
   return role === 'parent';
+}
+
+/**
+ * A parent's choices from the two setup boxes (Saurabh, 3 Dec 2026): the required Terms box
+ * includes news by email and SMS and class recordings, which the Privacy Policy makes part of the
+ * service; the optional media box covers results and testimonial videos. Leaving on their own is
+ * only ever set later, in Account → Your choices.
+ */
+export function setupConsents(acceptsTerms: boolean, allowsMedia: boolean): Consents {
+  return {
+    marketing: acceptsTerms,
+    resultsPublicity: allowsMedia,
+    videoPublicity: allowsMedia,
+    recording: acceptsTerms,
+    leaveAlone: false,
+  };
 }
 
 export type ConsentColumns = {
