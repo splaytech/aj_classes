@@ -461,7 +461,7 @@ export const TERMS = {
   heading: 'Terms & Conditions',
   lastUpdated: 'Last updated: December 2026',
   intro:
-    'These terms cover every AJ Classes portal account: staff, students, parents and guardians, and people who sign up on our website. By creating or using an account, you agree to them.',
+    'These terms cover enrolment with AJ Classes and every AJ Classes portal account: staff, students, parents and guardians, and people who sign up on our website. By enrolling, or by creating or using an account, you agree to them.',
   sections: [
     {
       heading: 'Who we are',
@@ -496,6 +496,16 @@ export const TERMS = {
     {
       heading: 'Student code of conduct',
       text: 'Students agree to be respectful to tutors and other students, not to record, screenshot or share classes, tests, answers or other students’ work, and to do their own work in tests. If a student breaks these rules, we’ll talk to their parent, and we may deactivate the student’s account.',
+    },
+    {
+      // December 2026 (Saurabh): term fees in full and in advance, no refunds once paid. The
+      // Australian Consumer Law guarantees can't be excluded, so the refund section keeps them.
+      heading: 'Fees and payment',
+      text: 'Fees for each term must be paid in full and in advance, by the due date on your invoice and before the term begins. Fees are in Australian dollars. Before you pay, please make sure the class, its level, timetable and location suit your child. We’re happy to answer any questions or talk through your child’s needs before you enrol.',
+    },
+    {
+      heading: 'Refunds',
+      text: 'Once paid, term fees are non-refundable. This includes when a student misses classes, stops attending or withdraws during the term, or when you change your mind. Nothing in these terms excludes, restricts or changes any right or remedy you have under the Australian Consumer Law that can’t lawfully be excluded, for example if we don’t provide a service you have paid for.',
     },
     {
       heading: 'E-mails from us',
