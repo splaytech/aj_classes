@@ -37,8 +37,8 @@ describe('Privacy Policy content', () => {
     expect(portal?.text).toContain(
       'or by parents and guardians signing up themselves when sign-up is open',
     );
-    expect(portal?.text).toContain('whether you signed up with your e-mail or with Google');
-    expect(portal?.text).toContain('sees only our latest news');
+    expect(portal?.text).toContain('whether you signed up with your email or with Google');
+    expect(portal?.text).toContain('sees our latest news and can take our mock tests');
     const collect = PRIVACY.sections.find((item) => item.heading === 'What we collect');
     expect(collect?.text).toContain('or sign up for a portal account');
     const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
@@ -154,7 +154,7 @@ describe('Privacy Policy content', () => {
     const choices = text('Optional permissions');
     expect(choices).not.toContain('we can’t always remove something already shared');
     expect(choices).toContain('see Photos, videos and testimonials');
-    expect(choices).toContain('we follow the steps in Withdrawing media consent');
+    expect(choices).toContain('we’ll follow the steps in Withdrawing media consent');
   });
 
   it('has a plain-English summary for students, a breach statement and complaint times (December 2026)', () => {
@@ -166,8 +166,8 @@ describe('Privacy Policy content', () => {
     const text = (heading: string) =>
       PRIVACY.sections.find((item) => item.heading === heading)?.text ?? '';
     expect(text('Children')).toContain('we ask the student');
-    expect(text('Data breaches')).toContain('likely to cause serious harm');
-    expect(text('Data breaches')).toContain('access ends when someone leaves');
+    expect(text('Keeping information secure')).toContain('likely to cause serious harm');
+    expect(text('Keeping information secure')).toContain('access ends when someone leaves');
     expect(text('Complaints')).toContain('within 5 business days');
     expect(text('Complaints')).toContain('within 30 days');
     expect(text('Complaints')).toContain('Health Complaints Commissioner Victoria');

@@ -49,14 +49,15 @@ describe('/terms (open sign-up AC-50)', () => {
     expect(new Set(headings).size).toBe(headings.length);
   });
 
-  it('says only true things: no unbuilt features, and the contact e-mail is the business one', () => {
+  it('says only true things: signed-up accounts get mock tests, and the contact email is the business one', () => {
     const all = JSON.stringify(TERMS).toLowerCase();
-    expect(all).not.toContain('mock test');
+    // Mock tests are live for signed-up accounts (December 2026 review, finding 3).
+    expect(all).toContain('mock test');
     expect(all).toContain(BUSINESS.email.toLowerCase());
   });
 
   it('agrees with the Privacy Policy that service e-mails are part of the service', () => {
-    const emails = TERMS.sections.find((section) => section.heading === 'E-mails from us');
+    const emails = TERMS.sections.find((section) => section.heading === 'Emails from us');
     const permissions = PRIVACY.sections.find(
       (section) => section.heading === 'Optional permissions',
     );
@@ -70,7 +71,7 @@ describe('/terms (open sign-up AC-50)', () => {
     expect(text('Health and emergencies')).toContain('call an ambulance');
     expect(text('Health and emergencies')).toContain('Any costs, including ambulance costs');
     expect(text('Supervision, drop-off and pick-up')).toContain(
-      'only during their class times at our centre',
+      'during their class times at our centres',
     );
     // The leaving-alone permission lives in Account → Your choices, like the Privacy Policy says.
     expect(text('Supervision, drop-off and pick-up')).toContain('Account → Your choices');
@@ -105,11 +106,10 @@ describe('/terms (open sign-up AC-50)', () => {
     const text =
       TERMS.sections.find((section) => section.heading === 'Photos, filming and recording')?.text ??
       '';
-    expect(text).toContain('There is no private filming of students.');
     expect(text).toContain(
-      'No one photographs, films or records a student in private or without consent.',
+      'There is no private filming of students: no one may photograph, film or record a student in private or without consent.',
     );
-    expect(text).toContain('Only AJ Classes staff photograph, film or record students');
+    expect(text).toContain('only AJ Classes staff photograph, film or record students');
     expect(text).toContain('must not photograph, film or record other students');
   });
 });
