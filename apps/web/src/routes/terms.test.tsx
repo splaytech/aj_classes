@@ -91,4 +91,25 @@ describe('/terms (open sign-up AC-50)', () => {
     const order = TERMS.sections.map((section) => section.heading);
     expect(order.indexOf('Refunds')).toBe(order.indexOf('Fees and payment') + 1);
   });
+
+  it('has a public child safety commitment and says how to raise a concern (December 2026)', () => {
+    const text = TERMS.sections.find((section) => section.heading === 'Child safety')?.text ?? '';
+    expect(text).toContain('zero tolerance for child abuse');
+    expect(text).toContain('Working with Children Check or Victorian teacher registration');
+    expect(text).toContain('report to Victoria Police or Child Protection when required');
+    expect(text).toContain(BUSINESS.email);
+    expect(text).toContain('call 000');
+  });
+
+  it('says who may film or record students (December 2026)', () => {
+    const text =
+      TERMS.sections.find((section) => section.heading === 'Photos, filming and recording')?.text ??
+      '';
+    expect(text).toContain('There is no private filming of students.');
+    expect(text).toContain(
+      'No one photographs, films or records a student in private or without consent.',
+    );
+    expect(text).toContain('Only AJ Classes staff photograph, film or record students');
+    expect(text).toContain('must not photograph, film or record other students');
+  });
 });
