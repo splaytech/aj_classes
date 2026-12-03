@@ -230,16 +230,16 @@ export const CONSENT_CHOICES = {
   titles: {
     marketing: 'News and offers by email and SMS',
     resultsPublicity: 'Sharing my child’s results',
-    videoPublicity: 'Testimonial videos',
+    videoPublicity: 'Parent testimonial videos',
     recording: 'Class recordings',
     leaveAlone: 'Leaving on their own',
   } satisfies Record<ConsentKind, string>,
   labels: {
     marketing: 'Send me news, offers and enrolment updates by email and SMS.',
     resultsPublicity:
-      'AJ Classes may share my child’s name and their selective school or scholarship result on its website and social media, after I sign a release for it.',
+      'AJ Classes may share my child’s name and their selective school or scholarship result on its website and social media.',
     videoPublicity:
-      'If my child or I send AJ Classes a testimonial video, AJ Classes may publish it on its website and social media, after I sign a release for it.',
+      'AJ Classes may publish my parent testimonial video on its website and social media.',
     // Draft for Saurabh's approval (December 2026, from the school consent forms he shared).
     recording:
       'AJ Classes may record online classes and walkthroughs that my child takes part in, for the students in that class to review. Recordings aren’t made public.',
@@ -249,7 +249,7 @@ export const CONSENT_CHOICES = {
   short: {
     marketing: 'News by email/SMS',
     resultsPublicity: 'Name and results',
-    videoPublicity: 'Testimonial video',
+    videoPublicity: 'Parent testimonial video',
     recording: 'Class recordings',
     leaveAlone: 'Leaves on their own',
   } satisfies Record<ConsentKind, string>,
@@ -301,7 +301,7 @@ export const JOIN_PAGE = {
   },
   media: {
     label:
-      'AJ Classes may share my child’s name, result, photo or testimonial video on its website, social media and in its advertising, after I sign a release for each one.',
+      'AJ Classes may share my child’s name, result and photo, and my parent testimonial video, on its website, social media and in its advertising.',
     hint: 'Optional. You can change this at any time in Account → Your choices.',
   },
   agreements: {

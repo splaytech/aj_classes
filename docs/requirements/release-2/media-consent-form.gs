@@ -1,6 +1,6 @@
 /**
- * AJ Classes: parent consent form for sharing a student's testimonial,
- * photo or name online (Release 1 PRP A.11, T20; needed before R2 testimonials).
+ * AJ Classes: parent consent form for sharing a parent's testimonial video, or a
+ * student's photo, name or result, online (Release 1 PRP A.11, T20; needed before R2 testimonials).
  *
  * One generic form for every family. The parent enters their child's full name
  * and date of birth, says which photo or video it is for, picks what we may share,
@@ -30,7 +30,7 @@
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 const CONFIG = {
-  TITLE: 'AJ Classes: consent to share your child’s testimonial and results',
+  TITLE: 'AJ Classes: consent to share your testimonial video and your child’s photo and results',
   DESCRIPTION:
     'Thank you for being part of AJ Classes! We would love to celebrate your child’s ' +
     'achievement. Please tell us what you are happy for us to share. ' +
@@ -77,9 +77,9 @@ const DOB_PATTERN = '^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/(19|20)[0-9]{2}$'
 // One choice per place and per kind of content, as the Privacy Policy promises
 // ("each chosen separately").
 const SHARE_CHOICES = [
-  'Testimonial video on the AJ Classes website',
-  'Testimonial video on YouTube',
-  'Testimonial video on Instagram and Facebook',
+  'My parent testimonial video on the AJ Classes website',
+  'My parent testimonial video on YouTube',
+  'My parent testimonial video on Instagram and Facebook',
   'Photo of my child',
   'My child’s name with their school offer or scholarship',
   'Paid ads on Facebook, Instagram or YouTube',
@@ -153,7 +153,7 @@ function addChildSection(form) {
   form
     .addTextItem()
     .setTitle(TITLES.ITEM)
-    .setHelpText('e.g. "Testimonial video recorded on 12 November 2026" or "Photo at the results day"')
+    .setHelpText('e.g. "Parent testimonial video recorded on 12 November 2026" or "Photo at the results day"')
     .setRequired(true);
 
   form

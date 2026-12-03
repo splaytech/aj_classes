@@ -61,9 +61,9 @@ describe('consents', () => {
         results_publicity: false,
         video_publicity: true,
       }),
-    ).toBe('News by email/SMS: yes · Name and results: no · Testimonial video: yes');
+    ).toBe('News by email/SMS: yes · Name and results: no · Parent testimonial video: yes');
     expect(describeConsentChoices({ marketing: false, video_publicity: true })).toBe(
-      'News by email/SMS: no · Testimonial video: yes',
+      'News by email/SMS: no · Parent testimonial video: yes',
     );
     expect(describeConsentChoices({ recording: true, leave_alone: false })).toBe(
       'Class recordings: yes · Leaves on their own: no',

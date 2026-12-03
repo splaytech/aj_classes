@@ -140,7 +140,7 @@ describe('/portal/account for everyone else is unchanged', () => {
     ).toBeChecked();
     expect(
       screen.getAllByRole('checkbox', {
-        name: /^(News and offers|Sharing my child|Testimonial videos|Class recordings|Leaving on their own)/,
+        name: /^(News and offers|Sharing my child|Parent testimonial videos|Class recordings|Leaving on their own)/,
       }),
     ).toHaveLength(5);
     expect(ACCOUNT_PAGE.choices.intro).not.toMatch(/optional/i);
