@@ -11,6 +11,7 @@ const signedOut: AccessState = {
   profile: null,
   onboarding: null,
   signUp: null,
+  careTermsDue: false,
   aal: 'aal1',
   hasVerifiedFactor: false,
 };
@@ -22,6 +23,7 @@ const tutor: AccessState = {
   profile: { fullName: 'Tutor', role: 'tutor' },
   onboarding: null,
   signUp: null,
+  careTermsDue: false,
   aal: 'aal1',
   hasVerifiedFactor: false,
 };
@@ -322,5 +324,49 @@ describe('every area layout in routes.ts (AC-25 route walk)', () => {
       const decision = decidePortalAccess(user, area!, '/portal/x');
       expect(decision).toEqual(area === 'user' ? { kind: 'allow' } : { kind: 'forbidden' });
     }
+  });
+});
+
+describe('care terms for a signed-up user promoted to parent (3 Dec 2026)', () => {
+  const owing: AccessState = { ...parent, careTermsDue: true };
+
+  it('sends a parent who owes them to "Before you continue" first, keeping where they were going', () => {
+    expect(decidePortalAccess(owing, 'parent', '/portal/parent')).toEqual({
+      kind: 'redirect',
+      to: '/portal/before-you-continue?next=%2Fportal%2Fparent',
+    });
+    expect(decidePortalAccess(owing, 'member', '/portal/account')).toEqual({
+      kind: 'redirect',
+      to: '/portal/before-you-continue?next=%2Fportal%2Faccount',
+    });
+    expect(decidePortalAccess(owing, 'careTerms', '/portal/before-you-continue')).toEqual({
+      kind: 'allow',
+    });
+  });
+
+  it('lets a parent who owes nothing past, and keeps them off the step', () => {
+    expect(decidePortalAccess(parent, 'parent', '/portal/parent')).toEqual({ kind: 'allow' });
+    expect(decidePortalAccess(parent, 'careTerms', '/portal/before-you-continue')).toEqual({
+      kind: 'redirect',
+      to: homeForRole('parent'),
+    });
+  });
+
+  it('only ever applies to parents', () => {
+    expect(
+      decidePortalAccess({ ...student, careTermsDue: true }, 'student', '/portal/student'),
+    ).toEqual({ kind: 'allow' });
+    expect(decidePortalAccess(tutor, 'careTerms', '/portal/before-you-continue')).toEqual({
+      kind: 'redirect',
+      to: homeForRole('tutor'),
+    });
+  });
+
+  it('still asks for the authenticator code first', () => {
+    const needsCode: AccessState = { ...owing, hasVerifiedFactor: true, aal: 'aal1' };
+    expect(decidePortalAccess(needsCode, 'careTerms', '/portal/before-you-continue')).toEqual({
+      kind: 'redirect',
+      to: '/portal/login/verify?next=%2Fportal%2Fbefore-you-continue',
+    });
   });
 });

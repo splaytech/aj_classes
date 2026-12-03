@@ -2,6 +2,7 @@
 
 import type {
   AppRole,
+  AgreementKind,
   ConsentKind,
   ConsentSource,
   CrmStatus,
@@ -36,6 +37,8 @@ export type AccessState = {
   onboarding: OnboardingInfo | null;
   /** Set only for a website sign-up that hasn't finished its finish step (open sign-up). */
   signUp: SignUpInfo | null;
+  /** A signed-up user promoted to parent who hasn't agreed to the care terms yet. */
+  careTermsDue: boolean;
   /** aal2 = password and authenticator code; aal1 = password (or email link) only. */
   aal: 'aal1' | 'aal2';
   hasVerifiedFactor: boolean;
@@ -77,12 +80,17 @@ export type OnboardingInput = {
   phone: string | null;
   yearLevel: string | null;
   acceptsTerms: boolean;
+  /** Required boxes for the role (parents: health, pickup; students: conduct); the rest false. */
+  agreements: Agreements;
   /** Parents only; everyone else sends all false. */
   consents: Consents;
 };
 
 /** A parent's optional permissions (invite-onboarding.md, "Consents"). true = agreed. */
 export type Consents = Record<ConsentKind, boolean>;
+
+/** The required care terms and code of conduct on the setup form. true = agreed. */
+export type Agreements = Record<AgreementKind, boolean>;
 
 /** An authenticator app linked to the account (two-step sign-in). */
 export type Authenticator = {
@@ -231,7 +239,8 @@ export type ActivityAction =
   | 'parent_unlinked'
   | 'consent_recorded'
   | 'account_activated'
-  | 'consent_changed';
+  | 'consent_changed'
+  | 'care_terms_accepted';
 
 // --- Classes, timetable, students, assignments (R3a) ------------------------------
 
@@ -435,6 +444,10 @@ export type FamilyAccount = {
   joinedAt: string | null;
   lastSignInAt: string | null;
   termsAcceptedAt: string | null;
+  /** Parents set up from December 2026: when they agreed to the health and pick-up terms. */
+  careTermsAcceptedAt: string | null;
+  /** Students set up from December 2026: when they agreed to the code of conduct. */
+  conductAcceptedAt: string | null;
   /** Optional permissions; only parents are offered them, so a student's are all false. */
   consents: Consents;
 };

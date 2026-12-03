@@ -13,6 +13,7 @@ const fake = vi.hoisted(() => ({
   holdReads: false, // when true, each read waits until released
   releases: [] as (() => void)[],
   failNextRead: false,
+  careTermsDue: [] as string[], // user ids promoted to parent who owe the care terms
 }));
 
 vi.mock('./supabase.client', () => ({
@@ -39,7 +40,14 @@ vi.mock('./supabase.client', () => ({
             if (fake.holdReads) await new Promise<void>((release) => fake.releases.push(release));
             const person = Object.values(PEOPLE).find((candidate) => candidate.id === userId);
             return {
-              data: { full_name: `Person ${userId}`, role: person?.role, is_active: true },
+              data: {
+                full_name: `Person ${userId}`,
+                role: person?.role,
+                is_active: true,
+                care_terms_due_at: fake.careTermsDue.includes(userId)
+                  ? '2026-12-03T00:00:00Z'
+                  : null,
+              },
               error: null,
             };
           },
@@ -56,6 +64,7 @@ beforeEach(() => {
   fake.holdReads = false;
   fake.releases = [];
   fake.failNextRead = false;
+  fake.careTermsDue = [];
 });
 
 const who = (access: { userId: string; profile: { role: string } | null }) =>
@@ -105,5 +114,14 @@ describe('getAccessState is shared by one page load (BUG-9: no extra request)', 
     await expect(getAccessState()).rejects.toThrow('Failed to fetch');
     expect(who(await getAccessState())).toBe('u1:parent');
     expect(fake.reads).toEqual(['u1', 'u1']);
+  });
+});
+
+describe('getAccessState: care terms owed (promoted parents, 3 Dec 2026)', () => {
+  it('reports careTermsDue only while care_terms_due_at is set', async () => {
+    const { getAccessState } = await import('./auth.service');
+    expect((await getAccessState()).careTermsDue).toBe(false);
+    fake.careTermsDue = ['u1'];
+    expect((await getAccessState()).careTermsDue).toBe(true);
   });
 });

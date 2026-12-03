@@ -38,7 +38,7 @@ reset role;
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000005c1');
 select throws_ok(
-  $$ select public.complete_onboarding('Kid', null, '7', true, false, false, true) $$,
+  $$ select public.complete_onboarding('Kid', null, '7', true, false, false, true, accepts_conduct => true) $$,
   'invalid_input', 'A student (a minor) cannot agree to publicity'
 );
 reset role;
@@ -49,7 +49,8 @@ select throws_ok(
   'terms_required', 'The optional choices do not replace the Terms'
 );
 select lives_ok(
-  $$ select public.complete_onboarding('Parent One', null, null, true, true, true, false) $$,
+  $$ select public.complete_onboarding('Parent One', null, null, true, true, true, false,
+       accepts_health_terms => true, accepts_pickup_terms => true) $$,
   'A parent can agree to some choices and not others'
 );
 reset role;
@@ -63,13 +64,14 @@ select ok(
 select is(
   (select details from public.audit_log
    where action = 'account_activated' and target_id = '00000000-0000-0000-0000-0000000006c1'),
-  '{"role": "parent", "marketing": true, "results_publicity": true, "video_publicity": false}'::jsonb,
+  '{"role": "parent", "marketing": true, "results_publicity": true, "video_publicity": false, "recording": false, "leave_alone": false}'::jsonb,
   'The activation log records what was agreed'
 );
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000006c2');
 select lives_ok(
-  $$ select public.complete_onboarding('Parent Two', null, null, true) $$,
+  $$ select public.complete_onboarding('Parent Two', null, null, true,
+       accepts_health_terms => true, accepts_pickup_terms => true) $$,
   'A parent can skip every optional choice'
 );
 reset role;
@@ -154,7 +156,7 @@ select throws_ok(
 reset role;
 
 select ok(
-  not has_function_privilege('anon', 'public.set_my_consents(boolean, boolean, boolean)', 'execute'),
+  not has_function_privilege('anon', 'public.set_my_consents(boolean, boolean, boolean, boolean, boolean)', 'execute'),
   'Signed-out visitors cannot call set_my_consents'
 );
 

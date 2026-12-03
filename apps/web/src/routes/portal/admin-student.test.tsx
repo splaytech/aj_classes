@@ -36,6 +36,8 @@ function pending(id: string, email: string, daysAgo: number): FamilyAccount {
     joinedAt: null,
     lastSignInAt: null,
     termsAcceptedAt: null,
+    careTermsAcceptedAt: null,
+    conductAcceptedAt: null,
     consents: NO_CONSENTS,
   };
 }
@@ -134,5 +136,45 @@ describe('student invite to a signed-up user (open sign-up AC-34)', () => {
     );
     await user.click(screen.getByRole('button', { name: ADMIN_STUDENT_PAGE.account.send }));
     expect(await screen.findByText(PORTAL_ERRORS.alreadyExistsUser)).toBeInTheDocument();
+  });
+});
+
+describe('care terms, code of conduct and permissions (December 2026)', () => {
+  it('shows when they were agreed and the new permissions', async () => {
+    const joined = (account: FamilyAccount): FamilyAccount => ({
+      ...account,
+      joinedAt: '2026-12-02T00:00:00Z',
+      termsAcceptedAt: '2026-12-02T00:00:00Z',
+    });
+    vi.mocked(getStudentFamily).mockResolvedValue({
+      ok: true,
+      data: {
+        ...family(1),
+        account: {
+          ...joined(pending('kid', 'kid@example.com', 1)),
+          conductAcceptedAt: '2026-12-02T00:00:00Z',
+        },
+        parents: [
+          {
+            ...joined(pending('parent', 'parent@example.com', 1)),
+            careTermsAcceptedAt: '2026-12-02T00:00:00Z',
+            consents: { ...NO_CONSENTS, leaveAlone: true },
+          },
+        ],
+      },
+    });
+    renderPage();
+
+    expect(await screen.findByText(/^Agreed to the student code of conduct/)).toBeInTheDocument();
+    expect(screen.getByText(/^Agreed to the health and pick-up terms/)).toBeInTheDocument();
+    expect(screen.getByText('Leaves on their own: yes')).toBeInTheDocument();
+    expect(screen.getByText('Class recordings: no')).toBeInTheDocument();
+  });
+
+  it('shows nothing for accounts set up before these boxes existed', async () => {
+    vi.mocked(getStudentFamily).mockResolvedValue({ ok: true, data: family(1) });
+    renderPage();
+    await screen.findAllByRole('button', { name: ADMIN_STUDENT_PAGE.account.resend });
+    expect(screen.queryByText(/^Agreed to the/)).not.toBeInTheDocument();
   });
 });

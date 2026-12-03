@@ -116,6 +116,9 @@ const ERROR_KEYS_BY_OWN_KEY: Record<string, ErrorKey> = {
   not_invited: 'notInvited',
   password_not_set: 'passwordNotSet',
   terms_required: 'termsRequired',
+  health_terms_required: 'agreementRequired',
+  pickup_terms_required: 'agreementRequired',
+  conduct_required: 'agreementRequired',
   invalid_phone: 'invalidPhone',
   // My profile (item 4). insufficient_aal is also an Auth code above, but the phone trigger
   // raises it as a message with code P0001, so it needs mapping here too (security review S1).

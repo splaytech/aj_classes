@@ -2,7 +2,8 @@
 // website sign-up (open sign-up, 03 §7.6). Only an invited account or an unfinished sign-up gets
 // here (portal-access 'join'); until it's submitted, the account can't see anything else.
 // Fields depend on the role the server reports: staff give a phone number, students their year
-// level, everyone a name, a password and agreement to the terms.
+// level and agree to the code of conduct, parents agree to the health and pick-up terms, everyone
+// gives a name, a password and agreement to the terms.
 
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -10,6 +11,7 @@ import { useLoaderData, useNavigate } from 'react-router';
 import type { ClientLoaderFunctionArgs } from 'react-router';
 
 import {
+  AgreementBox,
   ConsentChoices,
   AuthCard,
   CodeInput,
@@ -41,7 +43,9 @@ import {
 import {
   asksForPhone,
   asksForYearLevel,
+  agreementsFor,
   initialYearLevel,
+  NO_AGREEMENTS,
   OTHER_YEAR_LEVEL,
   toOnboardingInput,
   validateOnboarding,
@@ -61,6 +65,7 @@ const FIELD_IDS = {
   password: 'join-password',
   confirm: 'join-confirm-password',
   terms: 'join-terms',
+  agreements: 'join-agree',
   consents: 'join-consent',
   code: 'join-code',
 } as const;
@@ -106,6 +111,7 @@ function JoinForm({ onboarding }: { onboarding: OnboardingInfo }) {
     password: '',
     confirmation: '',
     acceptsTerms: false,
+    agreements: NO_AGREEMENTS,
     consents: NO_CONSENTS,
   });
   const [errors, setErrors] = useState<OnboardingErrors>({});
@@ -258,6 +264,17 @@ function JoinForm({ onboarding }: { onboarding: OnboardingInfo }) {
           </p>
         )}
       </div>
+
+      {agreementsFor(role).map((kind) => (
+        <AgreementBox
+          key={kind}
+          id={`${FIELD_IDS.agreements}-${kind}`}
+          kind={kind}
+          checked={values.agreements[kind]}
+          onChange={(agreed) => update('agreements', { ...values.agreements, [kind]: agreed })}
+          error={errors[kind]}
+        />
+      ))}
 
       {asksForConsents(role) && (
         <fieldset className={formStyles.fieldset}>

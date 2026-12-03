@@ -28,6 +28,7 @@ export const PORTAL_ROUTES = {
   invite: '/portal/invite', // invite email link (ADR-0010); must match account-admin/invite-copy.ts INVITE_PATH
   setPassword: '/portal/set-password',
   join: '/portal/join', // setup form after an invite link (invite-onboarding design)
+  careTerms: '/portal/before-you-continue', // care terms for a signed-up user promoted to parent
   account: '/portal/account',
   profile: '/portal/profile',
   twoStepSetup: '/portal/account/two-step/setup',

@@ -64,4 +64,5 @@ export { StudentDialog } from './StudentDialog';
 export { SubmissionsTable } from './SubmissionsTable';
 export { ThemeToggle } from './ThemeToggle';
 export { WeekTimetable } from './WeekTimetable';
+export { AgreementBox } from './AgreementBox';
 export { ConsentChoices } from './ConsentChoices';
