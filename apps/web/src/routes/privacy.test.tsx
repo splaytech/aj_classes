@@ -138,8 +138,11 @@ describe('Privacy Policy content', () => {
     );
     expect(media?.text).toContain('Google and Meta, in the United States');
     expect(media?.text).toContain('at least every 2 years');
-    // Matches the 7 days in the written media consent form (docs/requirements/release-2).
-    expect(media?.text).toContain('within 7 days we remove the item');
+    // Saurabh, 3 Dec 2026; the written media consent form (docs/requirements/release-2) matches.
+    expect(media?.text).toContain('within 5 business days we unpublish the item');
+    expect(media?.text).toContain(
+      'within 30 days we delete it from every platform we posted it on',
+    );
     expect(media?.text).toContain('stop any paid promotion');
     const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
     expect(choices?.text).not.toContain('we can’t always remove something already shared');

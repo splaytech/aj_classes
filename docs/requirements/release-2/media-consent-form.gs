@@ -8,8 +8,8 @@
  *
  * December 2026: updated to match the Privacy Policy's "Photos, videos and
  * testimonials" section (one release per item, who else appears, paid ads and print,
- * 2-year review, editing, voluntary, the child's agreement, safety concerns, 7-day
- * removal). Run `buildConsentForm` again to make the new form; the old one stays as
+ * 2-year review, editing, voluntary, the child's agreement, safety concerns, and on
+ * withdrawal: unpublished within 5 business days, deleted within 30 days). Run `buildConsentForm` again to make the new form; the old one stays as
  * it was for the consents already given.
  *
  * HOW TO RUN
@@ -39,7 +39,8 @@ const CONFIG = {
     'To change or withdraw it at any time, email hello@ajclasses.com.au.',
   RESPONSE_SHEET_NAME: 'AJ Classes: media consent responses',
   CONTACT_EMAIL: 'hello@ajclasses.com.au',
-  WITHDRAWAL_DAYS: 7,
+  UNPUBLISH_BUSINESS_DAYS: 5,
+  DELETE_DAYS: 30,
   REVIEW_YEARS: 2,
 };
 
@@ -85,10 +86,11 @@ const DECLARATION_TEXT =
   'It may be shortened, captioned and branded, and names of other people taken out, ' +
   'but what was said will not be changed. YouTube, Instagram and Facebook are run by ' +
   'overseas companies under their own privacy terms. I can change or withdraw this consent ' +
-  'at any time by emailing ' + CONFIG.CONTACT_EMAIL + ': within ' + CONFIG.WITHDRAWAL_DAYS +
-  ' days AJ Classes will remove the item from its website and its own social media accounts, ' +
-  'stop any paid promotion, and ask the platforms to remove copies shared by others that it ' +
-  'knows of. Copies already shared or downloaded by others may not be fully removable.';
+  'at any time by emailing ' + CONFIG.CONTACT_EMAIL + ': within ' + CONFIG.UNPUBLISH_BUSINESS_DAYS +
+  ' business days AJ Classes will unpublish the item from its website and social media accounts ' +
+  'and stop any paid promotion, and within ' + CONFIG.DELETE_DAYS + ' days delete it from every ' +
+  'platform it was posted on. AJ Classes will also ask the platforms to remove copies shared by ' +
+  'others that it knows of. Copies already shared or downloaded by others may not be fully removable.';
 
 const FORM_ID_PROPERTY = 'CONSENT_FORM_ID';
 
