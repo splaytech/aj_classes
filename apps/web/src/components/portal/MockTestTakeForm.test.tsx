@@ -24,6 +24,8 @@ const TEST: MockTestView = {
   percentage: null,
   passed: null,
   tags: { subject: 'maths', stream: 'naplan', yearLevels: [], anyYear: true },
+  needsCode: false,
+  locked: false,
   questions: [
     {
       id: 'q1',
@@ -258,5 +260,36 @@ describe('MockTestTakeForm', () => {
     expect(await screen.findByText(PORTAL_ERRORS.mockNotStarted)).toBeInTheDocument();
     expect(onSubmitted).not.toHaveBeenCalled();
     expect(await screen.findByRole('radiogroup', { name: 'First?' })).toBeVisible();
+  });
+});
+
+describe('MockTestTakeForm, nothing answered (L-6, docs/delivery/2026-12-03-mock-test-codes)', () => {
+  const BLANK: MockTestView = {
+    ...TEST,
+    questions: TEST.questions.map((question) => ({ ...question, selectedOption: null })),
+  };
+
+  it('asks for an answer instead of opening the submit confirmation', async () => {
+    const user = setupUser();
+    renderForm(BLANK);
+
+    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
+
+    expect(await screen.findByText(PORTAL_ERRORS.mockNoAnswers)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(submitMockTest).not.toHaveBeenCalled();
+  });
+
+  it('clears the message once an option is chosen, and then Submit asks to confirm', async () => {
+    vi.mocked(saveMockAnswer).mockResolvedValue({ ok: true, data: undefined });
+    const user = setupUser();
+    renderForm(BLANK);
+
+    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
+    await user.click(screen.getAllByRole('radio')[0] as HTMLElement);
+
+    expect(screen.queryByText(PORTAL_ERRORS.mockNoAnswers)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 });

@@ -19,6 +19,8 @@ const TEST: MockTestView = {
   percentage: 50,
   passed: null,
   tags: { subject: 'maths', stream: 'naplan', yearLevels: [], anyYear: true },
+  needsCode: false,
+  locked: false,
   questions: [
     {
       id: 'q1',

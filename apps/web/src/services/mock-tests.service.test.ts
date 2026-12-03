@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  cancelMockCode,
   closeMockTestNow,
   createMockTest,
   deleteMockQuestion,
@@ -8,9 +9,12 @@ import {
   getMockTestForEdit,
   getMockTestResults,
   getMyMockTest,
+  listMockCodes,
   listMockTestsAdmin,
   listMyMockTests,
+  makeMockCodes,
   moveMockQuestion,
+  redeemMockCode,
   releaseMockTest,
   saveMockAnswer,
   saveMockQuestion,
@@ -196,18 +200,36 @@ const NO_TAGS = { subject: null, stream: null, yearLevels: [], anyYear: false };
 describe('pass mark in createMockTest and updateMockTest', () => {
   it('sends the pass mark on create and on update', async () => {
     reply({ id: 'new' });
-    await createMockTest({ title: 'Maths', instructions: '', passMark: 60, tags: NO_TAGS });
+    await createMockTest({
+      title: 'Maths',
+      instructions: '',
+      passMark: 60,
+      tags: NO_TAGS,
+      needsCode: true,
+    });
     expect(calls.find(([name]) => name === 'insert')?.[1][0]).toMatchObject({ pass_mark: 60 });
 
     calls.length = 0;
     reply({ id: 't1' });
-    await updateMockTest('t1', { title: 'Maths', instructions: '', passMark: 75, tags: NO_TAGS });
+    await updateMockTest('t1', {
+      title: 'Maths',
+      instructions: '',
+      passMark: 75,
+      tags: NO_TAGS,
+      needsCode: true,
+    });
     expect(calls.find(([name]) => name === 'update')?.[1][0]).toMatchObject({ pass_mark: 75 });
   });
 
   it('sends null to clear the pass mark of a draft', async () => {
     reply({ id: 't1' });
-    await updateMockTest('t1', { title: 'Maths', instructions: '', passMark: null, tags: NO_TAGS });
+    await updateMockTest('t1', {
+      title: 'Maths',
+      instructions: '',
+      passMark: null,
+      tags: NO_TAGS,
+      needsCode: true,
+    });
     expect(calls.find(([name]) => name === 'update')?.[1][0]).toMatchObject({ pass_mark: null });
   });
 });
@@ -221,6 +243,7 @@ describe('createMockTest and updateMockTest', () => {
         instructions: ' Go ',
         passMark: null,
         tags: NO_TAGS,
+        needsCode: true,
       }),
     ).toEqual({
       ok: true,
@@ -231,6 +254,7 @@ describe('createMockTest and updateMockTest', () => {
         title: 'Maths',
         instructions: 'Go',
         pass_mark: null,
+        needs_code: true,
         subject: null,
         stream: null,
         year_levels: [],
@@ -243,7 +267,13 @@ describe('createMockTest and updateMockTest', () => {
     reply({ id: 't1' });
     const tags = { subject: 'maths', stream: 'icas', yearLevels: [8, 5], anyYear: false };
     expect(
-      await updateMockTest('t1', { title: 'Maths', instructions: '', passMark: null, tags }),
+      await updateMockTest('t1', {
+        title: 'Maths',
+        instructions: '',
+        passMark: null,
+        tags,
+        needsCode: true,
+      }),
     ).toEqual({
       ok: true,
       data: undefined,
@@ -253,6 +283,7 @@ describe('createMockTest and updateMockTest', () => {
         title: 'Maths',
         instructions: '',
         pass_mark: null,
+        needs_code: true,
         subject: 'maths',
         stream: 'icas',
         year_levels: [5, 8],
@@ -264,7 +295,13 @@ describe('createMockTest and updateMockTest', () => {
   it('maps a check-constraint refusal to invalidInput', async () => {
     reply(null, { code: '23514', message: 'violates check constraint' });
     expect(
-      await createMockTest({ title: 'x', instructions: '', passMark: null, tags: NO_TAGS }),
+      await createMockTest({
+        title: 'x',
+        instructions: '',
+        passMark: null,
+        tags: NO_TAGS,
+        needsCode: true,
+      }),
     ).toEqual({
       ok: false,
       error: 'invalidInput',
@@ -279,6 +316,7 @@ describe('createMockTest and updateMockTest', () => {
         instructions: '',
         passMark: null,
         tags: NO_TAGS,
+        needsCode: true,
       }),
     ).toEqual({
       ok: false,
@@ -294,6 +332,7 @@ describe('createMockTest and updateMockTest', () => {
         instructions: '',
         passMark: null,
         tags: NO_TAGS,
+        needsCode: true,
       }),
     ).toEqual({
       ok: false,
@@ -822,5 +861,112 @@ describe('getMockTestResults', () => {
     reply(header);
     reply(null, { code: 'P0002', message: 'not_found' });
     expect(await getMockTestResults('t1')).toEqual({ ok: false, error: 'notFound' });
+  });
+});
+
+describe('mock test codes (docs/delivery/2026-12-03-mock-test-codes)', () => {
+  it("lists a test's codes as app types", async () => {
+    reply([
+      {
+        id: 'c1',
+        code: 'ABCD2345',
+        created_at: '2026-12-03T01:00:00Z',
+        used_at: '2026-12-03T02:00:00Z',
+        used_by_name: 'Sam',
+        cancelled_at: null,
+      },
+    ]);
+    expect(await listMockCodes('t1')).toEqual({
+      ok: true,
+      data: [
+        {
+          id: 'c1',
+          code: 'ABCD2345',
+          createdAt: '2026-12-03T01:00:00Z',
+          usedAt: '2026-12-03T02:00:00Z',
+          usedByName: 'Sam',
+          cancelledAt: null,
+        },
+      ],
+    });
+    expect(called('rpc', 'mock_test_codes', { target: 't1' })).toBe(true);
+  });
+
+  it("sends no request to list codes for someone who isn't an admin", async () => {
+    viewer.allowed = false;
+    expect(await listMockCodes('t1')).toEqual({ ok: false, error: 'notAllowed' });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('makes codes and returns how many', async () => {
+    reply(5);
+    expect(await makeMockCodes('t1', 5)).toEqual({ ok: true, data: 5 });
+    expect(called('rpc', 'mock_make_codes', { target: 't1', how_many: 5 })).toBe(true);
+  });
+
+  it('names the refusal when a test needs no code or has closed', async () => {
+    reply(null, { code: 'P0001', message: 'mock_no_code_needed' });
+    expect(await makeMockCodes('t1', 5)).toEqual({ ok: false, error: 'mockNoCodeNeeded' });
+    reply(null, { code: 'P0001', message: 'mock_closed' });
+    expect(await makeMockCodes('t1', 5)).toEqual({ ok: false, error: 'mockClosed' });
+  });
+
+  it('cancels a code, and says so when it was already used', async () => {
+    reply(null);
+    expect(await cancelMockCode('c1')).toEqual({ ok: true, data: undefined });
+    expect(called('rpc', 'mock_cancel_code', { target: 'c1' })).toBe(true);
+    reply(null, { code: 'P0001', message: 'mock_code_used' });
+    expect(await cancelMockCode('c1')).toEqual({ ok: false, error: 'mockCodeUsed' });
+  });
+
+  it('unlocks a test with a good code', async () => {
+    reply({ outcome: 'unlocked' });
+    expect(await redeemMockCode('t1', 'abcd-2345')).toEqual({ ok: true, data: undefined });
+    expect(called('rpc', 'mock_redeem_code', { target: 't1', code: 'abcd-2345' })).toBe(true);
+  });
+
+  it.each([
+    ['unknown', 'mockCodeUnknown'],
+    ['other_test', 'mockCodeOtherTest'],
+    ['used', 'mockCodeTaken'],
+    ['cancelled', 'mockCodeCancelled'],
+    ['closed', 'mockClosed'],
+    ['too_many_tries', 'mockCodeTooManyTries'],
+    ['something_new', 'mockCodeUnknown'],
+  ])('turns the refusal %s into %s', async (reason, error) => {
+    reply({ outcome: 'refused', reason });
+    expect(await redeemMockCode('t1', 'WRONG')).toEqual({ ok: false, error });
+  });
+
+  it('says mockLocked when a locked test is started, and mockNoAnswers for a blank submit', async () => {
+    reply(null, { code: 'P0001', message: 'mock_locked' });
+    expect(await startMockTest('t1')).toEqual({ ok: false, error: 'mockLocked' });
+    reply(null, { code: 'P0001', message: 'mock_no_answers' });
+    expect(await submitMockTest('t1')).toEqual({ ok: false, error: 'mockNoAnswers' });
+  });
+
+  it('maps needs_code and unlocked on the list, and locked on the open view', async () => {
+    reply([
+      {
+        id: 't1',
+        title: 'Maths',
+        question_count: 2,
+        status: 'not_started',
+        score: null,
+        total: null,
+        submitted_at: null,
+        closes_at: null,
+        percentage: null,
+        passed: null,
+        subject: 'maths',
+        stream: 'naplan',
+        year_levels: [],
+        any_year: true,
+        needs_code: true,
+        unlocked: false,
+      },
+    ]);
+    const list = await listMyMockTests();
+    expect(list.ok && list.data[0]).toMatchObject({ needsCode: true, unlocked: false });
   });
 });

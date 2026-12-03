@@ -19,7 +19,13 @@ import {
 import type { MockTakerArea } from '@/constants';
 import { formatDateTime } from '@/lib/format';
 import { classYearLabel, subjectLabel } from '@/lib/labels';
-import type { MockQuestionInput, MockTags, MockTestInput, MockTestResultsView } from '@/services';
+import type {
+  MockCode,
+  MockQuestionInput,
+  MockTags,
+  MockTestInput,
+  MockTestResultsView,
+} from '@/services';
 
 /** A released test with no closing time never closes; from its closing time on it is closed. */
 export type MockClosingState = 'never' | 'open' | 'closed';
@@ -299,4 +305,28 @@ export function filterMockTests<T extends { tags: MockTags }>(
       (filters.subject === '' || tags.subject === filters.subject) &&
       (filters.year === null || tags.anyYear || tags.yearLevels.includes(filters.year)),
   );
+}
+
+// --- Codes (docs/delivery/2026-12-03-mock-test-codes) --------------------------------------
+
+export type MockCodeState = 'unused' | 'used' | 'cancelled';
+
+/** The database never has a code both used and cancelled (mock_test_codes_used_or_cancelled). */
+export function mockCodeState(code: Pick<MockCode, 'usedAt' | 'cancelledAt'>): MockCodeState {
+  if (code.usedAt) return 'used';
+  if (code.cancelledAt) return 'cancelled';
+  return 'unused';
+}
+
+/** How many codes to make: a whole number in the database's range, else null. */
+export function validCodeCount(text: string): number | null {
+  const value = wholeNumberFromText(text);
+  const inRange =
+    value >= MOCK_TEST_LIMITS.codesPerGoMin && value <= MOCK_TEST_LIMITS.codesPerGoMax;
+  return Number.isInteger(value) && inRange ? value : null;
+}
+
+/** A test this person can see but can't start until they enter a code. */
+export function isMockLocked(item: { needsCode: boolean; unlocked: boolean }): boolean {
+  return item.needsCode && !item.unlocked;
 }

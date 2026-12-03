@@ -24,6 +24,9 @@ export const MOCK_TEST_LIMITS = {
   // Pass mark, a whole percentage. The migration checks the same 1 to 100 (scoring parity test).
   passMarkMin: 1,
   passMarkMax: 100,
+  // Codes made in one go. The migration checks the same 1 to 200.
+  codesPerGoMin: 1,
+  codesPerGoMax: 200,
 } as const;
 
 export const MOCK_TEST_STATUSES = ['draft', 'released'] as const;
@@ -150,6 +153,9 @@ export const MOCK_TEST_DIALOG = {
   creating: 'Creating…',
   save: 'Save',
   saving: 'Saving…',
+  needsCodeLabel: 'Needs a code',
+  needsCodeHint:
+    'People need a code you give them to start this test. One code works once, for one person. You can change this until you release the test.',
 } as const;
 
 export const MOCK_QUESTION_DIALOG = {
@@ -204,7 +210,7 @@ export const MOCK_TEST_EDIT_PAGE = {
   releaseNeedsQuestions: 'Add at least one question to release this mock test.',
   confirmReleaseTitle: 'Release this mock test?',
   confirmReleaseText:
-    'Students, parents and signed-up users will be able to take it free of cost. Questions and details can’t be changed after this.',
+    'Students, parents and signed-up users will be able to see it. If it needs a code, each person needs one of its codes to start it. Questions and details can’t be changed after this.',
   released: 'Released. People can take it now.',
   takeBack: 'Take back to draft',
   takingBack: 'Taking back…',
@@ -246,7 +252,8 @@ export const MOCK_CLOSING = {
 
 export const MOCK_TESTS_LIST = {
   heading: 'Mock tests',
-  intro: 'Free practice. You get one go at each mock test.',
+  intro:
+    'You get one go at each mock test. Tests marked “Needs a code” need a code from AJ Classes to start.',
   empty: 'No mock tests yet.',
   questions: questionCountText,
   actions: {
@@ -254,6 +261,7 @@ export const MOCK_TESTS_LIST = {
     in_progress: 'Continue',
     submitted: 'View result',
   } as const satisfies Record<(typeof MOCK_TAKE_STATUSES)[number], string>,
+  enterCode: 'Enter code',
 } as const;
 
 export const MOCK_TAKE_PAGE = {
@@ -302,7 +310,7 @@ export const MOCK_RESULT = {
 export const MOCK_RESULTS_PAGE = {
   title: (testTitle: string) => `Results: ${testTitle}`,
   intro:
-    'Everyone who has submitted this mock test, newest first. Names and scores only. Answers are not shown.',
+    'Everyone who has submitted this mock test, newest first. Names, codes and scores only. Answers are not shown.',
   back: '← Back to mock test',
   viewResults: 'Results',
   viewResultsFor: (testTitle: string) => `Results for ${testTitle}`,
@@ -313,7 +321,9 @@ export const MOCK_RESULTS_PAGE = {
     score: 'Score',
     percentage: 'Percentage',
     result: 'Result',
+    code: 'Code',
   },
+  noCode: '–',
   nameNotSet: 'Name not set',
   score: MOCK_SCORING.outOf,
   percent: (percentage: number) => `${percentage}%`,
@@ -330,7 +340,7 @@ export const MOCK_TESTS_ERROR_BOUNDARY = {
 
 export const MOCK_TESTS_LINK_CARD = {
   heading: 'Mock tests',
-  text: 'Practise for free with the mock tests we have released.',
+  text: 'Practise with the mock tests we have released. Some need a code from AJ Classes.',
   link: 'See mock tests',
 } as const;
 
@@ -350,4 +360,51 @@ export const MOCK_VALIDATION = {
   tagKeep: 'A tag that is set can’t be cleared on a released mock test. Choose another value.',
   marks: QUESTION_VALIDATION.marksRange,
   passMark: `Please enter a whole number from ${MOCK_TEST_LIMITS.passMarkMin} to ${MOCK_TEST_LIMITS.passMarkMax}, or leave the pass mark empty.`,
+} as const;
+
+// Codes (docs/delivery/2026-12-03-mock-test-codes): an admin makes single-use codes for a test
+// that needs one; a taker enters one to unlock that test for their own account.
+export const MOCK_CODES = {
+  heading: 'Codes',
+  intro:
+    'Each code unlocks this test for one person, once. Codes stop working when the test closes. Give them out yourself, for example after someone pays.',
+  noCodeNeeded: 'Anyone signed in can take this test. No code is needed.',
+  draftNoCodeHint:
+    'To sell this test with codes, turn on “Needs a code” in Edit details before you release it.',
+  closedNote: 'This test has closed, so codes no longer work and no new ones can be made.',
+  countLabel: 'How many codes',
+  countError: `Enter a whole number from ${MOCK_TEST_LIMITS.codesPerGoMin} to ${MOCK_TEST_LIMITS.codesPerGoMax}.`,
+  make: 'Make codes',
+  making: 'Making…',
+  made: (count: number) => (count === 1 ? '1 new code made.' : `${count} new codes made.`),
+  copyUnused: 'Copy unused codes',
+  copied: (count: number) =>
+    count === 1 ? 'Copied 1 unused code.' : `Copied ${count} unused codes.`,
+  copyFailed: 'Couldn’t copy. Select the codes in the table and copy them yourself.',
+  summary: (unused: number, used: number, cancelled: number) =>
+    `${unused} unused, ${used} used, ${cancelled} cancelled`,
+  none: 'No codes yet.',
+  loadFailed: 'The codes couldn’t be loaded. Refresh the page to try again.',
+  tableLabel: 'Codes for this mock test',
+  columns: { code: 'Code', status: 'Status', usedBy: 'Used by', when: 'When' },
+  status: { unused: 'Unused', used: 'Used', cancelled: 'Cancelled' },
+  nameNotSet: 'Name not set',
+  cancel: 'Cancel code',
+  cancelFor: (code: string) => `Cancel code ${code}`,
+  confirmCancelTitle: 'Cancel this code?',
+  confirmCancelText: (code: string) =>
+    `Nobody will be able to use ${code} after this. You can’t undo it.`,
+  cancelled: 'Code cancelled.',
+} as const;
+
+export const MOCK_CODE_ENTRY = {
+  lockedChip: 'Needs a code',
+  heading: 'Enter your code',
+  text: 'This mock test needs a code from AJ Classes. Enter it to unlock the test. Each code works once, for one person.',
+  label: 'Code',
+  hint: 'Capitals, spaces and dashes don’t matter.',
+  empty: 'Please enter your code.',
+  unlock: 'Unlock',
+  unlocking: 'Unlocking…',
+  unlocked: 'Unlocked. Start when you’re ready.',
 } as const;

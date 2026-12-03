@@ -157,6 +157,7 @@ describe('admin mock tests list', () => {
       instructions: '',
       tags: { subject: null, stream: null, yearLevels: [], anyYear: false },
       passMark: null,
+      needsCode: true,
     });
   });
 

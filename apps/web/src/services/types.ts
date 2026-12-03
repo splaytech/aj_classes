@@ -240,7 +240,10 @@ export type ActivityAction =
   | 'consent_recorded'
   | 'account_activated'
   | 'consent_changed'
-  | 'care_terms_accepted';
+  | 'care_terms_accepted'
+  | 'mock_codes_made'
+  | 'mock_code_used'
+  | 'mock_code_cancelled';
 
 // --- Classes, timetable, students, assignments (R3a) ------------------------------
 
@@ -581,6 +584,8 @@ export type MockTestInput = {
   /** A whole percentage from 1 to 100; null means no pass mark. */
   passMark: number | null;
   tags: MockTags;
+  /** Takers need a code to start it. Frozen once released. */
+  needsCode: boolean;
 };
 
 export type MockQuestionInput = {
@@ -612,6 +617,7 @@ export type MockTestDraftView = {
   closesAt: string | null;
   passMark: number | null;
   tags: MockTags;
+  needsCode: boolean;
   questions: MockAdminQuestion[];
 };
 
@@ -631,6 +637,10 @@ export type MockTestListItem = {
   /** Null until submitted, and always null when the test has no pass mark. */
   passed: boolean | null;
   tags: MockTags;
+  /** The test needs a code (docs/delivery/2026-12-03-mock-test-codes). */
+  needsCode: boolean;
+  /** True when it needs no code or this person has used one for it. */
+  unlocked: boolean;
 };
 
 /** `correctOption` and `explanation` are only there once the person has submitted. */
@@ -660,6 +670,9 @@ export type MockTestView = {
   percentage: number | null;
   passed: boolean | null;
   tags: MockTags;
+  needsCode: boolean;
+  /** Needs a code this person hasn't used yet: no Start until they enter one. */
+  locked: boolean;
   questions: MockTakeQuestion[];
 };
 
@@ -682,6 +695,19 @@ export type MockResultRow = {
   percentage: number;
   /** Null: no pass mark, no label. */
   passed: boolean | null;
+  /** The code they used; null for a test that needs none. */
+  code: string | null;
+};
+
+/** One code of a mock test, for the admin (mock_test_codes). */
+export type MockCode = {
+  id: string;
+  code: string;
+  createdAt: string;
+  usedAt: string | null;
+  /** Null when unused, or when the account has no name. */
+  usedByName: string | null;
+  cancelledAt: string | null;
 };
 
 export type MockTestResultsView = {

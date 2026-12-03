@@ -1,6 +1,11 @@
 // Create a mock test, or change the title, instructions and tags of a draft (design §4.4;
-// categories design §5.2). A draft may be saved with no tags (AC 13).
+// categories design §5.2). A draft may be saved with no tags (AC 13). New tests need a code by
+// default; the switch can change until release (docs/delivery/2026-12-03-mock-test-codes).
 
+import Box from '@mui/material/Box';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormHelperText from '@mui/material/FormHelperText';
+import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
@@ -28,6 +33,7 @@ type MockTestDialogProps = {
     instructions: string;
     tags: MockTags;
     passMark: number | null;
+    needsCode: boolean;
   } | null;
   /** The id of the mock test that was created or changed. */
   onSaved: (testId: string) => void;
@@ -39,6 +45,7 @@ export function MockTestDialog({ open, existing, onSaved, onClose }: MockTestDia
   const [instructions, setInstructions] = useState(existing?.instructions ?? '');
   const [passMarkText, setPassMarkText] = useState(existing?.passMark?.toString() ?? '');
   const [tags, setTags] = useState<MockTags>(existing?.tags ?? EMPTY_MOCK_TAGS);
+  const [needsCode, setNeedsCode] = useState(existing?.needsCode ?? true);
   const [errors, setErrors] = useState<MockTestErrors>({});
   const action = usePortalAction();
 
@@ -46,7 +53,13 @@ export function MockTestDialog({ open, existing, onSaved, onClose }: MockTestDia
     const found = validateMockTest({ title, instructions, passMarkText });
     setErrors(found);
     if (hasMockErrors(found)) return;
-    const input = { title, instructions, tags, passMark: passMarkFromText(passMarkText) };
+    const input = {
+      title,
+      instructions,
+      tags,
+      passMark: passMarkFromText(passMarkText),
+      needsCode,
+    };
 
     if (existing) {
       if (await action.run(() => updateMockTest(existing.id, input))) onSaved(existing.id);
@@ -108,6 +121,20 @@ export function MockTestDialog({ open, existing, onSaved, onClose }: MockTestDia
         sx={{ maxWidth: 240 }}
       />
       <MockTagFields value={tags} errors={{}} canClear disabled={action.busy} onChange={setTags} />
+      <Box>
+        <FormControlLabel
+          control={
+            <Switch
+              id="mock-needs-code"
+              checked={needsCode}
+              onChange={(event) => setNeedsCode(event.target.checked)}
+              slotProps={{ input: { 'aria-describedby': 'mock-needs-code-hint' } }}
+            />
+          }
+          label={MOCK_TEST_DIALOG.needsCodeLabel}
+        />
+        <FormHelperText id="mock-needs-code-hint">{MOCK_TEST_DIALOG.needsCodeHint}</FormHelperText>
+      </Box>
     </FormDialog>
   );
 }

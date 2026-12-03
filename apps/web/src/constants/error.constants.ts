@@ -96,6 +96,18 @@ export const PORTAL_ERRORS = {
   mockTagSubject: 'That subject isn’t on the list. Please choose another.',
   mockTagStream: 'That stream isn’t on the list. Please choose another.',
   mockTagYears: MOCK_VALIDATION.tagYears,
+  // Mock test codes (docs/delivery/2026-12-03-mock-test-codes)
+  mockLocked: 'This mock test needs a code. Enter your code to unlock it.',
+  mockNoAnswers: 'Answer at least one question before you submit.',
+  mockNoCodeNeeded:
+    'This mock test doesn’t need a code. Turn on “Needs a code” in Edit details first.',
+  mockClosed: 'This mock test has closed.',
+  mockCodeUsed: 'This code has already been used, so it can’t be cancelled.',
+  mockCodeUnknown: 'We don’t recognise that code. Check it and try again.',
+  mockCodeOtherTest: 'That code is for a different mock test.',
+  mockCodeTaken: 'That code has already been used.',
+  mockCodeCancelled: 'That code has been cancelled.',
+  mockCodeTooManyTries: 'Too many wrong codes. Please wait 15 minutes and try again.',
   answerTooLong: 'That answer is too long. Please shorten it.',
   notOnline: 'This assignment is handed in on paper.',
   // Setup form (invite-onboarding design)

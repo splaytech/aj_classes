@@ -149,6 +149,12 @@ const ERROR_KEYS_BY_OWN_KEY: Record<string, ErrorKey> = {
   mock_closes_in_past: 'mockClosesInPast',
   mock_tags_missing: 'mockTagsMissing',
   mock_tag_kept: 'mockTagKept',
+  // Mock test codes (20261204100000)
+  mock_locked: 'mockLocked',
+  mock_no_answers: 'mockNoAnswers',
+  mock_no_code_needed: 'mockNoCodeNeeded',
+  mock_closed: 'mockClosed',
+  mock_code_used: 'mockCodeUsed',
 };
 
 /** The portal error to show for anything a Supabase call returned or threw. */
