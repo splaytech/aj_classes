@@ -230,12 +230,12 @@ export const CONSENT_CHOICES = {
   labels: {
     marketing: 'Send me news, offers and enrolment updates by email and SMS.',
     resultsPublicity:
-      'AJ Classes may share my child’s name and their selective school or scholarship result on its website and social media.',
+      'AJ Classes may share my child’s name and their selective school or scholarship result on its website and social media, after I sign a release for it.',
     videoPublicity:
-      'If we provide a testimonial video, AJ Classes may publish it on its website and social media.',
+      'If my child or I send AJ Classes a testimonial video, AJ Classes may publish it on its website and social media, after I sign a release for it.',
     // Draft for Saurabh's approval (December 2026, from the school consent forms he shared).
     recording:
-      'AJ Classes may record online classes and walkthroughs that my child takes part in, for students to review. Recordings aren’t made public.',
+      'AJ Classes may record online classes and walkthroughs that my child takes part in, for the students in that class to review. Recordings aren’t made public.',
     leaveAlone: 'My child may leave the centre on their own after class.',
   } satisfies Record<ConsentKind, string>,
   /** Short names for the admin's view of a parent's choices. */
@@ -276,10 +276,11 @@ export const JOIN_PAGE = {
   terms: {
     before: 'I agree to the ',
     termsLink: 'Terms & Conditions',
-    between: ' and ',
+    between: ' and have read the ',
     privacyLink: 'Privacy Policy',
     // Service messages need no separate consent (Spam Act); marketing is asked separately below.
-    after: ', including emails, SMS and calls about classes, my account and invoices.',
+    // No invoices here: students and staff see this box too (December 2026 review).
+    after: ', including emails, SMS and calls about classes and my account.',
   },
   // Drafts for Saurabh's approval.
   agreements: {

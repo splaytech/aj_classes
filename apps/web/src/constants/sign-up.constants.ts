@@ -71,7 +71,7 @@ export const FINISH_SIGN_UP = {
   terms: {
     before: "I'm a parent or guardian, and I agree to the ",
     termsLink: 'Terms & Conditions',
-    between: ' and ',
+    between: ' and have read the ',
     privacyLink: 'Privacy Policy',
     after: '.',
   },
