@@ -371,7 +371,7 @@ export const VCE_PAGE = {
   unitsLabel: 'Units 1–4',
   teachersHeading: 'Taught by qualified teachers',
   teachersText: [
-    'Every VCE class is led by a qualified teacher. Our teachers bring more than 20 years of combined teaching experience and each holds a Working With Children Check.',
+    'Every VCE class is led by a qualified teacher. Our teachers bring more than 20 years of combined teaching experience and each holds a Working with Children Check.',
     'They teach to the VCAA study design, explain difficult ideas clearly, and give students the precise, exam-ready language that assessors look for.',
   ],
   approachHeading: 'How we prepare students',
