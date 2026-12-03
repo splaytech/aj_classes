@@ -57,10 +57,8 @@ describe('/terms (open sign-up AC-50)', () => {
   });
 
   it('agrees with the Privacy Policy that service e-mails are part of the service', () => {
-    const emails = TERMS.sections.find((section) => section.heading === 'Emails from us');
-    const permissions = PRIVACY.sections.find(
-      (section) => section.heading === 'Optional permissions',
-    );
+    const emails = TERMS.sections.find((section) => section.heading === 'Emails and SMS');
+    const permissions = PRIVACY.sections.find((section) => section.heading === 'Your choices');
     expect(emails?.text).toContain('part of our service');
     expect(permissions?.text).toContain('part of our service');
   });
@@ -111,5 +109,14 @@ describe('/terms (open sign-up AC-50)', () => {
     );
     expect(text).toContain('only AJ Classes staff photograph, film or record students');
     expect(text).toContain('must not photograph, film or record other students');
+  });
+
+  it('says how the terms are accepted and that emails and SMS come with enrolling (Saurabh, 3 Dec 2026)', () => {
+    const text = (heading: string) =>
+      TERMS.sections.find((section) => section.heading === heading)?.text ?? '';
+    expect(text('Accepting these terms')).toContain('including Fees and payment and Refunds');
+    expect(text('Accepting these terms')).toContain('tick the box to agree');
+    expect(text('Emails and SMS')).toContain('news and offers by email and SMS');
+    expect(text('Emails and SMS')).toContain('by replying STOP to an SMS');
   });
 });

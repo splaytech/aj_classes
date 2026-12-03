@@ -395,12 +395,13 @@ export const PRIVACY = {
     },
     {
       heading: 'Why we collect it',
-      text: 'To respond to your enquiry, contact you in the way you prefer, and, if you ticked the box or subscribed, send you news and enrolment updates. Every newsletter email has an unsubscribe link, and you can unsubscribe at any time.',
+      text: 'To respond to your enquiry, contact you in the way you prefer, and send you news and enrolment updates if you’re an enrolled parent, ticked the box on our enquiry form, or subscribed. Every newsletter email has an unsubscribe link, and you can unsubscribe at any time.',
     },
     {
-      // December 2026 review (Spam Act 2003: service and marketing messages). Draft for Saurabh's approval.
+      // December 2026 review (Spam Act 2003: service and marketing messages). Parents agree to news by
+      // email and SMS in their one Terms box at setup (Saurabh, 3 Dec 2026). Draft for his approval.
       heading: 'Messages we send',
-      text: 'Service messages are part of our service: invoices, class changes and cancellations, account emails, and portal notices about work. Marketing messages are news, offers, enrolment openings and programme promotions: we send them only to people who agreed, by ticking the box or subscribing, each one says it’s from AJ Classes, every email has a working unsubscribe link and every SMS tells you how to opt out (for example, reply STOP), and we don’t put offers into service messages. Giving us your email address for enrolment or invoices isn’t agreement to marketing, and a parent’s agreement doesn’t extend to their child.',
+      text: 'Service messages are part of our service: invoices, class changes and cancellations, account emails, and portal notices about work. Marketing messages are news, offers, enrolment openings and programme promotions. We send them to parents who agreed when they set up their account, people who ticked the box on our enquiry form, and newsletter subscribers. Each one says it’s from AJ Classes, every email has a working unsubscribe link and every SMS tells you how to opt out (for example, reply STOP), and we don’t put offers into service messages. An email address on an enquiry or an invoice isn’t agreement to marketing on its own, and a parent’s agreement doesn’t extend to their child.',
     },
     {
       // The news check wording (ADR-0001, Security item 1 finding 6) is for the owner to approve with B1.
@@ -422,13 +423,13 @@ export const PRIVACY = {
       // finding 3) are drafts for the owner to approve with B17. The mock test sentence is
       // approved by Saurabh as written (mock-test-scoring ruling S-2).
       heading: 'Portal accounts',
-      text: "Portal accounts are created by invitation from AJ Classes, or by parents and guardians signing up themselves when sign-up is open. When you sign up, we collect your name and email address, when you agreed to our Terms & Conditions and this policy, and whether you signed up with your email or with Google. When parents set up an invited account, we also keep when they agreed to our health and pick-up terms; for students, when they agreed to our student code of conduct. If you sign in with Google, Google gives us your name, your email address and a link to your Google profile picture. Our sign-in provider keeps these in your sign-in record; we use only your name and email address and never show the picture. A signed-up account that isn't linked to a student sees our latest news and can take our mock tests, and gets only account emails, such as confirming your address, password resets and security notices. For each account we keep your name, email address and sign-in times. For tutors and other staff we also keep a phone number, given at account setup or added later on My profile, and kept up to date by them or an admin. We use it to contact them about classes; only they and AJ Classes admins can see it, and it is never published. For students we also keep their classes and timetable, their assignment answers, marks, and tutor feedback and comments. A student's account is only created after a parent or guardian agrees, in the portal or on our enrolment form. Parents linked to a student can see that student's assignments, answers once handed in, marks, progress and tutor comments; they never see other students. If you take a mock test, we keep your answers and score until your account is deleted, and AJ Classes admins can see your name and score. Portal data is stored with Supabase (database and sign-in), our sign-in pages use Cloudflare Turnstile to check that you are a person, and Resend (a United States company, sending from Japan) sends our sign-in and portal emails; all of these may process data outside Australia. We never use portal information for marketing. We email you and your child (if they have their own account) when new work is set, the day before online work is due if it hasn't been handed in yet, and when work is marked and returned. These are service emails; you can turn each one off in Account → Notifications.",
+      text: "Portal accounts are created by invitation from AJ Classes, or by parents and guardians signing up themselves when sign-up is open. When you sign up, we collect your name and email address, when you agreed to our Terms & Conditions and this policy, and whether you signed up with your email or with Google. When parents set up an invited account, we also keep when they agreed to our Terms, including the health and pick-up terms; for students, when they agreed to our student code of conduct. If you sign in with Google, Google gives us your name, your email address and a link to your Google profile picture. Our sign-in provider keeps these in your sign-in record; we use only your name and email address and never show the picture. A signed-up account that isn't linked to a student sees our latest news and can take our mock tests, and gets only account emails, such as confirming your address, password resets and security notices. For each account we keep your name, email address and sign-in times. For tutors and other staff we also keep a phone number, given at account setup or added later on My profile, and kept up to date by them or an admin. We use it to contact them about classes; only they and AJ Classes admins can see it, and it is never published. For students we also keep their classes and timetable, their assignment answers, marks, and tutor feedback and comments. A student's account is only created after a parent or guardian agrees, in the portal or on our enrolment form. Parents linked to a student can see that student's assignments, answers once handed in, marks, progress and tutor comments; they never see other students. If you take a mock test, we keep your answers and score until your account is deleted, and AJ Classes admins can see your name and score. Portal data is stored with Supabase (database and sign-in), our sign-in pages use Cloudflare Turnstile to check that you are a person, and Resend (a United States company, sending from Japan) sends our sign-in and portal emails; all of these may process data outside Australia. We never use portal information for marketing. We email you and your child (if they have their own account) when new work is set, the day before online work is due if it hasn't been handed in yet, and when work is marked and returned. These are service emails; you can turn each one off in Account → Notifications.",
     },
     {
-      // invite-onboarding.md, "Consents". Wording for the owner to review. The recording and
-      // leaving-alone permissions are drafts for Saurabh's approval (December 2026).
-      heading: 'Optional permissions',
-      text: 'Parents linked to a student can choose, when they set up their account or later in Account → Your choices, separately and only if they want to: to receive news, offers and enrolment updates by email and SMS; to let us share their child’s name and selective school or scholarship result on our website and social media (a result needs this permission and its own signed release; agreeing to a testimonial doesn’t cover it); to let us publish a testimonial video they provide (each one also needs a signed release, see Photos, videos and testimonials); to let us record online classes and walkthroughs their child takes part in, for students to review; and to let their child leave the centre on their own after class. None of these is needed to use the portal. Parents can change or withdraw any of them at any time in Account → Your choices, and that stops future use. To take down a photo, video or result that’s already published, also email us at hello@ajclasses.com.au and we’ll follow the steps in Withdrawing media consent. To stop our newsletter, use the unsubscribe link in any newsletter. Emails, SMS and calls about classes, accounts and invoices are part of our service and are covered by our Terms.',
+      // Two boxes at setup (Saurabh, 3 Dec 2026, after Aspire Academics' one-box registration): the
+      // required Terms box and an optional media box. Every choice can be changed later in Account.
+      heading: 'Your choices',
+      text: 'When parents set up their account, they tick one box to agree to our Terms & Conditions and this policy. That agreement covers emails and SMS from AJ Classes, including news and offers, and recording online classes for students to review. A second, optional box lets us share their child’s name, result, photo or testimonial video; each item still needs a signed release, and a result needs its own permission (see Photos, videos and testimonials). Later, in Account → Your choices, parents can unsubscribe from news and offers, change what we may share, opt out of class recordings, and let their child leave the centre on their own after class. Changing a choice there stops future use. To take down a photo, video or result that’s already published, also email us at hello@ajclasses.com.au and we’ll follow the steps in Withdrawing media consent. To stop our newsletter, use the unsubscribe link in any newsletter. Emails, SMS and calls about classes, accounts and invoices are part of our service and are covered by our Terms.',
     },
     {
       // December 2026 reviews: consent by age and by item, child's objection, copyright licence,
@@ -448,9 +449,10 @@ export const PRIVACY = {
       text: 'Parents, adults for themselves, and students themselves can ask us to take down any photo, video, testimonial or result at any time by emailing hello@ajclasses.com.au. Within 5 business days we unpublish the item from our website and our social media accounts, stop any paid promotion, and stop using it in new printed material. Within 30 to 45 days, depending on each platform’s own deletion process, we delete it from every platform we posted it on and from our own copies, and we ask any marketing agency or other provider we gave it to to delete theirs. We also ask the platforms to remove copies shared by others that we know of, though we can’t guarantee they will, and copies already downloaded or reshared by others may not be fully removable. We keep a record of the consent and its withdrawal, so we can show what was agreed.',
     },
     {
-      // December 2026, from the school consent forms Saurabh shared. Draft for his approval.
+      // December 2026, from the school consent forms Saurabh shared; part of the Terms box at setup
+      // since 3 Dec 2026, with an opt-out in Account. Draft for his approval.
       heading: 'Class recordings',
-      text: 'Our online classes run on Zoom. We record an online class or walkthrough only if every parent of the students taking part has agreed in the portal. A recording can include a student’s name, voice and image, and anything they share on screen. We use recordings only so students can review the lesson: we share them only with the students and parents of that class and AJ Classes staff, never publicly. Staff may not download or keep their own copies, and we delete each recording at the end of the term it was made in.',
+      text: 'Our online classes run on Zoom. Recording online classes and walkthroughs so students can review them is part of our service, and parents agree to it when they set up their account. A parent can opt out in Account → Your choices, and we don’t record a class where any parent of a student taking part has opted out. A recording can include a student’s name, voice and image, and anything they share on screen. We use recordings only so students can review the lesson: we share them only with the students and parents of that class and AJ Classes staff, never publicly. Staff may not download or keep their own copies, and we delete each recording at the end of the term it was made in.',
     },
     {
       // December 2026: medical details stay outside the portal. Expanded after the December review
@@ -516,6 +518,12 @@ export const TERMS = {
       text: `AJ Classes is a tutoring business in Melbourne. You can contact us at ${BUSINESS.email}.`,
     },
     {
+      // Saurabh, 3 Dec 2026: one required box at setup covers the Terms, payments and the Privacy
+      // Policy, like Aspire Academics' registration.
+      heading: 'Accepting these terms',
+      text: 'You accept these terms, including Fees and payment and Refunds, and our Privacy Policy when you enrol, when you create or use an account, or when you tick the box to agree when you set up your account. Parents accept them for their children under 18.',
+    },
+    {
       heading: 'Who can have an account',
       text: "Staff, students and parents get their accounts by invitation from AJ Classes. A student's account is only created after a parent or guardian agrees. Parents and guardians can also sign up on our website when sign-up is open. Students can't sign up themselves.",
     },
@@ -533,7 +541,8 @@ export const TERMS = {
     },
     {
       // December 2026 sections (health, supervision, conduct), from the school consent forms
-      // Saurabh shared; parents and students tick matching boxes at setup. Drafts for his approval.
+      // Saurabh shared; parents accept them with their Terms box at setup, and students tick the code of
+      // conduct. Drafts for his approval.
       heading: 'Health and emergencies',
       text: `Parents must tell us in writing, by email to ${BUSINESS.email} or on our enrolment form, about any medical condition, allergy or medication their child has (for example asthma, anaphylaxis, epilepsy or diabetes), give us any action plan from their doctor, and keep their contact details up to date. In an emergency, our staff may give first aid and call an ambulance, and we’ll contact a parent as soon as we can. Any costs, including ambulance costs, are the parent’s. We don’t provide accident insurance or ambulance cover.`,
     },
@@ -568,8 +577,8 @@ export const TERMS = {
       text: 'Once paid, term fees are non-refundable. This includes when a student misses classes, stops attending or withdraws during the term, or when you change your mind. Nothing in these terms excludes, restricts or changes any right or remedy you have under the Australian Consumer Law that can’t lawfully be excluded, for example if we don’t provide a service you have paid for.',
     },
     {
-      heading: 'Emails from us',
-      text: 'We send account emails, such as confirming your address and resetting your password. Families who enrol also get emails, SMS and calls about classes, their account and invoices, which are part of our service. We only send news and offers if you agree to them separately.',
+      heading: 'Emails and SMS',
+      text: 'We send account emails, such as confirming your address and resetting your password. Enrolling includes emails, SMS and calls from AJ Classes about classes, your account and invoices, which are part of our service, and news and offers by email and SMS. You can unsubscribe from news and offers at any time, using the link in an email, by replying STOP to an SMS, or in Account → Your choices.',
     },
     {
       heading: 'Closing accounts',

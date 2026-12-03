@@ -5,10 +5,17 @@ import { PRIVACY } from '@/constants';
 const PORTAL_HEADING = 'Portal accounts';
 
 describe('Privacy Policy content', () => {
-  it('explains the optional permissions and how to withdraw them', () => {
-    const section = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
+  it('explains the two setup boxes and how to change or withdraw a choice (Saurabh, 3 Dec 2026)', () => {
+    const section = PRIVACY.sections.find((item) => item.heading === 'Your choices');
     expect(section?.text).toContain('Account → Your choices');
-    expect(section?.text).toContain('None of these is needed');
+    expect(section?.text).toContain(
+      'covers emails and SMS from AJ Classes, including news and offers',
+    );
+    expect(section?.text).toContain('A second, optional box');
+    expect(section?.text).toContain('unsubscribe from news and offers');
+    const messages = PRIVACY.sections.find((item) => item.heading === 'Messages we send');
+    expect(messages?.text).toContain('parents who agreed when they set up their account');
+    expect(messages?.text).toContain('a parent’s agreement doesn’t extend to their child');
   });
 
   it('says how job applications are used and kept (we are hiring, 06-security 7-8)', () => {
@@ -41,15 +48,17 @@ describe('Privacy Policy content', () => {
     expect(portal?.text).toContain('sees our latest news and can take our mock tests');
     const collect = PRIVACY.sections.find((item) => item.heading === 'What we collect');
     expect(collect?.text).toContain('or sign up for a portal account');
-    const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
-    expect(choices?.text).toContain('Parents linked to a student can choose');
+    const choices = PRIVACY.sections.find((item) => item.heading === 'Your choices');
+    expect(choices?.text).toContain(
+      'they tick one box to agree to our Terms & Conditions and this policy',
+    );
     expect(PRIVACY.lastUpdated).toBe('Last updated: December 2026');
   });
 
   it('covers class recordings, health information and the two new permissions (December 2026)', () => {
     const recordings = PRIVACY.sections.find((item) => item.heading === 'Class recordings');
     expect(recordings?.text).toContain(
-      'only if every parent of the students taking part has agreed',
+      'we don’t record a class where any parent of a student taking part has opted out',
     );
     expect(recordings?.text).toContain('never publicly');
     const health = PRIVACY.sections.find((item) => item.heading === 'Health information');
@@ -57,11 +66,13 @@ describe('Privacy Policy content', () => {
     expect(health?.text).toContain('This is sensitive information');
     const collect = PRIVACY.sections.find((item) => item.heading === 'What we collect');
     expect(collect?.text).toContain('(see Health information)');
-    const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');
-    expect(choices?.text).toContain('to let us record online classes and walkthroughs');
-    expect(choices?.text).toContain('to let their child leave the centre on their own after class');
+    const choices = PRIVACY.sections.find((item) => item.heading === 'Your choices');
+    expect(choices?.text).toContain('opt out of class recordings');
+    expect(choices?.text).toContain('let their child leave the centre on their own after class');
     const portal = PRIVACY.sections.find((item) => item.heading === PORTAL_HEADING);
-    expect(portal?.text).toContain('when they agreed to our health and pick-up terms');
+    expect(portal?.text).toContain(
+      'when they agreed to our Terms, including the health and pick-up terms',
+    );
     expect(portal?.text).toContain('when they agreed to our student code of conduct');
   });
 
@@ -151,9 +162,9 @@ describe('Privacy Policy content', () => {
       'Within 30 to 45 days, depending on each platform’s own deletion process, we delete it from every platform we posted it on',
     );
     expect(withdraw).toContain('stop any paid promotion');
-    const choices = text('Optional permissions');
+    const choices = text('Your choices');
     expect(choices).not.toContain('we can’t always remove something already shared');
-    expect(choices).toContain('see Photos, videos and testimonials');
+    expect(choices).toContain('(see Photos, videos and testimonials)');
     expect(choices).toContain('we’ll follow the steps in Withdrawing media consent');
   });
 
