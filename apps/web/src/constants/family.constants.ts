@@ -68,7 +68,7 @@ export const ADMIN_STUDENT_PAGE = {
     removed: 'Parent removed.',
     invited: (email: string) => `Invite sent to ${email}.`,
     linked: (email: string) => `${email} already had a parent account and is now linked.`,
-    // Each parent's optional permissions (invite-onboarding.md, "Consents"): check before
+    // Each parent's choices (invite-onboarding.md, "Consents"): check before
     // publishing a result or video; if parents differ, ask the family.
     permissionsLabel: (name: string) => `${name}’s permissions`,
     termsAccepted: (date: string) => `Accepted the Terms ${date}`,

@@ -1,5 +1,5 @@
-// Your account (stories US6, US9; R3b FS4): change password, appearance, your choices (parents'
-// optional permissions), email notifications (students and parents; ADR-0004) and two-step
+// Your account (stories US6, US9; R3b FS4): change password, appearance, your choices
+// (parents), email notifications (students and parents; ADR-0004) and two-step
 // sign-in for staff.
 
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -246,7 +246,7 @@ function ChangePasswordSection() {
   );
 }
 
-/** A parent's optional permissions: change them at any time (invite-onboarding.md, "Consents"). */
+/** A parent's choices: change them at any time (invite-onboarding.md, "Consents"). */
 function ChoicesSection() {
   const loaded = useLoaderData<typeof clientLoader>().consents;
   const [values, setValues] = useState<Consents>(loaded.ok ? loaded.data : NO_CONSENTS);

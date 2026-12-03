@@ -65,7 +65,7 @@ export function CrmStatusChip({ status }: { status: CrmStatus }) {
   );
 }
 
-/** A parent's optional permissions, e.g. "Name and results: yes" (invite-onboarding.md, "Consents"). */
+/** A parent's choices, e.g. "Name and results: yes" (invite-onboarding.md, "Consents"). */
 export function PermissionChips({ consents, label }: { consents: Consents; label: string }) {
   return (
     <Stack
