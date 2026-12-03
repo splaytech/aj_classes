@@ -151,6 +151,7 @@ describe('Privacy Policy content', () => {
 
   it('has a plain-English summary for students, a breach statement and complaint times (December 2026)', () => {
     expect(PRIVACY.sections[0]?.heading).toBe('For students: the short version');
+    expect(PRIVACY.sections[0]?.text).toContain('If anything ever makes you feel unsafe');
     expect(PRIVACY.intro).toContain('we follow the Australian Privacy Principles');
     const children = PRIVACY.sections.find((item) => item.heading === 'Children');
     expect(children?.text).toContain('we ask the student');

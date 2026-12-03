@@ -387,7 +387,7 @@ export const PRIVACY = {
       // December 2026 review: a plain-English summary for younger students (the draft Children's
       // Online Privacy Code asks for age-appropriate notices). Draft for Saurabh's approval.
       heading: 'For students: the short version',
-      text: 'We keep your name, your classes, your work and your marks so your tutors can teach you and your parents can see how you’re going. Only you, your parents and AJ Classes staff can see them. We never put your photo, a video of you, your full name or your results online unless your parent or guardian signs a form saying yes, and we ask you too. If you don’t want something shared, tell us or your parent at any time and we’ll take it down.',
+      text: 'We keep your name, your classes, your work and your marks so your tutors can teach you and your parents can see how you’re going. Only you, your parents and AJ Classes staff can see them. We never put your photo, a video of you, your full name or your results online unless your parent or guardian signs a form saying yes, and we ask you too. If you don’t want something shared, tell us or your parent at any time and we’ll take it down. If anything ever makes you feel unsafe, tell a tutor you trust, your parent or us.',
     },
     {
       heading: 'What we collect',
@@ -518,10 +518,16 @@ export const TERMS = {
       text: 'Students agree to be respectful to tutors and other students, not to record, screenshot or share classes, tests, answers or other students’ work, and to do their own work in tests. If a student breaks these rules, we’ll talk to their parent, and we may deactivate the student’s account.',
     },
     {
+      // December 2026 child safety review: the public commitment the Victorian Child Safe
+      // Standards expect (Standards 1-3, 5-7, 9). Draft for Saurabh's approval.
+      heading: 'Child safety',
+      text: `AJ Classes is committed to the safety and wellbeing of every child and has zero tolerance for child abuse. We welcome and respect every child, including Aboriginal and Torres Strait Islander children, children from every culture and background, and children with disability. Everyone who teaches or supervises students holds a current Working with Children Check or Victorian teacher registration. Staff don’t contact students privately on social media or personal messaging. If you or your child are worried about a child’s safety, tell any staff member or email us at ${BUSINESS.email}: we treat every concern seriously and confidentially, act to keep the child safe, and report to Victoria Police or Child Protection when required. Students can tell a tutor they trust, a parent or us at any time. If a child is in immediate danger, call 000.`,
+    },
+    {
       // December 2026 review (Victorian Child Safe Standards: image and filming rules). Draft for
       // Saurabh's approval.
       heading: 'Photos, filming and recording',
-      text: 'Only AJ Classes staff photograph, film or record students, only for AJ Classes purposes, with the consent described in our Privacy Policy, and always openly, never in private with a student. Parents, visitors and students must not photograph, film or record other students at our centre or in online classes.',
+      text: 'There is no private filming of students. No one photographs, films or records a student in private or without consent. Only AJ Classes staff photograph, film or record students, only for AJ Classes purposes, with the consent described in our Privacy Policy, and always openly. Parents, visitors and students must not photograph, film or record other students at our centre or in online classes.',
     },
     {
       // December 2026 (Saurabh): term fees in full and in advance, no refunds once paid. The
