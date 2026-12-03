@@ -141,7 +141,7 @@ describe('Privacy Policy content', () => {
     // Saurabh, 3 Dec 2026; the written media consent form (docs/requirements/release-2) matches.
     expect(media?.text).toContain('within 5 business days we unpublish the item');
     expect(media?.text).toContain(
-      'within 30 days we delete it from every platform we posted it on',
+      'within 30 to 45 days, depending on each platform’s own deletion process, we delete it from every platform we posted it on',
     );
     expect(media?.text).toContain('stop any paid promotion');
     const choices = PRIVACY.sections.find((item) => item.heading === 'Optional permissions');

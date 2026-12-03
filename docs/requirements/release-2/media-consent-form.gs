@@ -9,8 +9,9 @@
  * December 2026: updated to match the Privacy Policy's "Photos, videos and
  * testimonials" section (one release per item, who else appears, paid ads and print,
  * 2-year review, editing, voluntary, the child's agreement, safety concerns, and on
- * withdrawal: unpublished within 5 business days, deleted within 30 days). Run `buildConsentForm` again to make the new form; the old one stays as
- * it was for the consents already given.
+ * withdrawal: unpublished within 5 business days, deleted within 30 to 45 days
+ * depending on the platform). Run `buildConsentForm` again to make the new form;
+ * the old one stays as it was for the consents already given.
  *
  * HOW TO RUN
  *   1. script.google.com → New project → paste this file.
@@ -40,7 +41,8 @@ const CONFIG = {
   RESPONSE_SHEET_NAME: 'AJ Classes: media consent responses',
   CONTACT_EMAIL: 'hello@ajclasses.com.au',
   UNPUBLISH_BUSINESS_DAYS: 5,
-  DELETE_DAYS: 30,
+  DELETE_DAYS_MIN: 30,
+  DELETE_DAYS_MAX: 45,
   REVIEW_YEARS: 2,
 };
 
@@ -88,7 +90,8 @@ const DECLARATION_TEXT =
   'overseas companies under their own privacy terms. I can change or withdraw this consent ' +
   'at any time by emailing ' + CONFIG.CONTACT_EMAIL + ': within ' + CONFIG.UNPUBLISH_BUSINESS_DAYS +
   ' business days AJ Classes will unpublish the item from its website and social media accounts ' +
-  'and stop any paid promotion, and within ' + CONFIG.DELETE_DAYS + ' days delete it from every ' +
+  'and stop any paid promotion, and within ' + CONFIG.DELETE_DAYS_MIN + ' to ' + CONFIG.DELETE_DAYS_MAX +
+  ' days, depending on each platform’s own deletion process, delete it from every ' +
   'platform it was posted on. AJ Classes will also ask the platforms to remove copies shared by ' +
   'others that it knows of. Copies already shared or downloaded by others may not be fully removable.';
 
