@@ -79,4 +79,16 @@ describe('/terms (open sign-up AC-50)', () => {
     );
     expect(TERMS.lastUpdated).toBe('Last updated: December 2026');
   });
+
+  it('has the payment and refund policy, keeping Australian Consumer Law rights (December 2026)', () => {
+    const text = (heading: string) =>
+      TERMS.sections.find((section) => section.heading === heading)?.text ?? '';
+    expect(TERMS.intro).toContain('enrolment with AJ Classes');
+    expect(text('Fees and payment')).toContain('paid in full and in advance');
+    expect(text('Fees and payment')).toContain('Before you pay');
+    expect(text('Refunds')).toContain('Once paid, term fees are non-refundable');
+    expect(text('Refunds')).toContain('Australian Consumer Law');
+    const order = TERMS.sections.map((section) => section.heading);
+    expect(order.indexOf('Refunds')).toBe(order.indexOf('Fees and payment') + 1);
+  });
 });
