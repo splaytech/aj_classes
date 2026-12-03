@@ -119,15 +119,31 @@ describe('/portal/account for everyone else is unchanged', () => {
     expect(
       screen.getByRole('heading', { name: ACCOUNT_PAGE.notifications.heading }),
     ).toBeInTheDocument();
-    expect(screen.getByText(CONSENT_CHOICES.labels.marketing)).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', {
+        name: `${CONSENT_CHOICES.titles.marketing} ${CONSENT_CHOICES.labels.marketing}`,
+      }),
+    ).toBeInTheDocument();
   });
 
-  it('a parent can change the class recording and leaving-alone permissions', async () => {
+  it('a parent can change each choice under its title, including recordings and leaving alone', async () => {
     renderFor('parent');
     expect(
-      await screen.findByRole('checkbox', { name: CONSENT_CHOICES.labels.recording }),
+      await screen.findByRole('checkbox', {
+        name: `${CONSENT_CHOICES.titles.recording} ${CONSENT_CHOICES.labels.recording}`,
+      }),
     ).not.toBeChecked();
-    expect(screen.getByRole('checkbox', { name: CONSENT_CHOICES.labels.leaveAlone })).toBeChecked();
+    expect(
+      screen.getByRole('checkbox', {
+        name: `${CONSENT_CHOICES.titles.leaveAlone} ${CONSENT_CHOICES.labels.leaveAlone}`,
+      }),
+    ).toBeChecked();
+    expect(
+      screen.getAllByRole('checkbox', {
+        name: /^(News and offers|Sharing my child|Testimonial videos|Class recordings|Leaving on their own)/,
+      }),
+    ).toHaveLength(5);
+    expect(ACCOUNT_PAGE.choices.intro).not.toMatch(/optional/i);
   });
 
   it('staff still get Two-step sign-in and no Notifications', async () => {

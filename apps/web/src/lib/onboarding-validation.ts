@@ -4,10 +4,10 @@
 // from the link or the browser.
 
 import { PORTAL_VALIDATION, PROFILE_LIMITS, PROFILE_VALIDATION, YEAR_LEVELS } from '@/constants';
-import type { AgreementKind, AppRole } from '@/constants';
-import type { Agreements, Consents, OnboardingInput } from '@/services';
+import type { AppRole } from '@/constants';
+import type { Agreements, OnboardingInput } from '@/services';
 
-import { NO_CONSENTS, asksForConsents } from './consents';
+import { NO_CONSENTS, asksForConsents, setupConsents } from './consents';
 
 import { checkNewPassword, checkPasswordsMatch } from './portal-validation';
 import { isValidAustralianPhone } from './validation';
@@ -21,25 +21,30 @@ export type OnboardingValues = {
   yearLevel: string; // '' until chosen
   password: string;
   confirmation: string;
+  /** The Terms box. For parents it also covers the care terms, news by email and SMS and class
+   * recordings (Saurabh, 3 Dec 2026). */
   acceptsTerms: boolean;
-  /** Required for the role's own boxes (agreementsFor); the others stay false. */
-  agreements: Agreements;
-  /** Optional, parents only (invite-onboarding.md, "Consents"). Never required. */
-  consents: Consents;
+  /** Students only: the code of conduct box. Required. */
+  acceptsConduct: boolean;
+  /** Parents only: the media box. Optional. */
+  allowsMedia: boolean;
 };
 
 export type OnboardingField =
-  'fullName' | 'phone' | 'yearLevel' | 'password' | 'confirm' | 'terms' | AgreementKind;
+  'fullName' | 'phone' | 'yearLevel' | 'password' | 'confirm' | 'terms' | 'conduct';
 export type OnboardingErrors = Partial<Record<OnboardingField, string>>;
 
-/** Nothing agreed: the form's starting value. */
+/** Nothing agreed: what staff send. */
 export const NO_AGREEMENTS: Agreements = { health: false, pickup: false, conduct: false };
 
-/** The required boxes beside the Terms: parents the care terms, students the code of conduct. */
-export function agreementsFor(role: AppRole): AgreementKind[] {
-  if (role === 'parent') return ['health', 'pickup'];
-  if (role === 'student') return ['conduct'];
-  return [];
+/** Students tick the code of conduct as its own box. */
+export function asksForConduct(role: AppRole): boolean {
+  return role === 'student';
+}
+
+/** Parents get the optional media box. */
+export function asksForMedia(role: AppRole): boolean {
+  return asksForConsents(role);
 }
 
 /** Staff give a phone number. */
@@ -81,14 +86,18 @@ export function validateOnboarding(values: OnboardingValues, role: AppRole): Onb
   if (confirm) errors.confirm = confirm;
 
   if (!values.acceptsTerms) errors.terms = PORTAL_VALIDATION.termsRequired;
-  for (const kind of agreementsFor(role)) {
-    if (!values.agreements[kind]) errors[kind] = PORTAL_VALIDATION.agreementRequired;
+  if (asksForConduct(role) && !values.acceptsConduct) {
+    errors.conduct = PORTAL_VALIDATION.agreementRequired;
   }
   return errors;
 }
 
-/** What gets sent: fields the role doesn't have are left out (null), never sent empty. */
+/**
+ * What gets sent: fields the role doesn't have are left out (null), never sent empty. A parent's
+ * Terms box also records the care terms and turns on news and class recordings (setupConsents).
+ */
 export function toOnboardingInput(values: OnboardingValues, role: AppRole): OnboardingInput {
+  const parent = role === 'parent';
   return {
     fullName: values.fullName.trim(),
     password: values.password,
@@ -96,9 +105,10 @@ export function toOnboardingInput(values: OnboardingValues, role: AppRole): Onbo
     yearLevel: asksForYearLevel(role) ? values.yearLevel : null,
     acceptsTerms: values.acceptsTerms,
     agreements: {
-      ...NO_AGREEMENTS,
-      ...Object.fromEntries(agreementsFor(role).map((kind) => [kind, values.agreements[kind]])),
+      health: parent && values.acceptsTerms,
+      pickup: parent && values.acceptsTerms,
+      conduct: asksForConduct(role) && values.acceptsConduct,
     },
-    consents: asksForConsents(role) ? values.consents : NO_CONSENTS,
+    consents: parent ? setupConsents(values.acceptsTerms, values.allowsMedia) : NO_CONSENTS,
   };
 }

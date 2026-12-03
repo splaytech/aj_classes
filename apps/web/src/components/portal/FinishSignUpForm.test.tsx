@@ -103,6 +103,12 @@ describe('FinishSignUpForm', () => {
   it('AC-7, AC-50: the tick says parent or guardian and links Terms and Privacy in a new tab', () => {
     renderForm();
     expect(screen.getByText(FINISH_SIGN_UP.terms.before, { exact: false })).toBeInTheDocument();
+    // One box covers the Terms, fees and refunds, and emails and SMS (Saurabh, 3 Dec 2026).
+    expect(
+      screen.getByRole('checkbox', {
+        name: "I'm a parent or guardian, and I agree to the Terms & Conditions, including fees and refunds, and the Privacy Policy, including emails and SMS from AJ Classes.",
+      }),
+    ).toBeInTheDocument();
     const terms = screen.getByRole('link', { name: FINISH_SIGN_UP.terms.termsLink });
     const privacy = screen.getByRole('link', { name: FINISH_SIGN_UP.terms.privacyLink });
     expect(terms).toHaveAttribute('href', '/terms');

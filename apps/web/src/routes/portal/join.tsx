@@ -2,8 +2,9 @@
 // website sign-up (open sign-up, 03 §7.6). Only an invited account or an unfinished sign-up gets
 // here (portal-access 'join'); until it's submitted, the account can't see anything else.
 // Fields depend on the role the server reports: staff give a phone number, students their year
-// level and agree to the code of conduct, parents agree to the health and pick-up terms, everyone
-// gives a name, a password and agreement to the terms.
+// level and agree to the code of conduct, and everyone gives a name, a password and agreement to the
+// terms. Parents see two boxes (Saurabh, 3 Dec 2026): the Terms, which also cover fees, health,
+// pick-up and emails and SMS, and an optional media box.
 
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -12,13 +13,13 @@ import type { ClientLoaderFunctionArgs } from 'react-router';
 
 import {
   AgreementBox,
-  ConsentChoices,
   AuthCard,
   CodeInput,
   FinishSignUpForm,
   FormAlert,
   LegalLink,
   FormStatus,
+  ParentTermsBox,
   PasswordInput,
   PortalField,
   PortalUnavailable,
@@ -29,7 +30,6 @@ import formStyles from '@/components/portal/PortalForm.module.css';
 import { Button } from '@/components/ui';
 import {
   JOIN_PAGE,
-  CONSENT_CHOICES,
   FINISH_SIGN_UP,
   LEGAL_LINKS,
   PORTAL_ERRORS,
@@ -41,17 +41,16 @@ import {
   AUTH_LIMITS,
 } from '@/constants';
 import {
+  asksForConduct,
+  asksForMedia,
   asksForPhone,
   asksForYearLevel,
-  agreementsFor,
   initialYearLevel,
-  NO_AGREEMENTS,
   OTHER_YEAR_LEVEL,
   toOnboardingInput,
   validateOnboarding,
 } from '@/lib/onboarding-validation';
 import type { OnboardingErrors, OnboardingValues } from '@/lib/onboarding-validation';
-import { NO_CONSENTS, asksForConsents } from '@/lib/consents';
 import { guardPortalPage } from '@/lib/portal-guard';
 import { checkEmailCode } from '@/lib/portal-validation';
 import { buildPortalMeta } from '@/lib/seo';
@@ -65,8 +64,8 @@ const FIELD_IDS = {
   password: 'join-password',
   confirm: 'join-confirm-password',
   terms: 'join-terms',
-  agreements: 'join-agree',
-  consents: 'join-consent',
+  conduct: 'join-agree-conduct',
+  media: 'join-media',
   code: 'join-code',
 } as const;
 
@@ -111,8 +110,8 @@ function JoinForm({ onboarding }: { onboarding: OnboardingInfo }) {
     password: '',
     confirmation: '',
     acceptsTerms: false,
-    agreements: NO_AGREEMENTS,
-    consents: NO_CONSENTS,
+    acceptsConduct: false,
+    allowsMedia: false,
   });
   const [errors, setErrors] = useState<OnboardingErrors>({});
   const [formError, setFormError] = useState('');
@@ -240,52 +239,66 @@ function JoinForm({ onboarding }: { onboarding: OnboardingInfo }) {
         error={errors.confirm}
       />
 
-      <div className={formStyles.field}>
-        <label className={formStyles.consent} htmlFor={FIELD_IDS.terms}>
-          <input
-            id={FIELD_IDS.terms}
-            type="checkbox"
-            checked={values.acceptsTerms}
-            onChange={(event) => update('acceptsTerms', event.target.checked)}
-            aria-invalid={Boolean(errors.terms)}
-            aria-describedby={errors.terms ? errorIdFor(FIELD_IDS.terms) : undefined}
-          />
-          <span>
-            {JOIN_PAGE.terms.before}
-            <LegalLink href={LEGAL_LINKS.terms}>{JOIN_PAGE.terms.termsLink}</LegalLink>
-            {JOIN_PAGE.terms.between}
-            <LegalLink href={LEGAL_LINKS.privacy}>{JOIN_PAGE.terms.privacyLink}</LegalLink>
-            {JOIN_PAGE.terms.after}
-          </span>
-        </label>
-        {errors.terms && (
-          <p id={errorIdFor(FIELD_IDS.terms)} className={formStyles.fieldError}>
-            {errors.terms}
-          </p>
-        )}
-      </div>
-
-      {agreementsFor(role).map((kind) => (
-        <AgreementBox
-          key={kind}
-          id={`${FIELD_IDS.agreements}-${kind}`}
-          kind={kind}
-          checked={values.agreements[kind]}
-          onChange={(agreed) => update('agreements', { ...values.agreements, [kind]: agreed })}
-          error={errors[kind]}
+      {role === 'parent' ? (
+        <ParentTermsBox
+          id={FIELD_IDS.terms}
+          checked={values.acceptsTerms}
+          onChange={(agreed) => update('acceptsTerms', agreed)}
+          error={errors.terms}
         />
-      ))}
+      ) : (
+        <div className={formStyles.field}>
+          <label className={formStyles.consent} htmlFor={FIELD_IDS.terms}>
+            <input
+              id={FIELD_IDS.terms}
+              type="checkbox"
+              checked={values.acceptsTerms}
+              onChange={(event) => update('acceptsTerms', event.target.checked)}
+              aria-invalid={Boolean(errors.terms)}
+              aria-describedby={errors.terms ? errorIdFor(FIELD_IDS.terms) : undefined}
+            />
+            <span>
+              {JOIN_PAGE.terms.before}
+              <LegalLink href={LEGAL_LINKS.terms}>{JOIN_PAGE.terms.termsLink}</LegalLink>
+              {JOIN_PAGE.terms.between}
+              <LegalLink href={LEGAL_LINKS.privacy}>{JOIN_PAGE.terms.privacyLink}</LegalLink>
+              {JOIN_PAGE.terms.after}
+            </span>
+          </label>
+          {errors.terms && (
+            <p id={errorIdFor(FIELD_IDS.terms)} className={formStyles.fieldError}>
+              {errors.terms}
+            </p>
+          )}
+        </div>
+      )}
 
-      {asksForConsents(role) && (
-        <fieldset className={formStyles.fieldset}>
-          <legend className={formStyles.label}>{CONSENT_CHOICES.heading}</legend>
-          <p className={formStyles.hint}>{CONSENT_CHOICES.intro}</p>
-          <ConsentChoices
-            idPrefix={FIELD_IDS.consents}
-            values={values.consents}
-            onChange={(kind, agreed) => update('consents', { ...values.consents, [kind]: agreed })}
-          />
-        </fieldset>
+      {asksForConduct(role) && (
+        <AgreementBox
+          id={FIELD_IDS.conduct}
+          kind="conduct"
+          checked={values.acceptsConduct}
+          onChange={(agreed) => update('acceptsConduct', agreed)}
+          error={errors.conduct}
+        />
+      )}
+
+      {asksForMedia(role) && (
+        <div className={formStyles.field}>
+          <label className={formStyles.consent} htmlFor={FIELD_IDS.media}>
+            <input
+              id={FIELD_IDS.media}
+              type="checkbox"
+              checked={values.allowsMedia}
+              onChange={(event) => update('allowsMedia', event.target.checked)}
+              aria-describedby={`${FIELD_IDS.media}-hint`}
+            />
+            <span>{JOIN_PAGE.media.label}</span>
+          </label>
+          <p id={`${FIELD_IDS.media}-hint`} className={formStyles.hint}>
+            {JOIN_PAGE.media.hint}
+          </p>
+        </div>
       )}
 
       {needsCode && (
