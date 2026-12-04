@@ -623,6 +623,7 @@ export type Database = {
           correct_option: number;
           created_at: string;
           explanation: string;
+          figure_path: string | null;
           id: string;
           marks: number;
           options: string[];
@@ -636,6 +637,7 @@ export type Database = {
           correct_option: number;
           created_at?: string;
           explanation?: string;
+          figure_path?: string | null;
           id?: string;
           marks?: number;
           options: string[];
@@ -648,6 +650,7 @@ export type Database = {
           correct_option?: number;
           created_at?: string;
           explanation?: string;
+          figure_path?: string | null;
           id?: string;
           marks?: number;
           options?: string[];

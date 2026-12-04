@@ -52,8 +52,32 @@ function query() {
   return chain;
 }
 
+// Storage calls are recorded as `upload`, `remove` and `sign`.
+const storage = { uploadError: null as unknown, signed: true };
+
 vi.mock('./supabase.client', () => ({
   getSupabase: async () => ({
+    storage: {
+      from: () => ({
+        upload: async (path: string) => {
+          calls.push(['upload', [path]]);
+          return { error: storage.uploadError };
+        },
+        remove: async (paths: string[]) => {
+          calls.push(['remove', [paths]]);
+          return { error: null };
+        },
+        createSignedUrls: async (paths: string[]) => {
+          calls.push(['sign', [paths]]);
+          return {
+            data: paths.map((path) => ({
+              path,
+              signedUrl: storage.signed ? `https://files/${path}` : null,
+            })),
+          };
+        },
+      }),
+    },
     from: (table: string) => {
       calls.push(['from', [table]]);
       return query();
@@ -88,6 +112,8 @@ beforeEach(() => {
   viewer.allowed = true;
   calls.length = 0;
   replies.length = 0;
+  storage.uploadError = null;
+  storage.signed = true;
 });
 
 describe('listMockTestsAdmin', () => {
@@ -343,6 +369,7 @@ describe('createMockTest and updateMockTest', () => {
 
 describe('deleteMockTest and deleteMockQuestion', () => {
   it('succeed when a row was deleted', async () => {
+    reply([]);
     reply({ id: 't1' });
     expect(await deleteMockTest('t1')).toEqual({ ok: true, data: undefined });
     reply({ id: 'q1' });
@@ -350,6 +377,7 @@ describe('deleteMockTest and deleteMockQuestion', () => {
   });
 
   it('say notAllowed when no row matched', async () => {
+    reply([]);
     reply(null);
     expect(await deleteMockTest('t1')).toEqual({ ok: false, error: 'notAllowed' });
     reply(null);
@@ -357,6 +385,7 @@ describe('deleteMockTest and deleteMockQuestion', () => {
   });
 
   it('say mockReleased for a released test', async () => {
+    reply([]);
     reply(null, { message: 'mock_released' });
     expect(await deleteMockTest('t1')).toEqual({ ok: false, error: 'mockReleased' });
   });
@@ -539,6 +568,86 @@ describe('saveMockQuestion', () => {
   ])('maps %s to %s', async (raised, key) => {
     reply(null, { message: raised });
     expect(await saveMockQuestion(input)).toEqual({ ok: false, error: key });
+  });
+});
+
+describe('question figures', () => {
+  const input = {
+    id: 'q1',
+    testId: 't1',
+    prompt: 'What?',
+    options: ['a', 'b'],
+    correctOption: 1,
+    explanation: '',
+    marks: 1,
+    figurePath: 't1/old.png',
+  };
+  const picture = new Blob(['x'], { type: 'image/png' });
+  const argsOf = (method: string) =>
+    calls.filter(([name]) => name === method).map(([, args]) => args[0]);
+  const written = () => argsOf('update')[0] as { figure_path?: string | null };
+
+  it('leaves the figure alone when it was not changed', async () => {
+    reply({ id: 'q1' });
+    await saveMockQuestion(input);
+    expect(written()).not.toHaveProperty('figure_path');
+    expect(argsOf('upload')).toEqual([]);
+    expect(argsOf('remove')).toEqual([]);
+  });
+
+  it('uploads into the test folder, saves the path, then removes the old file', async () => {
+    reply({ id: 'q1' });
+    expect(await saveMockQuestion({ ...input, figureChange: picture })).toMatchObject({ ok: true });
+    const [path] = argsOf('upload') as string[];
+    expect(path).toMatch(/^t1\/[0-9a-f-]{36}\.png$/);
+    expect(written().figure_path).toBe(path);
+    expect(argsOf('remove')).toEqual([['t1/old.png']]);
+  });
+
+  it('clears the path and removes the file', async () => {
+    reply({ id: 'q1' });
+    await saveMockQuestion({ ...input, figureChange: null });
+    expect(written().figure_path).toBeNull();
+    expect(argsOf('remove')).toEqual([['t1/old.png']]);
+  });
+
+  it('saves nothing when the upload is refused', async () => {
+    storage.uploadError = { message: 'too large' };
+    expect(await saveMockQuestion({ ...input, figureChange: picture })).toEqual({
+      ok: false,
+      error: 'figureNotSaved',
+    });
+    expect(argsOf('update')).toEqual([]);
+  });
+
+  it('removes the new file, not the old one, when the question is refused', async () => {
+    reply(null, { message: 'mock_released' });
+    await saveMockQuestion({ ...input, figureChange: picture });
+    expect(argsOf('remove')).toEqual([[argsOf('upload')[0]]]);
+  });
+
+  it.each(['TypeError: Failed to fetch', 'Bad gateway'])(
+    'keeps both files after "%s", since the question may have saved',
+    async (message) => {
+      reply(null, { message });
+      expect(await saveMockQuestion({ ...input, figureChange: picture })).toMatchObject({
+        ok: false,
+      });
+      expect(argsOf('remove')).toEqual([]);
+    },
+  );
+
+  it('removes the file of a deleted question', async () => {
+    reply({ id: 'q1', figure_path: 't1/old.png' });
+    await deleteMockQuestion('q1');
+    expect(argsOf('remove')).toEqual([['t1/old.png']]);
+  });
+
+  it('removes every file of a deleted test', async () => {
+    reply([{ figure_path: 't1/a.png' }, { figure_path: 't1/b.png' }]);
+    reply({ id: 't1' });
+    await deleteMockTest('t1');
+    expect(argsOf('remove')).toEqual([['t1/a.png', 't1/b.png']]);
   });
 });
 

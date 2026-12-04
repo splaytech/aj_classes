@@ -48,6 +48,7 @@ export const PORTAL_ERRORS = {
   authenticatorNameTaken: 'You already have an authenticator with that name. Choose another.',
   notSaved: "Your changes weren't saved. Please try again.",
   photoNotSaved: "Your photo couldn't be saved. Please try again.",
+  figureNotSaved: "The figure couldn't be uploaded. Please try again.",
   network: "We couldn't reach the server. Check your connection and try again.",
   notFound: "We couldn't find that. It may have been removed, or you may not have access.",
   notAllowed: "You don't have permission to do that.",

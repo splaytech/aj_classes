@@ -116,7 +116,7 @@ begin
   return next ok(j::text !~ 'correct_option|explanation|marks_earned|@', p_label || ': in_progress has no key, explanation, marks earned or e-mail');
   return next is(
     (select array_agg(k order by k) from jsonb_object_keys(j->'questions'->0) k),
-    array['id','marks','options','position','prompt','selected_option'],
+    array['figure_path','id','marks','options','position','prompt','selected_option'],
     p_label || ': each question has exactly id, marks, options, position, prompt, selected_option');
   return next is(j->'questions'->0->'selected_option', 'null'::jsonb, p_label || ': nothing is selected yet');
   return next is((select status from public.mock_tests_for_me() where id = t1), 'in_progress',
@@ -176,7 +176,7 @@ begin
     array['Because b.', '', 'Because c.'], p_label || ': and explanations');
   return next is(
     (select array_agg(k order by k) from jsonb_object_keys(j->'questions'->0) k),
-    array['correct_option','explanation','id','marks','marks_earned','options','position','prompt','selected_option'],
+    array['correct_option','explanation','figure_path','id','marks','marks_earned','options','position','prompt','selected_option'],
     p_label || ': a submitted question has the three extra keys');
   return next ok(j::text !~ '@', p_label || ': the open view carries no e-mail address');
   return next results_eq(

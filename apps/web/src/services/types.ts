@@ -596,7 +596,14 @@ export type MockQuestionInput = {
   correctOption: number | null;
   explanation: string;
   marks: number;
+  /** The figure saved on the question being edited. */
+  figurePath?: string;
+  /** Left out keeps the figure, null removes it, a Blob replaces it. */
+  figureChange?: Blob | null;
 };
+
+/** A question's figure. `url` is a short-lived link, null when it couldn't be made. */
+export type MockFigureRef = { path: string; url: string | null };
 
 export type MockAdminQuestion = {
   id: string;
@@ -606,6 +613,7 @@ export type MockAdminQuestion = {
   correctOption: number;
   explanation: string;
   marks: number;
+  figure?: MockFigureRef;
 };
 
 /** The admin edit page: the test and every question, with the correct options. */
@@ -655,6 +663,7 @@ export type MockTakeQuestion = {
   marks: number;
   /** Only once submitted and no longer held. */
   marksEarned?: number;
+  figure?: MockFigureRef;
 };
 
 export type MockTestView = {

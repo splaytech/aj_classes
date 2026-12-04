@@ -13,6 +13,10 @@ export const adminMockTestSelectors = {
     page.getByRole('radio', { name: `Option ${letter} is correct` }),
   explanationField: (page: Page) => page.getByRole('textbox', { name: /^Explanation/ }),
   saveQuestionButton: (page: Page) => page.getByRole('button', { name: 'Save question' }),
+  figureInput: (page: Page) => page.getByRole('dialog').locator('input[type="file"]'),
+  figurePreview: (page: Page) => page.getByRole('img', { name: 'Preview of the figure' }),
+  figure: (page: Page, position: number) =>
+    page.getByRole('img', { name: `Figure for question ${position}` }),
   questionHeading: (page: Page, position: number) =>
     page.getByRole('heading', { level: 3, name: `Question ${position}` }),
   // Scoring: number fields are spinbuttons.

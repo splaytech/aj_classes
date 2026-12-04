@@ -8,12 +8,13 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useEffect, useRef } from 'react';
 
-import { MOCK_RESULT } from '@/constants';
+import { MOCK_FIGURE, MOCK_RESULT } from '@/constants';
 import { formatDateTime } from '@/lib/format';
 import { mockScoreText } from '@/lib/mock-tests';
 import { optionLetter } from '@/lib/questions';
 import type { MockTakeQuestion, MockTestView } from '@/services';
 
+import { MockFigure } from './MockFigure';
 import { SectionCard } from './Panels';
 import { MockPassChip } from './MockTestStatusChips';
 
@@ -91,6 +92,7 @@ function ResultQuestion({ number, question, answersHeld }: ResultQuestionProps) 
         <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
           {question.prompt}
         </Typography>
+        {question.figure && <MockFigure url={question.figure.url} alt={MOCK_FIGURE.alt(number)} />}
         {typeof question.marksEarned === 'number' && (
           <Typography variant="body2" color="textSecondary">
             {MOCK_RESULT.questionMarks(question.marksEarned, question.marks)}

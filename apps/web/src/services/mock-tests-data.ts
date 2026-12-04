@@ -59,6 +59,7 @@ export type MockQuestionRow = {
   marks: number;
   correct_option: number;
   explanation: string;
+  figure_path?: string | null;
 };
 
 /** JSON from mock_test_open. */
@@ -83,6 +84,7 @@ export type MockOpenJson = {
     id: string;
     position: number;
     prompt: string;
+    figure_path?: string | null;
     options: string[];
     marks: number;
     selected_option: number | null;
@@ -116,7 +118,7 @@ export type MockCodeRow = {
 };
 
 export const MOCK_QUESTION_COLUMNS =
-  'id, position, prompt, options, marks, correct_option, explanation';
+  'id, position, prompt, options, marks, correct_option, explanation, figure_path';
 
 export function toMockTags(row: MockTagRow): MockTags {
   return {
@@ -172,7 +174,7 @@ export function toMockTestListItem(row: MockListRow): MockTestListItem {
 }
 
 export function toMockAdminQuestion(row: MockQuestionRow): MockAdminQuestion {
-  return {
+  const question: MockAdminQuestion = {
     id: row.id,
     position: row.position,
     prompt: row.prompt,
@@ -181,6 +183,8 @@ export function toMockAdminQuestion(row: MockQuestionRow): MockAdminQuestion {
     correctOption: row.correct_option,
     explanation: row.explanation,
   };
+  if (row.figure_path) question.figure = { path: row.figure_path, url: null };
+  return question;
 }
 
 function toMockTakeQuestion(json: MockOpenJson['questions'][number]): MockTakeQuestion {
@@ -195,6 +199,7 @@ function toMockTakeQuestion(json: MockOpenJson['questions'][number]): MockTakeQu
   if (json.correct_option !== undefined) question.correctOption = json.correct_option;
   if (json.explanation !== undefined) question.explanation = json.explanation;
   if (json.marks_earned !== undefined) question.marksEarned = json.marks_earned;
+  if (json.figure_path) question.figure = { path: json.figure_path, url: null };
   return question;
 }
 
