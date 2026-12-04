@@ -30,7 +30,7 @@ Local addresses use the **553xx** ports, so this project can run next to other l
 
 **Staff portal locally:** with the stack running, `pnpm dev` and open http://localhost:5173/portal/login. `apps/web/.env.local` needs `VITE_SUPABASE_URL=http://127.0.0.1:55321`, the publishable key from `pnpm db:status`, and `VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA` (see `apps/web/.env.example`). Use `pnpm dev`, not a production build: the production security policy only allows `*.supabase.co`, so a local build can't reach the local stack.
 
-**Edge functions** (`supabase/functions/`) are served by the local stack at http://127.0.0.1:55321/functions/v1/. `account-admin` (was `staff-admin` before R3b) handles staff, student and parent invites, deactivation and two-step resets, and emails invites itself through `EMAIL_TRANSPORT` (Mailpit locally; ADR-0010). `invite-redeem` is the signed-out redeem of an invite link (`verify_jwt = false`). Allowed browser origins are set in `config.toml` (`[edge_runtime.secrets]`). The local stack serves functions from the folder it was **started in**, so start it from the worktree you are testing, and check with `docker inspect supabase_edge_runtime_aj_classes --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}'`. It also doesn't reload edited function code: after changing anything under `supabase/functions/`, run `docker restart supabase_edge_runtime_aj_classes` before testing. Hosted: run `supabase/scripts/deploy.sh`. **Hosted function secrets change only through `deploy.sh`**: never run `supabase secrets set` by hand, because it also copies the local values in `[edge_runtime.secrets]` (the Mailpit transport, `localhost` site URL and the public local worker secret) to the hosted project.
+**Edge functions** (`supabase/functions/`) are served by the local stack at http://127.0.0.1:55321/functions/v1/. `account-admin` (was `staff-admin` before R3b) handles staff, student and parent invites, deactivation and two-step resets, and emails invites itself through `EMAIL_TRANSPORT` (Mailpit locally; ADR-0010). `invite-redeem` is the signed-out redeem of an invite link (`verify_jwt = false`). Allowed browser origins are set in `config.toml` (`[edge_runtime.secrets]`); `invite-redeem` also answers a request with no `Origin` (the mobile app). The local stack serves functions from the folder it was **started in**, so start it from the worktree you are testing, and check with `docker inspect supabase_edge_runtime_aj_classes --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}'`. It also doesn't reload edited function code: after changing anything under `supabase/functions/`, run `docker restart supabase_edge_runtime_aj_classes` before testing. Hosted: run `supabase/scripts/deploy.sh`. **Hosted function secrets change only through `deploy.sh`**: never run `supabase secrets set` by hand, because it also copies the local values in `[edge_runtime.secrets]` (the Mailpit transport, `localhost` site URL and the public local worker secret) to the hosted project.
 
 **Portal emails locally** (ADR-0004, ADR-0008): when a tutor returns work or publishes new work, the database queues one email per active student and parent (`email_outbox`); at 15:10 Melbourne time the `due-tomorrow-reminders` job queues a reminder for online work due the next day that isn't handed in. Every 5 minutes `pg_cron` calls the local `notifications` function, which sends them to **Mailpit** (http://127.0.0.1:55324), never out. The seed's returned and published work queues eight on every `pnpm db:reset` (two "work returned", six "new assignment"). The function's local settings are in `config.toml` (`[edge_runtime.secrets]`: `EMAIL_TRANSPORT=mailpit`, the local-only `NOTIFY_WORKER_SECRET`); its address and secret for the cron job are in local Vault (`seed.sql`). To send without waiting: `curl -X POST http://127.0.0.1:55321/functions/v1/notifications -H 'x-notify-secret: local-notify-secret'`. After changing `config.toml`, restart the stack (`pnpm db:stop && pnpm db:start`) so the function sees it.
 
@@ -96,6 +96,35 @@ Portal → Admin → **Users** → **Close sign-up**, and confirm. New people ca
 Emergency fallback, if the portal itself is down: Dashboard → Authentication → Sign In / Providers → turn off **Allow new users to sign up**. The next `deploy.sh` turns that setting back on (it pushes `enable_signup = true`), so also close the admin switch above as soon as you can. To take sign-up out entirely, set `[auth] enable_signup = false` in `config.toml` and run `deploy.sh`.
 
 Signed-up users are listed on the same page; **Deactivate** / **Reactivate** work for them whether or not they finished. To link one to their child, use **Invite or link a parent** on the student's page: it asks you to confirm, then makes them a parent without sending an e-mail.
+
+### Account deletion requests
+
+A person can ask from their account (`request_account_deletion`; the app's button comes with its
+first release) or by e-mail (the website's `/delete-account` page). The Privacy Policy promises
+action **within 30 days**. Portal requests are listed on Admin → **Users** and in Activity; no
+e-mail is sent, so look at least weekly. These steps have not yet been tried on a real account.
+
+1. Confirm with the account holder, using contact details you already hold. For a student under 18,
+   speak to a parent or guardian first. Never delete the only admin.
+2. Student: delete the roster row (see (c) below). This removes their classes, work and marks.
+3. Dashboard → Storage → `avatars` → delete the folder named with their user id, if there is one.
+4. Dashboard → Authentication → Users → their row → **Delete user**. This removes the profile, mock
+   test attempts, parent links and the request itself.
+5. Delete their records in Zoho CRM, and any enquiry on Portal → Admin → Enquiries. Keep invoices
+   (5 years) and media consent records, as the Privacy Policy says.
+6. Reply to them to say it's done, and keep that e-mail: the portal keeps no named record.
+
+If they change their mind: `delete from private.account_deletion_requests where profile_id = '<id>';`
+
+### Minimum app version
+
+`app_minimum_build('ios' | 'android')` returns the oldest build number still allowed; 0 (no row)
+allows all. A build lower than it shows "update needed", so only set a number already in the store:
+
+```sql
+insert into private.app_minimum_builds (platform, minimum_build) values ('android', <build>)
+on conflict (platform) do update set minimum_build = excluded.minimum_build;
+```
 
 ### A student leaves a class, or was enrolled by mistake (ADR-0007)
 

@@ -84,10 +84,11 @@ $$;
 create temp table ax_pinned_functions as
 select unnest(array[
   'accept_care_terms(boolean,boolean)',
-  'admin_email_problems(integer)', 'admin_list_activity(integer)', 'admin_list_staff(uuid)',
+  'admin_email_problems(integer)', 'admin_list_activity(integer)', 'admin_list_deletion_requests()',
+  'admin_list_staff(uuid)',
   'admin_list_users()', 'admin_promote_user(uuid,uuid)', 'admin_record_consent(uuid)',
   'admin_set_active(uuid,boolean)', 'admin_set_role(uuid,app_role)', 'admin_set_sign_up_open(boolean)',
-  'admin_unlink_parent(uuid,uuid)', 'am_i_admin()',
+  'admin_unlink_parent(uuid,uuid)', 'am_i_admin()', 'app_minimum_build(text)',
   'complete_onboarding(text,text,text,boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean)', 'complete_sign_up(text,boolean)',
   'mock_cancel_code(uuid)', 'mock_close_now(uuid)', 'mock_make_codes(uuid,integer)', 'mock_move_question(uuid,integer)',
   'mock_redeem_code(uuid,text)', 'mock_release(uuid,timestamp with time zone)',
@@ -96,7 +97,8 @@ select unnest(array[
   'mock_tests_for_me()', 'mock_withdraw(uuid)',
   'move_question(uuid,integer)', 'my_has_password()', 'my_onboarding()', 'my_sign_up()',
   'parent_child_assignment(uuid,uuid)', 'parent_child_assignments(uuid)', 'parent_child_timetable(uuid)',
-  'parent_children()', 'parent_give_consent(uuid)', 'set_my_consents(boolean,boolean,boolean,boolean,boolean)',
+  'parent_children()', 'parent_give_consent(uuid)', 'request_account_deletion()',
+  'set_my_consents(boolean,boolean,boolean,boolean,boolean)',
   'sign_up_email_open()', 'sign_up_guard_ready()', 'sign_up_status()', 'student_assignment(uuid)', 'student_assignments()',
   'student_save_answer(uuid,uuid,integer,text)', 'student_submit(uuid)', 'student_timetable()'
 ]) as signature;
@@ -176,6 +178,7 @@ begin
     'select public.accept_care_terms(true, true)::text',
     'select public.admin_email_problems(10)::text',
     'select * from public.admin_list_activity(10)',
+    'select * from public.admin_list_deletion_requests()',
     'select * from public.admin_list_staff(null)',
     'select * from public.admin_list_users()',
     format('select public.admin_promote_user(%L, %L)::text', p_user, ids.student),
@@ -207,12 +210,14 @@ begin
   foreach call in array calls loop
     return next ok(tests.yields_nothing(call), format('AC-26: %s gives a user nothing%s', call, label));
   end loop;
-  -- The five that answer: only public facts or the caller's own.
+  -- The seven that answer: only public facts or the caller's own.
   return next is(public.am_i_admin(), false, 'am_i_admin says no' || label);
   return next is(public.my_has_password(), true, 'my_has_password reports their own password' || label);
   return next is(public.sign_up_status(), 'open', 'sign_up_status is public' || label);
   return next is(public.sign_up_guard_ready(), true, 'sign_up_guard_ready is a public yes/no' || label);
   return next ok(public.sign_up_email_open() is not null, 'sign_up_email_open is a public yes/no' || label);
+  return next ok(public.app_minimum_build('ios') >= 0, 'app_minimum_build is a public number' || label);
+  return next ok(public.request_account_deletion() is not null, 'They can ask for their own deletion' || label);
   return next is((select role::text || '/' || status::text from public.profiles where id = p_user), 'user/active',
     'After all that, they are still an active user' || label);
 
