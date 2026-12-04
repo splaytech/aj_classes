@@ -29,6 +29,34 @@ export const MOCK_TEST_LIMITS = {
   codesPerGoMax: 200,
 } as const;
 
+// The optional figure of a question. The bytes cap and types match the mock-figures bucket (migration
+// 20261206100000).
+export const MOCK_FIGURE_LIMITS = {
+  acceptedTypes: ['image/png', 'image/jpeg', 'image/webp'],
+  maxInputBytes: 15 * 1024 * 1024, // bigger files are refused before resizing
+  maxStoredBytes: 2 * 1024 * 1024,
+  maxDimension: 2000, // pixels, long edge
+  outputQuality: 0.9,
+  fallbackType: 'image/jpeg', // when the original type is still too big or can't be written
+  urlSeconds: 6 * 60 * 60, // long enough for a sitting; a reload gets a fresh link
+} as const;
+
+export const MOCK_FIGURE_BUCKET = 'mock-figures';
+
+export const MOCK_FIGURE = {
+  label: 'Figure (optional)',
+  hint: 'A graph or diagram, as PNG, JPEG or WebP.',
+  add: 'Add figure',
+  change: 'Change figure',
+  remove: 'Remove figure',
+  alt: (question: number) => `Figure for question ${question}`,
+  previewAlt: 'Preview of the figure',
+  loadFailed: 'The figure couldn’t be loaded. Reload the page to try again.',
+  wrongType: 'Please choose a PNG, JPEG or WebP image.',
+  tooLarge: 'That file is too large. Please choose one under 15 MB.',
+  unreadable: 'That image couldn’t be used. Please try another one.',
+} as const;
+
 export const MOCK_TEST_STATUSES = ['draft', 'released'] as const;
 
 // --- Tags: subject, stream, year level (docs/delivery/2026-11-18-mock-test-closing ACs 10 to 12).

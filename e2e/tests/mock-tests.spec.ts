@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import { test, expect } from '../src/fixtures/test-fixtures.js';
 import { loginAsSeededMember } from '../src/auth/login.js';
 import { pollForRow } from '../src/db/poll.js';
@@ -14,6 +16,20 @@ import {
 
 const STUDENT_EMAIL = 'student@local.test';
 const TUTOR_EMAIL = 'tutor@local.test';
+
+// A small blue square, standing in for a graph.
+const FIGURE_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGOQ95tDEmIY1TCqYfhqAABlywkQnv+APgAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+/** The picture really arrived from storage, not just an img tag. */
+async function expectLoaded(figure: Locator) {
+  await expect(figure).toBeVisible();
+  await expect
+    .poll(() => figure.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+}
 
 interface AttemptRow {
   profile_id: string;
@@ -74,10 +90,18 @@ test.describe('Mock tests', () => {
       await adminMockTestSelectors.optionField(admin, 'B').fill(question.options[1] as string);
       await adminMockTestSelectors.correctRadio(admin, question.correct).check();
       await adminMockTestSelectors.explanationField(admin).fill(question.explanation);
+      if (question === questions[0]) {
+        await adminMockTestSelectors
+          .figureInput(admin)
+          .setInputFiles({ name: 'graph.png', mimeType: 'image/png', buffer: FIGURE_PNG });
+        await expect(adminMockTestSelectors.figurePreview(admin)).toBeVisible();
+      }
       await adminMockTestSelectors.saveQuestionButton(admin).click();
       await expect(admin.getByRole('dialog')).toBeHidden();
     }
     await expect(adminMockTestSelectors.questionHeading(admin, 2)).toBeVisible();
+    await expectLoaded(adminMockTestSelectors.figure(admin, 1));
+    await expect(adminMockTestSelectors.figure(admin, 2)).toHaveCount(0);
 
     const [draft] = await db.query<{ id: string; status: string }>(
       'SELECT id, status FROM public.mock_tests WHERE title = $1',
@@ -187,6 +211,7 @@ test.describe('Mock tests', () => {
 
     expect(inProgress.questions).toHaveLength(2);
     expect(Object.keys(inProgress.questions[0]).sort()).toEqual([
+      'figure_path',
       'id',
       'marks',
       'options',
@@ -198,6 +223,7 @@ test.describe('Mock tests', () => {
     expect(JSON.stringify(inProgress)).not.toContain('explanation');
 
     await expect(takeMockTestSelectors.questionHeading(student, 1, 2)).toBeVisible();
+    await expectLoaded(adminMockTestSelectors.figure(student, 1));
     await takeMockTestSelectors.option(student, /4/).check(); // right
     await expect(student.getByText('Saved')).toBeVisible();
     await takeMockTestSelectors.nextButton(student).click();
@@ -217,6 +243,7 @@ test.describe('Mock tests', () => {
 
     // The result page shows the explanation once submitted (D-2).
     await expect(student.getByText('Explanation: Add them.')).toBeVisible();
+    await expectLoaded(adminMockTestSelectors.figure(student, 1));
 
     const [attempt] = await pollForRow(
       () =>

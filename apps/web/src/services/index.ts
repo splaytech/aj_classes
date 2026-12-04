@@ -190,6 +190,7 @@ export type {
   SignedUpUser,
   SignUpInfo,
   MockAdminQuestion,
+  MockFigureRef,
   MockQuestionInput,
   MockResult,
   MockCode,

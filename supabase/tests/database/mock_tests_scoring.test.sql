@@ -205,13 +205,13 @@ select is((select array_agg(column_name::text order by column_name) from informa
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_test_questions'
              and privilege_type = 'UPDATE'),
-  array['correct_option','explanation','marks','options','prompt'],
-  'case 1 (AC 7): authenticated may update on mock_test_questions exactly the old columns plus marks');
+  array['correct_option','explanation','figure_path','marks','options','prompt'],
+  'case 1 (AC 7): authenticated may update on mock_test_questions exactly the old columns plus marks (and figure_path, 20261206100000)');
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_test_questions'
              and privilege_type = 'INSERT'),
-  array['correct_option','explanation','marks','options','prompt','test_id'],
-  'case 1 (AC 7): authenticated may insert on mock_test_questions exactly the old columns plus marks');
+  array['correct_option','explanation','figure_path','marks','options','prompt','test_id'],
+  'case 1 (AC 7): authenticated may insert on mock_test_questions exactly the old columns plus marks (and figure_path, 20261206100000)');
 
 -- ===========================================================================
 -- Case 2: freeze (AC 3, 9)
@@ -315,7 +315,7 @@ select is(public.mock_test_open(pg_temp.tid(2))->'pass_mark', 'null'::jsonb,
 select pg_temp.take(1, array[0, 1, 2], false);
 select is(public.mock_test_open(pg_temp.tid(1))->>'status', 'in_progress', 'case 6 (AC 15): after Start the test is in progress');
 select is((select array_agg(k order by k) from jsonb_object_keys(public.mock_test_open(pg_temp.tid(1))->'questions'->0) k),
-  array['id','marks','options','position','prompt','selected_option'],
+  array['figure_path','id','marks','options','position','prompt','selected_option'],
   'case 6 (AC 10): in progress each question has marks and no key, explanation or marks_earned');
 select is((select array_agg((q->>'marks')::int order by (q->>'position')::int)
            from jsonb_array_elements(public.mock_test_open(pg_temp.tid(1))->'questions') q),
@@ -412,7 +412,7 @@ select pg_temp.legacy_attempt('00000000-0000-0000-0000-0000000000e7', 2, now() -
 -- Case 6, after submit (e1, TA).
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000e1');
 select is((select array_agg(k order by k) from jsonb_object_keys(public.mock_test_open(pg_temp.tid(1))->'questions'->0) k),
-  array['correct_option','explanation','id','marks','marks_earned','options','position','prompt','selected_option'],
+  array['correct_option','explanation','figure_path','id','marks','marks_earned','options','position','prompt','selected_option'],
   'case 6 (AC 15): once submitted a question also has correct_option, explanation and marks_earned');
 select is((select array_agg((q->>'marks_earned')::int order by (q->>'position')::int)
            from jsonb_array_elements(public.mock_test_open(pg_temp.tid(1))->'questions') q),

@@ -3,6 +3,7 @@
 // only calls it and names the problem when it refuses (design §3).
 
 import { toErrorKey } from './auth-errors';
+import { removeMockFigures, uploadMockFigure, withFigureUrls } from './mock-figures.service';
 import {
   MOCK_QUESTION_COLUMNS,
   toMockAdminQuestion,
@@ -117,7 +118,10 @@ export async function getMockTestForEdit(testId: string): Promise<Result<MockTes
       passMark: test.data.pass_mark,
       tags: toMockTags(test.data),
       needsCode: test.data.needs_code,
-      questions: (questions.data as MockQuestionRow[]).map(toMockAdminQuestion),
+      questions: await withFigureUrls(
+        supabase,
+        (questions.data as MockQuestionRow[]).map(toMockAdminQuestion),
+      ),
     });
   });
 }
@@ -184,6 +188,13 @@ export async function updateMockTestTags(testId: string, tags: MockTags): Promis
 export async function deleteMockTest(testId: string): Promise<Result> {
   return attempt(async () => {
     const supabase = await getSupabase();
+    // Read first: the questions, and with them the paths, go when the test goes.
+    const figures = await supabase
+      .from('mock_test_questions')
+      .select('figure_path')
+      .eq('test_id', testId)
+      .not('figure_path', 'is', null);
+    if (figures.error) return fail(toErrorKey(figures.error));
     const { data, error } = await supabase
       .from('mock_tests')
       .delete()
@@ -191,7 +202,12 @@ export async function deleteMockTest(testId: string): Promise<Result> {
       .select('id')
       .maybeSingle();
     if (error) return fail(toErrorKey(error));
-    return data ? succeed() : fail('notAllowed');
+    if (!data) return fail('notAllowed');
+    await removeMockFigures(
+      supabase,
+      figures.data.map((row) => row.figure_path as string),
+    );
+    return succeed();
   });
 }
 
@@ -238,7 +254,10 @@ export async function withdrawMockTest(testId: string): Promise<Result> {
   });
 }
 
-/** Adds a question (it goes last) or updates one. */
+/**
+ * Adds a question (it goes last) or updates one. A new figure is uploaded first; if the database
+ * then refuses the question, that file is removed again, and a replaced one goes only on success.
+ */
 export async function saveMockQuestion(input: MockQuestionInput): Promise<Result> {
   if (input.correctOption === null) return fail('invalidInput');
   const columns = {
@@ -248,24 +267,51 @@ export async function saveMockQuestion(input: MockQuestionInput): Promise<Result
     explanation: input.explanation.trim(),
     marks: input.marks,
   };
+  const { figureChange } = input;
 
   return attempt(async () => {
     const supabase = await getSupabase();
-    const { data, error } = input.id
-      ? await supabase
-          .from('mock_test_questions')
-          .update(columns)
-          .eq('id', input.id)
-          .select('id')
-          .maybeSingle()
-      : await supabase
-          .from('mock_test_questions')
-          .insert({ test_id: input.testId, ...columns })
-          .select('id')
-          .maybeSingle();
-    if (error) return fail(toErrorKey(error));
-    return data ? succeed() : fail('notAllowed');
+    if (figureChange === undefined) return writeMockQuestion(supabase, input, columns);
+
+    let newPath: string | null = null;
+    if (figureChange) {
+      newPath = await uploadMockFigure(supabase, input.testId, figureChange);
+      if (!newPath) return fail('figureNotSaved');
+    }
+    const saved = await writeMockQuestion(supabase, input, { ...columns, figure_path: newPath });
+    if (saved.ok) await removeMockFigures(supabase, [input.figurePath]);
+    // After a lost connection the question may have saved, so its file must stay.
+    else if (saved.error !== 'network') await removeMockFigures(supabase, [newPath]);
+    return saved;
   });
+}
+
+async function writeMockQuestion(
+  supabase: Awaited<ReturnType<typeof getSupabase>>,
+  input: MockQuestionInput,
+  columns: {
+    prompt: string;
+    options: string[];
+    correct_option: number;
+    explanation: string;
+    marks: number;
+    figure_path?: string | null;
+  },
+): Promise<Result> {
+  const { data, error } = input.id
+    ? await supabase
+        .from('mock_test_questions')
+        .update(columns)
+        .eq('id', input.id)
+        .select('id')
+        .maybeSingle()
+    : await supabase
+        .from('mock_test_questions')
+        .insert({ test_id: input.testId, ...columns })
+        .select('id')
+        .maybeSingle();
+  if (error) return fail(toErrorKey(error));
+  return data ? succeed() : fail('notAllowed');
 }
 
 export async function deleteMockQuestion(questionId: string): Promise<Result> {
@@ -275,10 +321,12 @@ export async function deleteMockQuestion(questionId: string): Promise<Result> {
       .from('mock_test_questions')
       .delete()
       .eq('id', questionId)
-      .select('id')
+      .select('id, figure_path')
       .maybeSingle();
     if (error) return fail(toErrorKey(error));
-    return data ? succeed() : fail('notAllowed');
+    if (!data) return fail('notAllowed');
+    await removeMockFigures(supabase, [data.figure_path]);
+    return succeed();
   });
 }
 
@@ -366,7 +414,8 @@ export async function getMyMockTest(testId: string): Promise<Result<MockTestView
     if (!supabase) return fail('notAllowed'); // the layout shows the refusal; no request goes out
     const { data, error } = await supabase.rpc('mock_test_open', { target: testId });
     if (error) return fail(toErrorKey(error));
-    return succeed(toMockTestView(data as unknown as MockOpenJson));
+    const view = toMockTestView(data as unknown as MockOpenJson);
+    return succeed({ ...view, questions: await withFigureUrls(supabase, view.questions) });
   });
 }
 

@@ -20,7 +20,7 @@ import Typography from '@mui/material/Typography';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { Ref } from 'react';
 
-import { MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
+import { MOCK_FIGURE, MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
 import { unansweredCount } from '@/lib/mock-tests';
 import { optionLetter } from '@/lib/questions';
 import { useAnswerAutosave } from '@/lib/use-answer-autosave';
@@ -30,6 +30,7 @@ import { saveMockAnswer, submitMockTest } from '@/services';
 import type { AnswerChange, MockTakeQuestion, MockTestView, Result } from '@/services';
 
 import { ConfirmDialog } from './ConfirmDialog';
+import { MockFigure } from './MockFigure';
 
 // Only a chosen option is ever saved; a written answer does not exist in a mock test.
 const NOT_AN_OPTION: Result = { ok: false, error: 'invalidInput' };
@@ -249,6 +250,11 @@ function TakeQuestion({
           >
             {question.prompt}
           </FormLabel>
+          {question.figure && (
+            <Box sx={{ mb: 2 }}>
+              <MockFigure url={question.figure.url} alt={MOCK_FIGURE.alt(number)} />
+            </Box>
+          )}
           <RadioGroup
             aria-labelledby={legendId}
             value={selected === null ? '' : String(selected)}
