@@ -701,6 +701,15 @@ export const USERS_PAGE = {
   reactivated: (name: string) => `${name} was reactivated.`,
   empty: 'No users or parents yet.',
   hint: "To link a user to their child, use Invite or link a parent on the student's page.",
+  deletionRequests: {
+    heading: 'Account deletion requests',
+    intro:
+      'Anyone with a portal account can ask. Check with them first, then delete within 30 days of the date they asked (steps: supabase/README.md).',
+    columns: { name: 'Name', email: 'E-mail', role: 'Role', asked: 'Asked on' },
+    empty: 'No one has asked to be deleted.',
+    unknown: "We couldn't load deletion requests.",
+    retry: 'Try again',
+  },
 } as const;
 
 export const INVITE_DIALOG = {
@@ -797,6 +806,7 @@ export const ACTIVITY_LABELS = {
   mock_codes_made: 'Made mock test codes',
   mock_code_used: 'Used a mock test code',
   mock_code_cancelled: 'Cancelled a mock test code',
+  account_deletion_requested: 'Asked to delete their account',
 } as const;
 
 export const ACTIVITY_PAGE = {

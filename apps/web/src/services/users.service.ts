@@ -1,12 +1,13 @@
-// Admin → Users (open sign-up, ADR-0011; 03 §7.2): people who signed up on the website, and the
-// sign-up switch. Deactivate and reactivate reuse staff.service setAccountActive.
+// Admin → Users (open sign-up, ADR-0011; 03 §7.2): people who signed up on the website, the
+// sign-up switch, and account deletion requests (from every role). Deactivate and reactivate reuse
+// staff.service setAccountActive.
 
 import { NO_CONSENTS, summariseConsents } from '@/lib/consents';
 
 import { toErrorKey } from './auth-errors';
 import { attempt, fail, succeed } from './result';
 import { getAdminClient } from './staff-client';
-import type { Result, SignedUpUser } from './types';
+import type { DeletionRequest, Result, SignedUpUser } from './types';
 
 type UserRow = {
   id: string;
@@ -47,6 +48,25 @@ export async function listUsers(): Promise<Result<SignedUpUser[]>> {
     const { data, error } = await supabase.rpc('admin_list_users');
     if (error) return fail(toErrorKey(error));
     return succeed((data as UserRow[]).map(toSignedUpUser));
+  });
+}
+
+/** Open "delete my account" requests, oldest first. */
+export async function listDeletionRequests(): Promise<Result<DeletionRequest[]>> {
+  return attempt(async () => {
+    const supabase = await getAdminClient();
+    if (!supabase) return fail('notAllowed');
+    const { data, error } = await supabase.rpc('admin_list_deletion_requests');
+    if (error) return fail(toErrorKey(error));
+    return succeed(
+      data.map((row) => ({
+        id: row.profile_id,
+        fullName: row.full_name,
+        email: row.email,
+        role: row.role,
+        requestedAt: row.requested_at,
+      })),
+    );
   });
 }
 

@@ -3,7 +3,13 @@ import { createRoutesStub } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PORTAL_ROUTES, USERS_PAGE } from '@/constants';
-import { getSignUpStatus, listUsers, setAccountActive, setSignUpOpen } from '@/services';
+import {
+  getSignUpStatus,
+  listDeletionRequests,
+  listUsers,
+  setAccountActive,
+  setSignUpOpen,
+} from '@/services';
 import type { SignedUpUser } from '@/services';
 import { setupUser } from '@/test/user';
 
@@ -11,6 +17,7 @@ import AdminUsersPage, { clientLoader } from './admin-users';
 
 vi.mock('@/services', () => ({
   getSignUpStatus: vi.fn(),
+  listDeletionRequests: vi.fn(),
   listUsers: vi.fn(),
   setAccountActive: vi.fn(),
   setSignUpOpen: vi.fn(),
@@ -48,6 +55,7 @@ function renderPage(users: SignedUpUser[], status: 'open' | 'busy' | 'closed' = 
 }
 
 beforeEach(() => {
+  vi.mocked(listDeletionRequests).mockReset().mockResolvedValue({ ok: true, data: [] });
   vi.mocked(setAccountActive).mockReset().mockResolvedValue({ ok: true, data: undefined });
   vi.mocked(setSignUpOpen).mockReset().mockResolvedValue({ ok: true, data: undefined });
 });
@@ -157,5 +165,45 @@ describe('Admin → Users (AC-31, AC-32, AC-48)', () => {
     vi.mocked(getSignUpStatus).mockReset();
     await clientLoader();
     expect(getSignUpStatus).not.toHaveBeenCalled();
+  });
+});
+
+describe('Admin → Users: account deletion requests (mobile app backend AC-7)', () => {
+  const words = USERS_PAGE.deletionRequests;
+
+  it('lists who asked, with their role and the date', async () => {
+    vi.mocked(listDeletionRequests).mockResolvedValue({
+      ok: true,
+      data: [
+        {
+          id: 'u9',
+          fullName: 'Pat Example',
+          email: 'pat@example.com',
+          role: 'parent',
+          requestedAt: '2026-12-04T01:00:00Z',
+        },
+      ],
+    });
+    renderPage([]);
+    const table = await screen.findByRole('table', { name: words.heading });
+    const [, row] = within(table).getAllByRole('row');
+    expect(row).toHaveTextContent('Pat Example');
+    expect(row).toHaveTextContent('pat@example.com');
+    expect(row).toHaveTextContent('Parent');
+    expect(row).toHaveTextContent('2026');
+    expect(screen.getByText(words.intro)).toBeInTheDocument();
+  });
+
+  it('says when no one has asked', async () => {
+    renderPage([]);
+    expect(await screen.findByText(words.empty)).toBeInTheDocument();
+  });
+
+  it("says they couldn't be loaded, rather than that no one asked, and keeps the page", async () => {
+    vi.mocked(listDeletionRequests).mockResolvedValue({ ok: false, error: 'network' });
+    renderPage([FINISHED]);
+    expect(await screen.findByText(words.unknown)).toBeInTheDocument();
+    expect(screen.queryByText(words.empty)).not.toBeInTheDocument();
+    expect(screen.getByRole('table', { name: USERS_PAGE.heading })).toBeInTheDocument();
   });
 });

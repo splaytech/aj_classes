@@ -34,7 +34,7 @@ export {
   startGoogleSignIn,
 } from './sign-up.service';
 export type { FinishSignUpInput, SignUpOptions } from './sign-up.service';
-export { listUsers, setSignUpOpen } from './users.service';
+export { listDeletionRequests, listUsers, setSignUpOpen } from './users.service';
 export { redeemInvite, signInWithInviteHop } from './invites.service';
 export { acceptCareTerms, getMyConsents, setMyConsents } from './consents.service';
 export {
@@ -187,6 +187,7 @@ export type {
   OnboardingInfo,
   OnboardingInput,
   ParentInviteOutcome,
+  DeletionRequest,
   SignedUpUser,
   SignUpInfo,
   MockAdminQuestion,
