@@ -8,8 +8,11 @@ questions etc so add this capability to add images of figure to each question as
 
 One optional figure per question, shown under the question text to admins, takers and on results.
 
-Left for later (not asked): figures on answer options or explanations, more than one figure per
-question, a typed description for screen readers, drawing or equation editors.
+Not wanted (Saurabh, 4 Dec 2026): figures in answers. Only an admin adds a figure, to the question,
+while setting the test; takers never upload anything.
+
+Left for later (not asked): more than one figure per question, a typed description for screen
+readers, drawing or equation editors.
 
 ## Stories and acceptance criteria
 
