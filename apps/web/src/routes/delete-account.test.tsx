@@ -32,11 +32,18 @@ describe('/delete-account (mobile app backend AC-9)', () => {
       (item) => item.heading === 'Closing an account and deleting information',
     );
     const page = ACCOUNT_DELETION.sections.map((section) => section.text).join(' ');
-    for (const promise of ['within 30 days', 'invoices for 5 years', 'media consent']) {
+    for (const promise of [
+      'within 30 days',
+      'invoices for 5 years',
+      'media consent',
+      'can still include an invited person’s email address and a child’s name',
+    ]) {
       expect(policy?.text).toContain(promise);
       expect(page).toContain(promise);
     }
     expect(policy?.link?.href).toBe(ROUTES.deleteAccount);
+    // The activity log keeps names and addresses, so neither page may say "only" the law's records.
+    expect(`${policy?.text} ${page}`).not.toContain('keep only');
   });
 
   it('is indexable by its own title and listed in the sitemap', () => {

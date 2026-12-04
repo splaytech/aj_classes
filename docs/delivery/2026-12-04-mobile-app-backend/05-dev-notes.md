@@ -10,8 +10,10 @@ Privacy Policy, "Where your information is stored", changed words in bold:
 
 > The check that you’re a person on our sign-in, sign-up and password pages **and when you sign in to the app**: Cloudflare Turnstile, on its global network.
 
-Privacy Policy, "Closing an account and deleting information": text unchanged, with a new link under
-it, **How to ask us to delete your account**.
+Privacy Policy, "Closing an account and deleting information": a new link under it, **How to ask us
+to delete your account**, and "We keep only what the law requires, such as invoices…" is replaced by:
+
+> We keep invoices for 5 years, as tax law requires, and the record of any media consent. Our log of changes to portal accounts is kept too, and its entries can still include an invited person’s email address and a child’s name. Other records are kept as described in How long we keep it.
 
 Page `/delete-account` (all new; `ACCOUNT_DELETION` in `content.constants.ts`):
 
@@ -25,7 +27,7 @@ Page `/delete-account` (all new; `ACCOUNT_DELETION` in `content.constants.ts`):
 > We do it within 30 days: we delete the portal account and, for a student, their work, marks, feedback and mock tests, and the matching records in our customer records system. Mock test answers and scores are deleted with any account. A parent’s account stays open unless they ask us to close it too.
 >
 > **What we keep**
-> We keep only what the law requires, such as invoices for 5 years, and the record of any media consent, for 7 years after the item stops being used. Copies in our providers’ backups are removed as those backups expire.
+> We keep invoices for 5 years, as tax law requires, and the record of any media consent, for 7 years after the item stops being used. Our log of changes to portal accounts is kept too, and its entries can still include an invited person’s email address and a child’s name. Copies in our providers’ backups are removed as those backups expire.
 
 ## Where the app statements come from
 Mobile repo `develop` at `81f5968`: `pubspec.yaml` (no advertising or analytics package),
@@ -34,8 +36,8 @@ Mobile repo `develop` at `81f5968`: `pubspec.yaml` (no advertising or analytics 
 `supabase_client_provider.dart` (the session is kept on the phone). Re-check at the release build.
 
 ## Checked
-- `pnpm install --frozen-lockfile`, format check, lint, typecheck, `pnpm test` and a production
-  build pass.
+- After rebasing onto local `develop` (289ceea): frozen install and `pnpm run check` pass
+  (`VITE_APP_ENV=staging`).
 - `/delete-account` and `/privacy` from the built files in headless Chrome: 375 and 1280 light,
   375 dark, no sideways scroll; every other host blocked.
 
@@ -45,4 +47,5 @@ Mobile repo `develop` at `81f5968`: `pubspec.yaml` (no advertising or analytics 
 - `pnpm test:functions` (`test-invite-redeem.mjs` now expects a no-Origin call to be handled) and
   the `index.ts` change itself in the edge runtime.
 - `pnpm db:types`: `database.types.ts` was edited by hand.
+- The consent export query in `supabase/README.md`: written from the migrations, never run.
 - Admin → Users in a real browser (unit tests only), the Playwright e2e specs and Lighthouse.

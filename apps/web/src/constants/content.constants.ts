@@ -498,7 +498,7 @@ export const PRIVACY: {
     {
       // December 2026 review: account closure. Draft for Saurabh's approval; needs an admin process.
       heading: 'Closing an account and deleting information',
-      text: 'Parents can ask us to close their own account or their child’s student account, and adults can ask for their own, by emailing hello@ajclasses.com.au. We do it within 30 days: we delete the portal account and, for a student, their work, marks, feedback and mock tests, and the matching records in our customer records system. A parent’s account stays open unless they ask us to close it too. We keep only what the law requires, such as invoices for 5 years, and the record of any media consent. Copies in our providers’ backups are removed as those backups expire.',
+      text: 'Parents can ask us to close their own account or their child’s student account, and adults can ask for their own, by emailing hello@ajclasses.com.au. We do it within 30 days: we delete the portal account and, for a student, their work, marks, feedback and mock tests, and the matching records in our customer records system. A parent’s account stays open unless they ask us to close it too. We keep invoices for 5 years, as tax law requires, and the record of any media consent. Our log of changes to portal accounts is kept too, and its entries can still include an invited person’s email address and a child’s name. Other records are kept as described in How long we keep it. Copies in our providers’ backups are removed as those backups expire.',
       link: { href: ROUTES.deleteAccount, label: 'How to ask us to delete your account' },
     },
     {
@@ -724,7 +724,7 @@ export const ACCOUNT_DELETION = {
     },
     {
       heading: 'What we keep',
-      text: 'We keep only what the law requires, such as invoices for 5 years, and the record of any media consent, for 7 years after the item stops being used. Copies in our providers’ backups are removed as those backups expire.',
+      text: 'We keep invoices for 5 years, as tax law requires, and the record of any media consent, for 7 years after the item stops being used. Our log of changes to portal accounts is kept too, and its entries can still include an invited person’s email address and a child’s name. Copies in our providers’ backups are removed as those backups expire.',
     },
   ],
   emailSubject: 'Delete my AJ Classes account',
