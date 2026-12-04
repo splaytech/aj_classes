@@ -1,7 +1,8 @@
 // invite-redeem (ADR-0010): the signed-out person on /portal/invite swaps their invite token for a
 // one-time Supabase recovery token, which the browser verifies straight away to sign in.
-// The gateway doesn't check a token (config.toml); only the site's origins may call, and each
-// address gets 10 claims per 15 minutes (counted in SQL).
+// The gateway doesn't check a token (config.toml); browsers may call only from the site's origins,
+// the mobile app calls with no origin (origin.ts), and each address gets 10 claims per 15 minutes
+// (counted in SQL).
 //   204 OPTIONS · 405 not POST · 403 other origin · 400 body not JSON
 //   200 { ok: true, data: { tokenHash } }
 //   200 { ok: false, code: 'invite_invalid' } for every refusal, byte for byte the same (AC 11)
@@ -12,6 +13,7 @@ import { serviceClient } from '../_shared/clients.ts';
 import { corsHeaders, isAllowedOrigin } from '../_shared/cors.ts';
 import { fail, respond, succeed } from '../_shared/responses.ts';
 
+import { mayRedeemFrom } from './origin.ts';
 import { logRedeemOutcome, redeemInvite } from './redeem.ts';
 import type { RecoveryLink, RedeemSteps } from './redeem.ts';
 
@@ -62,7 +64,7 @@ Deno.serve(async (request) => {
     return new Response(null, { status: 204, headers: corsHeaders(origin) });
   }
   if (request.method !== 'POST') return respond(fail('method_not_allowed'), origin, 405);
-  if (!isAllowedOrigin(origin)) return respond(fail('forbidden'), origin, 403);
+  if (!mayRedeemFrom(origin, isAllowedOrigin)) return respond(fail('forbidden'), origin, 403);
 
   let input: Record<string, unknown> | null;
   try {

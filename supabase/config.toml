@@ -500,7 +500,8 @@ verify_jwt = false
 verify_jwt = false
 
 # invite-redeem (ADR-0010): the person redeeming an invite is signed out, so the gateway doesn't
-# check a token; the function allows only the site's origins and rate-limits by address.
+# check a token; the function refuses other sites' origins (the mobile app sends none) and
+# rate-limits by address.
 [functions.invite-redeem]
 verify_jwt = false
 
