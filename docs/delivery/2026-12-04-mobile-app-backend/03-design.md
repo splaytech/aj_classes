@@ -30,7 +30,7 @@ As in the mobile repo's `contracts.md`. Data: `private.app_minimum_builds(platfo
 one integer from a table that holds nothing personal, and takes a text that is only compared.
 
 ## Files
-- `supabase/migrations/20261206100000_account_deletion_requests.sql`, `…100100_app_minimum_build.sql`
+- `supabase/migrations/20261207100000_account_deletion_requests.sql`, `…20261207100100_app_minimum_build.sql`
 - `supabase/functions/invite-redeem/{origin.ts,index.ts}`
 - `supabase/tests/database/{account_deletion,app_minimum_build}.test.sql`, the function pin in
   `open_sign_up_access.test.sql`, `scripts/test-invite-redeem.mjs`
@@ -50,16 +50,18 @@ one integer from a table that holds nothing personal, and takes a text that is o
    runbook says to confirm with the account holder first. A password-only staff session can file
    one too, for the same reason accepted.
 4. **Last admin.** A request doesn't touch the account, so the guard is only needed at R4.
-5. **After deletion** the request row cascades away and the Activity entry loses its names, so the
-   portal keeps no record that a request was met in time.
+5. **What survives deletion.** The request row cascades away and its Activity entry loses its
+   names. Other `audit_log` entries stay, and `details` keeps invited e-mail addresses and
+   children's names; nothing scrubs them (not built, on purpose). Both public pages say so.
+   Consent choices live on rows that deletion removes, so the runbook exports them first.
 6. **Web deployed before the migrations:** the Users page keeps working and says the requests
    couldn't be loaded.
 7. **Migrations first at release:** the app tolerates a missing B5 function (contract), not a
    missing B3 one.
 8. **Privacy wording runs ahead of the app** if the web ships before the app is published. Deploy
    it with, or just before, the first store release.
-9. **Fonts:** the app on `develop` downloads fonts from Google at run time (`google_fonts`). The
-   wording assumes they are bundled before release (parity US-0.2). Otherwise it is incomplete.
+9. **Fonts:** the wording assumes the app ships its fonts instead of downloading them from Google
+   (parity US-0.2). Being done in the app now (lead, 4 Dec 2026).
 10. **In-app deletion entry** is built by SP10. Neither public page mentions it yet; add then:
     "In the app you can also ask from Account → Delete my account."
 
