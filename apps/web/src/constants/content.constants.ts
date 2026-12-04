@@ -377,7 +377,19 @@ export const FOOTER = {
     'We work to keep this website accurate, but details such as class times and fees can change. Please check with us before you decide.',
 };
 
-export const PRIVACY = {
+type PrivacySection = {
+  heading: string;
+  text: string;
+  link?: { href: string; label: string };
+};
+
+export const PRIVACY: {
+  heading: string;
+  lastUpdated: string;
+  intro: string;
+  sections: PrivacySection[];
+  backHome: string;
+} = {
   heading: 'Privacy Policy',
   lastUpdated: 'Last updated: December 2026',
   intro:
@@ -412,7 +424,7 @@ export const PRIVACY = {
       // December 2026 review (APP 1.4, APP 8). Regions from configs.md: Supabase ap-southeast-2, Zoho
       // .com.au, Resend Tokyo. Draft for Saurabh's approval.
       heading: 'Where your information is stored',
-      text: 'Our database, sign-in and portal: Supabase, in Sydney, Australia. Customer records and invoices: Zoho CRM and Zoho Invoice, in Zoho’s Australian data centre. Sign-in and portal emails: Resend, a United States company, sending from Japan. Newsletter: Kit, in the United States. Enquiry form delivery: Web3Forms, outside Australia. Website hosting and visit statistics: Vercel, in the United States and its global network. The check that you’re a person on our sign-in, sign-up and password pages: Cloudflare Turnstile, on its global network. Online classes: Zoom, in the United States. Signed media releases: Google Forms and Google Sheets, in the United States. Health details, job applications and other emails you send us: our business email provider. Messages and videos you send us on WhatsApp: WhatsApp (Meta). Google sign-in: Google, in the United States. Videos and photos we publish: YouTube (Google), Instagram and Facebook (Meta), in the United States. The AI assistant we use to help edit videos: Anthropic, in the United States (see AI and automated decisions). Support staff of these providers may reach the information from other countries under their own security terms. We choose providers that protect data and limit their access to what they need to run their service.',
+      text: 'Our database, sign-in and portal: Supabase, in Sydney, Australia. Customer records and invoices: Zoho CRM and Zoho Invoice, in Zoho’s Australian data centre. Sign-in and portal emails: Resend, a United States company, sending from Japan. Newsletter: Kit, in the United States. Enquiry form delivery: Web3Forms, outside Australia. Website hosting and visit statistics: Vercel, in the United States and its global network. The check that you’re a person on our sign-in, sign-up and password pages and when you sign in to the app: Cloudflare Turnstile, on its global network. Online classes: Zoom, in the United States. Signed media releases: Google Forms and Google Sheets, in the United States. Health details, job applications and other emails you send us: our business email provider. Messages and videos you send us on WhatsApp: WhatsApp (Meta). Google sign-in: Google, in the United States. Videos and photos we publish: YouTube (Google), Instagram and Facebook (Meta), in the United States. The AI assistant we use to help edit videos: Anthropic, in the United States (see AI and automated decisions). Support staff of these providers may reach the information from other countries under their own security terms. We choose providers that protect data and limit their access to what they need to run their service.',
     },
     {
       // R3b review F19: family accounts. Wording for the owner to review.
@@ -424,6 +436,12 @@ export const PRIVACY = {
       // approved by Saurabh as written (mock-test-scoring ruling S-2).
       heading: 'Portal accounts',
       text: "Portal accounts are created by invitation from AJ Classes, or by parents and guardians signing up themselves when sign-up is open. When you sign up, we collect your name and email address, when you agreed to our Terms & Conditions and this policy, and whether you signed up with your email or with Google. When parents set up an invited account, we also keep when they agreed to our Terms, including the health and pick-up terms; for students, when they agreed to our student code of conduct. If you sign in with Google, Google gives us your name, your email address and a link to your Google profile picture. Our sign-in provider keeps these in your sign-in record; we use only your name and email address and never show the picture. A signed-up account that isn't linked to a student sees our latest news and can take our mock tests, and gets only account emails, such as confirming your address, password resets and security notices. For each account we keep your name, email address and sign-in times. For tutors and other staff we also keep a phone number, given at account setup or added later on My profile, and kept up to date by them or an admin. We use it to contact them about classes; only they and AJ Classes admins can see it, and it is never published. For students we also keep their classes and timetable, their assignment answers, marks, and tutor feedback and comments. A student's account is only created after a parent or guardian agrees, in the portal or on our enrolment form. Parents linked to a student can see that student's assignments, answers once handed in, marks, progress and tutor comments; they never see other students. If you take a mock test, we keep your answers and score until your account is deleted, and AJ Classes admins can see your name and score. Portal data is stored with Supabase (database and sign-in), our sign-in pages use Cloudflare Turnstile to check that you are a person, and Resend (a United States company, sending from Japan) sends our sign-in and portal emails; all of these may process data outside Australia. We never use portal information for marketing. We email you and your child (if they have their own account) when new work is set, the day before online work is due if it hasn't been handed in yet, and when work is marked and returned. These are service emails; you can turn each one off in Account → Notifications.",
+    },
+    {
+      // Mobile app backend B6: only what the app's code does (its pubspec, manifests and sign-in).
+      // Draft for Saurabh's approval; publish with the app's first store release.
+      heading: 'The AJ Classes app',
+      text: 'The AJ Classes app for iPhone and Android uses the same portal account and database as the portal on our website, so what this policy says about portal accounts applies to the app too, including for students under 18. To keep you signed in, the app keeps your sign-in session on your phone. If you turn on unlocking with your face, fingerprint or passcode, your phone does the check: the app is told only whether it passed, and never receives your face, fingerprint or passcode. When you sign in, the app shows the same Cloudflare Turnstile check as our website, which, like any web request, sends your IP address and details about your device to Cloudflare. The app has no advertising and no analytics, and it doesn’t ask for your location or contacts.',
     },
     {
       // Two boxes at setup (Saurabh, 3 Dec 2026, after Aspire Academics' one-box registration): the
@@ -481,6 +499,7 @@ export const PRIVACY = {
       // December 2026 review: account closure. Draft for Saurabh's approval; needs an admin process.
       heading: 'Closing an account and deleting information',
       text: 'Parents can ask us to close their own account or their child’s student account, and adults can ask for their own, by emailing hello@ajclasses.com.au. We do it within 30 days: we delete the portal account and, for a student, their work, marks, feedback and mock tests, and the matching records in our customer records system. A parent’s account stays open unless they ask us to close it too. We keep only what the law requires, such as invoices for 5 years, and the record of any media consent. Copies in our providers’ backups are removed as those backups expire.',
+      link: { href: ROUTES.deleteAccount, label: 'How to ask us to delete your account' },
     },
     {
       heading: 'Children',
@@ -687,3 +706,33 @@ export const HERO_SLIDES = {
 } as const;
 
 export type HeroSlide = (typeof HERO_SLIDES.slides)[number];
+
+// /delete-account (mobile app backend B3): the web page Google Play requires. Every promise here is
+// already in PRIVACY ("Closing an account and deleting information", "How long we keep it").
+export const ACCOUNT_DELETION = {
+  heading: 'Delete your AJ Classes account',
+  intro:
+    'This page is about the account you use to sign in to the AJ Classes portal and the AJ Classes app.',
+  sections: [
+    {
+      heading: 'How to ask',
+      text: 'Email us at the address below from the email address on your account, and ask us to delete the account. Parents can ask for their own account or their child’s student account, and adults can ask for their own.',
+    },
+    {
+      heading: 'What we delete, and when',
+      text: 'We do it within 30 days: we delete the portal account and, for a student, their work, marks, feedback and mock tests, and the matching records in our customer records system. Mock test answers and scores are deleted with any account. A parent’s account stays open unless they ask us to close it too.',
+    },
+    {
+      heading: 'What we keep',
+      text: 'We keep only what the law requires, such as invoices for 5 years, and the record of any media consent, for 7 years after the item stops being used. Copies in our providers’ backups are removed as those backups expire.',
+    },
+  ],
+  emailSubject: 'Delete my AJ Classes account',
+  privacyLink: 'Read our Privacy Policy',
+  backHome: '← Back to home',
+  errorBoundary: {
+    heading: 'Something went wrong',
+    text: 'We couldn’t show this page. Email hello@ajclasses.com.au to ask us to delete your account.',
+    backHome: 'Back to home',
+  },
+};

@@ -76,6 +76,14 @@ describe('Privacy Policy content', () => {
     expect(portal?.text).toContain('when they agreed to our student code of conduct');
   });
 
+  it('covers the app without claiming more than its code does (mobile app backend AC-13)', () => {
+    const app = PRIVACY.sections.find((item) => item.heading === 'The AJ Classes app');
+    expect(app?.text).toContain('including for students under 18');
+    expect(app?.text).toContain('never receives your face, fingerprint or passcode');
+    expect(app?.text).toContain('Cloudflare Turnstile');
+    expect(app?.text).toContain('no advertising and no analytics');
+  });
+
   it('has each section once (merges have duplicated sections before)', () => {
     const headings = PRIVACY.sections.map((section) => section.heading);
     expect(new Set(headings).size).toBe(headings.length);

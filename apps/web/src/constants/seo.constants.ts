@@ -15,6 +15,10 @@ export const SEO = {
     title: 'Terms & Conditions | AJ Classes',
     description: 'The terms for using an AJ Classes portal account.',
   },
+  deleteAccount: {
+    title: 'Delete your account | AJ Classes',
+    description: 'How to ask AJ Classes to delete your portal and app account, and what is kept.',
+  },
   subscribed: {
     title: 'Subscribed | AJ Classes',
     description: 'Thanks for subscribing to the AJ Classes weekly update.',

@@ -14,6 +14,7 @@ export default {
     ROUTES.home,
     ROUTES.privacy,
     ROUTES.terms,
+    ROUTES.deleteAccount,
     ROUTES.careers,
     ...PROGRAMME_PATHS, // includes VCE
     ROUTES.resources,
