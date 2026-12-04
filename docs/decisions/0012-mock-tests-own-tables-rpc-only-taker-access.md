@@ -85,3 +85,11 @@ Source: `docs/delivery/2026-12-03-mock-test-codes/00-decisions.md`, migration `2
 6. **L-6 closed.** `mock_submit` refuses an attempt with no answer (`mock_no_answers`), so the key is never returned for a blank paper. A repeat submit still returns the stored result.
 7. **Answers wait for the closing date** (`20261205100000`). `mock_test_open` returns `correct_option`, `explanation` and `marks_earned` only when the caller has submitted and the test has no closing date or it has passed, and says so with `answers_held`. Score, percentage and passed still return on submit.
 
+
+## Amendment 6 (2026-12-04): a figure on a question
+
+Source: `docs/delivery/2026-12-04-mock-test-figures/00-design.md`, migration `20261206100000_mock_test_figures.sql`.
+
+1. **One optional file per question** in the private bucket `mock-figures` (PNG, JPEG or WebP, 2 MB), at `{test id}/{random uuid}.{ext}`, recorded in `mock_test_questions.figure_path`. No metadata table (unlike ADR-0003).
+2. **Takers' one exception to decision 3.** A taker reads the file straight from Storage, under a policy that calls `private.can_see_mock_figure`, which mirrors when `mock_test_open` returns the question.
+3. **Freeze.** The question trigger already refuses a changed path on a released test; the storage delete policy refuses removing a file a released test uses, and there is no update policy.
