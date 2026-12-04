@@ -626,14 +626,16 @@ describe('question figures', () => {
     expect(argsOf('remove')).toEqual([[argsOf('upload')[0]]]);
   });
 
-  it('keeps both files when the connection drops, since the question may have saved', async () => {
-    reply(null, { message: 'TypeError: Failed to fetch' });
-    expect(await saveMockQuestion({ ...input, figureChange: picture })).toEqual({
-      ok: false,
-      error: 'network',
-    });
-    expect(argsOf('remove')).toEqual([]);
-  });
+  it.each(['TypeError: Failed to fetch', 'Bad gateway'])(
+    'keeps both files after "%s", since the question may have saved',
+    async (message) => {
+      reply(null, { message });
+      expect(await saveMockQuestion({ ...input, figureChange: picture })).toMatchObject({
+        ok: false,
+      });
+      expect(argsOf('remove')).toEqual([]);
+    },
+  );
 
   it('removes the file of a deleted question', async () => {
     reply({ id: 'q1', figure_path: 't1/old.png' });

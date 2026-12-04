@@ -254,6 +254,15 @@ export async function withdrawMockTest(testId: string): Promise<Result> {
   });
 }
 
+/** Errors that mean the database turned the write down, so nothing was saved. */
+const REFUSALS: ErrorKey[] = [
+  'invalidInput',
+  'mockReleased',
+  'mockTooManyQuestions',
+  'notAllowed',
+  'notFound',
+];
+
 /**
  * Adds a question (it goes last) or updates one. A new figure is uploaded first; if the database
  * then refuses the question, that file is removed again, and a replaced one goes only on success.
@@ -280,8 +289,9 @@ export async function saveMockQuestion(input: MockQuestionInput): Promise<Result
     }
     const saved = await writeMockQuestion(supabase, input, { ...columns, figure_path: newPath });
     if (saved.ok) await removeMockFigures(supabase, [input.figurePath]);
-    // After a lost connection the question may have saved, so its file must stay.
-    else if (saved.error !== 'network') await removeMockFigures(supabase, [newPath]);
+    // Only a clear refusal proves the question didn't save. After a lost connection or a gateway
+    // error it may have, and its file must stay.
+    else if (REFUSALS.includes(saved.error)) await removeMockFigures(supabase, [newPath]);
     return saved;
   });
 }

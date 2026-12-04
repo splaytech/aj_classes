@@ -18,7 +18,8 @@ question, a typed description for screen readers, drawing or equation editors.
 2. A preview shows before saving. "Remove figure" takes it away; choosing another replaces it.
 3. A question saved without a figure behaves exactly as today.
 4. A wrong type, an oversized or an unreadable file shows a plain message and nothing is uploaded.
-5. The question list shows the figure. A released test is read-only, figure included.
+5. The question list shows the figure. A released test is read-only, figure included. (Taking a
+   test back to draft, allowed while nobody has submitted, makes it editable again, as before.)
 
 **F2. A taker sees the figure.**
 1. Under the question text while taking the test, and on the result page.
@@ -28,6 +29,7 @@ question, a typed description for screen readers, drawing or equation editors.
 **F3. Only people who may see the question may see the figure.**
 Admins always. A taker only once they have started that released test, and after it closes only if
 they submitted. Visitors, tutors, people who haven't started, and people without a code never.
+This governs who can get a new link; a link already given works until it expires (gap 8).
 
 ## Design
 
@@ -80,7 +82,7 @@ change (figures are exam material, not personal information).
 | 5 | Phone photos of a textbook are large and carry location data | Browser re-encode and resize |
 | 6 | Signed URL expires during a long sitting | 6 hours; a failed load says "reload" |
 | 7 | Replaced or deleted figures leave files behind | Removed after the row change; a failed removal only wastes space |
-| 8 | A signed URL can be passed to someone else while it lasts | Accepted: the same person could send a screenshot |
+| 8 | A link already given works for up to 6 hours, even after the test closes or is withdrawn or the account is switched off, and can be passed on | Proposed accept (review finding 1), awaiting Saurabh: only someone who could see the figure gets a link, and they could send a screenshot. The alternative is downloading each figure with the sign-in on every view |
 | 9 | Screen readers only hear "Figure for question N" | Accepted for now; a typed description is listed under later |
 | 10 | Supabase Free has no backups, files included | Keep the original images |
 | 11 | Figures copied from books or past papers may be someone else's copyright | Saurabh's call; told in the hand-over |
