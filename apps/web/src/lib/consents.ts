@@ -2,7 +2,7 @@
 // means no. Only parents have them (a minor can't agree to publicity).
 
 import { ACTIVITY_PAGE, CONSENT_CHOICES, CONSENT_KINDS } from '@/constants';
-import type { AppRole, ConsentKind } from '@/constants';
+import type { AppRole, ConsentKind, ConsentSummary } from '@/constants';
 import type { Consents } from '@/services';
 
 /** Nothing agreed: the starting value, and what everyone but parents sends. */
@@ -76,4 +76,19 @@ export function describeConsentChoices(details: Record<string, unknown>): string
       return `${CONSENT_CHOICES.short[kind]}: ${answer}`;
     })
     .join(ACTIVITY_PAGE.listSeparator);
+}
+
+/**
+ * One answer for the Students list: did the parent tick the Terms box, and the optional media box
+ * (results and testimonial video)? A parent can later change the two media choices apart in Account
+ * → Your choices, hence "some".
+ */
+export function summariseConsents(
+  termsAcceptedAt: string | null,
+  consents: Consents,
+): ConsentSummary {
+  if (termsAcceptedAt === null) return 'notAgreed';
+  if (consents.resultsPublicity && consents.videoPublicity) return 'termsAndMedia';
+  if (consents.resultsPublicity || consents.videoPublicity) return 'termsSomeMedia';
+  return 'termsOnly';
 }

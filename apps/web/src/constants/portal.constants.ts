@@ -225,6 +225,9 @@ export const CONSENT_KINDS = [
 ] as const;
 export type ConsentKind = (typeof CONSENT_KINDS)[number];
 
+/** What the Students list says about a parent's Terms and media boxes (summariseConsents). */
+export type ConsentSummary = 'notAgreed' | 'termsOnly' | 'termsSomeMedia' | 'termsAndMedia';
+
 export const CONSENT_CHOICES = {
   /** What each choice is about, shown above its wording in Account → Your choices. */
   titles: {
@@ -1015,8 +1018,17 @@ export const STUDENTS_PAGE = {
     classes: 'Classes',
     account: 'Account',
     parents: 'Parents',
+    consents: 'Parent consents',
     status: 'Status',
   },
+  noParents: '–',
+  consent: {
+    notAgreed: 'Not agreed yet',
+    termsOnly: 'Terms only',
+    termsSomeMedia: 'Terms, some media',
+    termsAndMedia: 'Terms and media',
+  } satisfies Record<ConsentSummary, string>,
+  parentConsent: (name: string, answer: string) => `${name}: ${answer}`,
   edit: 'Edit',
   archive: 'Archive',
   restore: 'Restore',

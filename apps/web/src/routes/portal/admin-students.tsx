@@ -17,6 +17,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { Link as RouterLink, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
 import type { ClientLoaderFunctionArgs } from 'react-router';
@@ -127,6 +128,7 @@ export default function AdminStudentsPage() {
               <TableCell>{STUDENTS_PAGE.columns.classes}</TableCell>
               <TableCell>{STUDENTS_PAGE.columns.account}</TableCell>
               <TableCell align="right">{STUDENTS_PAGE.columns.parents}</TableCell>
+              <TableCell>{STUDENTS_PAGE.columns.consents}</TableCell>
               <TableCell>{STUDENTS_PAGE.columns.status}</TableCell>
               <TableCell />
             </TableRow>
@@ -165,6 +167,24 @@ export default function AdminStudentsPage() {
                 </TableCell>
                 <TableCell align="right">{student.parentCount}</TableCell>
                 <TableCell>
+                  {student.parents.length === 0 ? (
+                    STUDENTS_PAGE.noParents
+                  ) : (
+                    <Stack component="ul" spacing={0.5} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+                      {student.parents.map((parent) => (
+                        <li key={parent.id}>
+                          <Typography variant="body2">
+                            {STUDENTS_PAGE.parentConsent(
+                              parent.name,
+                              STUDENTS_PAGE.consent[parent.consent],
+                            )}
+                          </Typography>
+                        </li>
+                      ))}
+                    </Stack>
+                  )}
+                </TableCell>
+                <TableCell>
                   <Chip
                     size="small"
                     variant="outlined"
@@ -190,7 +210,7 @@ export default function AdminStudentsPage() {
             ))}
             {rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7}>{STUDENTS_PAGE.empty}</TableCell>
+                <TableCell colSpan={8}>{STUDENTS_PAGE.empty}</TableCell>
               </TableRow>
             )}
           </TableBody>
