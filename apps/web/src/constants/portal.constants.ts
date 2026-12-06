@@ -640,10 +640,18 @@ export const STAFF_PAGE = {
 } as const;
 
 // Admin → Users (open sign-up, 03 §7.8): people who signed up on the website, and the switch.
+/** What the admin lists say a person ticked (summariseConsents). */
+export const CONSENT_SUMMARY_LABELS = {
+  notAgreed: 'Not agreed yet',
+  termsOnly: 'Terms only',
+  termsSomeMedia: 'Terms, some media',
+  termsAndMedia: 'Terms and media',
+} satisfies Record<ConsentSummary, string>;
+
 export const USERS_PAGE = {
   heading: 'Users',
   intro:
-    'People who signed up on the website. They see only the latest news until you link them to a student.',
+    'People who signed up on the website, and parents. Website sign-ups see only the latest news until you link them to a student.',
   switch: {
     heading: 'Sign-up',
     open: 'Sign-up is open',
@@ -666,13 +674,17 @@ export const USERS_PAGE = {
   columns: {
     name: 'Name',
     email: 'E-mail',
+    role: 'Role',
     signedUp: 'Signed up',
     how: 'How',
     finished: 'Finished',
+    consents: 'Consents',
     status: 'Status',
     action: 'Action',
   },
   signedUpOn: (date: string) => `Signed up ${date}`,
+  roles: { user: 'User', parent: 'Parent' },
+  consent: CONSENT_SUMMARY_LABELS,
   how: { email: 'E-mail', google: 'Google' },
   finished: { yes: 'Finished', no: 'Not finished' },
   deactivate: 'Deactivate',
@@ -687,7 +699,7 @@ export const USERS_PAGE = {
   },
   deactivated: (name: string) => `${name} was deactivated.`,
   reactivated: (name: string) => `${name} was reactivated.`,
-  empty: 'No one has signed up yet.',
+  empty: 'No users or parents yet.',
   hint: "To link a user to their child, use Invite or link a parent on the student's page.",
 } as const;
 
@@ -1022,12 +1034,7 @@ export const STUDENTS_PAGE = {
     status: 'Status',
   },
   noParents: '–',
-  consent: {
-    notAgreed: 'Not agreed yet',
-    termsOnly: 'Terms only',
-    termsSomeMedia: 'Terms, some media',
-    termsAndMedia: 'Terms and media',
-  } satisfies Record<ConsentSummary, string>,
+  consent: CONSENT_SUMMARY_LABELS,
   parentConsent: (name: string, answer: string) => `${name}: ${answer}`,
   edit: 'Edit',
   archive: 'Archive',

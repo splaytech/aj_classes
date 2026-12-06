@@ -122,9 +122,11 @@ export default function AdminUsersPage() {
             <TableRow>
               <TableCell>{USERS_PAGE.columns.name}</TableCell>
               <TableCell>{USERS_PAGE.columns.email}</TableCell>
+              <TableCell>{USERS_PAGE.columns.role}</TableCell>
               <TableCell>{USERS_PAGE.columns.signedUp}</TableCell>
               <TableCell>{USERS_PAGE.columns.how}</TableCell>
               <TableCell>{USERS_PAGE.columns.finished}</TableCell>
+              <TableCell>{USERS_PAGE.columns.consents}</TableCell>
               <TableCell>{USERS_PAGE.columns.status}</TableCell>
               <TableCell>{USERS_PAGE.columns.action}</TableCell>
             </TableRow>
@@ -134,6 +136,7 @@ export default function AdminUsersPage() {
               <TableRow key={user.id} hover>
                 <TableCell sx={{ fontWeight: 700 }}>{user.fullName || user.email}</TableCell>
                 <TableCell>{user.email}</TableCell>
+                <TableCell>{USERS_PAGE.roles[user.role]}</TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
                   {USERS_PAGE.signedUpOn(formatDate(user.signedUpAt))}
                 </TableCell>
@@ -141,6 +144,7 @@ export default function AdminUsersPage() {
                 <TableCell>
                   {user.finished ? USERS_PAGE.finished.yes : USERS_PAGE.finished.no}
                 </TableCell>
+                <TableCell>{USERS_PAGE.consent[user.consent]}</TableCell>
                 <TableCell>
                   <AccountStatusChip status={user.isActive ? 'active' : 'deactivated'} />
                 </TableCell>
@@ -153,7 +157,7 @@ export default function AdminUsersPage() {
             ))}
             {users.data.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7}>{USERS_PAGE.empty}</TableCell>
+                <TableCell colSpan={9}>{USERS_PAGE.empty}</TableCell>
               </TableRow>
             )}
           </TableBody>

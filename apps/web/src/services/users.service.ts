@@ -1,6 +1,8 @@
 // Admin → Users (open sign-up, ADR-0011; 03 §7.2): people who signed up on the website, and the
 // sign-up switch. Deactivate and reactivate reuse staff.service setAccountActive.
 
+import { NO_CONSENTS, summariseConsents } from '@/lib/consents';
+
 import { toErrorKey } from './auth-errors';
 import { attempt, fail, succeed } from './result';
 import { getAdminClient } from './staff-client';
@@ -14,6 +16,10 @@ type UserRow = {
   signed_up_with: string;
   finished: boolean;
   is_active: boolean;
+  role: string;
+  terms_accepted_at: string | null;
+  results_publicity_consent_at: string | null;
+  video_publicity_consent_at: string | null;
 };
 
 function toSignedUpUser(row: UserRow): SignedUpUser {
@@ -25,6 +31,12 @@ function toSignedUpUser(row: UserRow): SignedUpUser {
     signedUpWith: row.signed_up_with === 'google' ? 'google' : 'email',
     finished: row.finished,
     isActive: row.is_active,
+    role: row.role === 'parent' ? 'parent' : 'user',
+    consent: summariseConsents(row.terms_accepted_at, {
+      ...NO_CONSENTS,
+      resultsPublicity: row.results_publicity_consent_at !== null,
+      videoPublicity: row.video_publicity_consent_at !== null,
+    }),
   };
 }
 

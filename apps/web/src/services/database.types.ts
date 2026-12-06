@@ -1043,8 +1043,12 @@ export type Database = {
           full_name: string;
           id: string;
           is_active: boolean;
+          results_publicity_consent_at: string;
+          role: string;
           signed_up_at: string;
           signed_up_with: string;
+          terms_accepted_at: string;
+          video_publicity_consent_at: string;
         }[];
       };
       admin_log: {
