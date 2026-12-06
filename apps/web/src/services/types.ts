@@ -4,6 +4,7 @@ import type {
   AppRole,
   AgreementKind,
   ConsentKind,
+  ConsentSummary,
   ConsentSource,
   CrmStatus,
   DELIVERIES,
@@ -291,6 +292,8 @@ export type RosterStudent = StudentSummary & {
   classes: { id: string; name: string }[];
   account: Pick<FamilyAccount, 'isActive' | 'invitedAt' | 'joinedAt'> | null;
   parentCount: number;
+  /** Each linked parent and what they agreed to, for the Students list. */
+  parents: { name: string; consent: ConsentSummary }[];
 };
 
 export type ClassDetail = ClassSummary & {

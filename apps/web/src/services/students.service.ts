@@ -1,6 +1,9 @@
 // Student roster for admins (R3a stories AS3–AS4). Name and year level only (review H10); since
 // R3b also each student's account status and number of parents (FA4).
 
+import { CONSENT_COLUMNS, consentsFromColumns, summariseConsents } from '@/lib/consents';
+import type { ConsentColumns } from '@/lib/consents';
+
 import { toErrorKey } from './auth-errors';
 import { toStudentSummary } from './classes.service';
 import type { StudentRow } from './classes.service';
@@ -11,13 +14,19 @@ import type { Result, RosterStudent, StudentInput } from './types';
 type RosterRow = StudentRow & {
   enrolments: { class: { id: string; name: string } | null }[];
   account: { is_active: boolean; invited_at: string | null; joined_at: string | null } | null;
-  student_guardians: { count: number }[];
+  student_guardians: { parent: GuardianRow | null }[];
+};
+
+type GuardianRow = ConsentColumns & {
+  full_name: string;
+  email: string;
+  terms_accepted_at: string | null;
 };
 
 const ROSTER_COLUMNS = `id, full_name, year_level, is_active,
   enrolments(class:classes(id, name)),
   account:profiles!students_profile_id_fkey(is_active, invited_at, joined_at),
-  student_guardians(count)`;
+  student_guardians(parent:profiles(full_name, email, terms_accepted_at, ${CONSENT_COLUMNS}))`;
 
 export async function listStudents(includeArchived: boolean): Promise<Result<RosterStudent[]>> {
   return attempt(async () => {
@@ -39,7 +48,17 @@ export async function listStudents(includeArchived: boolean): Promise<Result<Ros
           invitedAt: row.account.invited_at,
           joinedAt: row.account.joined_at,
         },
-        parentCount: row.student_guardians[0]?.count ?? 0,
+        parentCount: row.student_guardians.length,
+        parents: row.student_guardians.flatMap(({ parent }) =>
+          parent
+            ? [
+                {
+                  name: parent.full_name || parent.email,
+                  consent: summariseConsents(parent.terms_accepted_at, consentsFromColumns(parent)),
+                },
+              ]
+            : [],
+        ),
       })),
     );
   });
