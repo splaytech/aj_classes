@@ -24,6 +24,8 @@ const FINISHED: SignedUpUser = {
   signedUpWith: 'email',
   finished: true,
   isActive: true,
+  role: 'user',
+  consent: 'termsOnly',
 };
 const GOOGLE_UNFINISHED: SignedUpUser = {
   ...FINISHED,
@@ -33,6 +35,7 @@ const GOOGLE_UNFINISHED: SignedUpUser = {
   signedUpWith: 'google',
   finished: false,
   isActive: false,
+  consent: 'notAgreed',
 };
 
 function renderPage(users: SignedUpUser[], status: 'open' | 'busy' | 'closed' = 'open') {
@@ -61,15 +64,28 @@ describe('Admin → Users (AC-31, AC-32, AC-48)', () => {
     expect(first).toHaveTextContent(USERS_PAGE.how.email);
     expect(first).toHaveTextContent(USERS_PAGE.finished.yes);
     expect(first).toHaveTextContent('Active');
+    expect(first).toHaveTextContent(USERS_PAGE.roles.user);
+    expect(first).toHaveTextContent(USERS_PAGE.consent.termsOnly);
     expect(first).toHaveTextContent(/^.*Signed up \d/);
     expect(second).toHaveTextContent(USERS_PAGE.how.google);
     expect(second).toHaveTextContent(USERS_PAGE.finished.no);
     expect(second).toHaveTextContent('Deactivated');
+    expect(second).toHaveTextContent(USERS_PAGE.consent.notAgreed);
     expect(
       within(second!).getByRole('button', { name: USERS_PAGE.reactivate }),
     ).toBeInTheDocument();
     expect(screen.getByText(USERS_PAGE.intro)).toBeInTheDocument();
     expect(screen.getByText(USERS_PAGE.hint)).toBeInTheDocument();
+  });
+
+  it('lists parents too, with what they agreed to', async () => {
+    renderPage([
+      { ...FINISHED, id: 'p1', fullName: 'Lin Chen', role: 'parent', consent: 'termsAndMedia' },
+    ]);
+    const table = await screen.findByRole('table', { name: USERS_PAGE.heading });
+    const [, row] = within(table).getAllByRole('row');
+    expect(row).toHaveTextContent(USERS_PAGE.roles.parent);
+    expect(row).toHaveTextContent(USERS_PAGE.consent.termsAndMedia);
   });
 
   it('says when no one has signed up yet', async () => {

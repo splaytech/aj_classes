@@ -72,6 +72,10 @@ export type SignedUpUser = {
   signedUpWith: 'email' | 'google';
   finished: boolean;
   isActive: boolean;
+  /** Website sign-ups are 'user'; once linked to a student they are 'parent', as invited ones are. */
+  role: 'user' | 'parent';
+  /** What they ticked: the Terms box and, for parents, the optional media box. */
+  consent: ConsentSummary;
 };
 
 /** The setup form's answers. phone: staff only. yearLevel: students only ('other' = not at school). */
