@@ -48,6 +48,7 @@ export const PORTAL_ERRORS = {
   authenticatorNameTaken: 'You already have an authenticator with that name. Choose another.',
   notSaved: "Your changes weren't saved. Please try again.",
   photoNotSaved: "Your photo couldn't be saved. Please try again.",
+  figureNotSaved: "The figure couldn't be uploaded. Please try again.",
   network: "We couldn't reach the server. Check your connection and try again.",
   notFound: "We couldn't find that. It may have been removed, or you may not have access.",
   notAllowed: "You don't have permission to do that.",
@@ -96,6 +97,18 @@ export const PORTAL_ERRORS = {
   mockTagSubject: 'That subject isn’t on the list. Please choose another.',
   mockTagStream: 'That stream isn’t on the list. Please choose another.',
   mockTagYears: MOCK_VALIDATION.tagYears,
+  // Mock test codes (docs/delivery/2026-12-03-mock-test-codes)
+  mockLocked: 'This mock test needs a code. Enter your code to unlock it.',
+  mockNoAnswers: 'Answer at least one question before you submit.',
+  mockNoCodeNeeded:
+    'This mock test doesn’t need a code. Turn on “Needs a code” in Edit details first.',
+  mockClosed: 'This mock test has closed.',
+  mockCodeUsed: 'This code has already been used, so it can’t be cancelled.',
+  mockCodeUnknown: 'We don’t recognise that code. Check it and try again.',
+  mockCodeOtherTest: 'That code is for a different mock test.',
+  mockCodeTaken: 'That code has already been used.',
+  mockCodeCancelled: 'That code has been cancelled.',
+  mockCodeTooManyTries: 'Too many wrong codes. Please wait 15 minutes and try again.',
   answerTooLong: 'That answer is too long. Please shorten it.',
   notOnline: 'This assignment is handed in on paper.',
   // Setup form (invite-onboarding design)

@@ -23,6 +23,7 @@ import { saveMockQuestion } from '@/services';
 import type { MockAdminQuestion } from '@/services';
 
 import { FormDialog } from './FormDialog';
+import { MockFigureField } from './MockFigureField';
 
 const NEW_OPTIONS = ['', ''];
 
@@ -55,6 +56,7 @@ export function MockQuestionDialog({
   );
   const [marksText, setMarksText] = useState(String(existing?.marks ?? 1));
   const [explanation, setExplanation] = useState(existing?.explanation ?? '');
+  const [figureChange, setFigureChange] = useState<Blob | null | undefined>(undefined);
   const [errors, setErrors] = useState<MockQuestionErrors>({});
   const action = usePortalAction();
 
@@ -84,6 +86,8 @@ export function MockQuestionDialog({
       correctOption,
       explanation,
       marks: wholeNumberFromText(marksText),
+      figurePath: existing?.figure?.path,
+      figureChange,
     };
     const found = validateMockQuestion(input);
     setErrors(found);
@@ -114,6 +118,8 @@ export function MockQuestionDialog({
         minRows={3}
         required
       />
+
+      <MockFigureField saved={existing?.figure} change={figureChange} onChange={setFigureChange} />
 
       <FormControl error={Boolean(errors.options || errors.correctOption)} component="fieldset">
         <FormLabel component="legend">{MOCK_QUESTION_DIALOG.optionsLegend}</FormLabel>

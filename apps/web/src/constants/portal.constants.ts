@@ -225,6 +225,9 @@ export const CONSENT_KINDS = [
 ] as const;
 export type ConsentKind = (typeof CONSENT_KINDS)[number];
 
+/** What the Students list says about a parent's Terms and media boxes (summariseConsents). */
+export type ConsentSummary = 'notAgreed' | 'termsOnly' | 'termsSomeMedia' | 'termsAndMedia';
+
 export const CONSENT_CHOICES = {
   /** What each choice is about, shown above its wording in Account → Your choices. */
   titles: {
@@ -637,10 +640,18 @@ export const STAFF_PAGE = {
 } as const;
 
 // Admin → Users (open sign-up, 03 §7.8): people who signed up on the website, and the switch.
+/** What the admin lists say a person ticked (summariseConsents). */
+export const CONSENT_SUMMARY_LABELS = {
+  notAgreed: 'Not agreed yet',
+  termsOnly: 'Terms only',
+  termsSomeMedia: 'Terms, some media',
+  termsAndMedia: 'Terms and media',
+} satisfies Record<ConsentSummary, string>;
+
 export const USERS_PAGE = {
   heading: 'Users',
   intro:
-    'People who signed up on the website. They see only the latest news until you link them to a student.',
+    'People who signed up on the website, and parents. Website sign-ups see only the latest news until you link them to a student.',
   switch: {
     heading: 'Sign-up',
     open: 'Sign-up is open',
@@ -663,13 +674,17 @@ export const USERS_PAGE = {
   columns: {
     name: 'Name',
     email: 'E-mail',
+    role: 'Role',
     signedUp: 'Signed up',
     how: 'How',
     finished: 'Finished',
+    consents: 'Consents',
     status: 'Status',
     action: 'Action',
   },
   signedUpOn: (date: string) => `Signed up ${date}`,
+  roles: { user: 'User', parent: 'Parent' },
+  consent: CONSENT_SUMMARY_LABELS,
   how: { email: 'E-mail', google: 'Google' },
   finished: { yes: 'Finished', no: 'Not finished' },
   deactivate: 'Deactivate',
@@ -684,7 +699,7 @@ export const USERS_PAGE = {
   },
   deactivated: (name: string) => `${name} was deactivated.`,
   reactivated: (name: string) => `${name} was reactivated.`,
-  empty: 'No one has signed up yet.',
+  empty: 'No users or parents yet.',
   hint: "To link a user to their child, use Invite or link a parent on the student's page.",
 } as const;
 
@@ -779,6 +794,9 @@ export const ACTIVITY_LABELS = {
   care_terms_accepted: 'Agreed to the care terms',
   sign_up_opened: 'Opened sign-up',
   sign_up_closed: 'Closed sign-up',
+  mock_codes_made: 'Made mock test codes',
+  mock_code_used: 'Used a mock test code',
+  mock_code_cancelled: 'Cancelled a mock test code',
 } as const;
 
 export const ACTIVITY_PAGE = {
@@ -789,6 +807,9 @@ export const ACTIVITY_PAGE = {
   roleChange: (from: string, to: string) => `${from} → ${to}`,
   fields: (fields: string) => `Fields: ${fields}`,
   student: (name: string) => `Student: ${name}`,
+  mockCodes: (title: string, count: number) =>
+    `${title}: ${count === 1 ? '1 code' : `${count} codes`}`,
+  mockCode: (title: string, code: string) => `${title}: ${code}`,
   someone: 'Someone',
   listSeparator: ' · ',
 } as const;
@@ -1009,8 +1030,12 @@ export const STUDENTS_PAGE = {
     classes: 'Classes',
     account: 'Account',
     parents: 'Parents',
+    consents: 'Parent consents',
     status: 'Status',
   },
+  noParents: '–',
+  consent: CONSENT_SUMMARY_LABELS,
+  parentConsent: (name: string, answer: string) => `${name}: ${answer}`,
   edit: 'Edit',
   archive: 'Archive',
   restore: 'Restore',

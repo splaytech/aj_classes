@@ -58,6 +58,7 @@ export {
 } from './assignments.service';
 export { deleteQuestion, moveQuestion, saveQuestion } from './questions.service';
 export {
+  cancelMockCode,
   closeMockTestNow,
   createMockTest,
   deleteMockQuestion,
@@ -65,9 +66,12 @@ export {
   getMockTestForEdit,
   getMockTestResults,
   getMyMockTest,
+  listMockCodes,
   listMockTestsAdmin,
   listMyMockTests,
+  makeMockCodes,
   moveMockQuestion,
+  redeemMockCode,
   releaseMockTest,
   saveMockAnswer,
   saveMockQuestion,
@@ -186,8 +190,10 @@ export type {
   SignedUpUser,
   SignUpInfo,
   MockAdminQuestion,
+  MockFigureRef,
   MockQuestionInput,
   MockResult,
+  MockCode,
   MockResultRow,
   MockTags,
   MockTakeQuestion,

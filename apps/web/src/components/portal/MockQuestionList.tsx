@@ -17,13 +17,14 @@ import Typography from '@mui/material/Typography';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { MOCK_QUESTION_LIST, MOCK_SCORING, MOCK_TEST_LIMITS } from '@/constants';
+import { MOCK_FIGURE, MOCK_QUESTION_LIST, MOCK_SCORING, MOCK_TEST_LIMITS } from '@/constants';
 import { optionLetter } from '@/lib/questions';
 import { usePortalAction } from '@/lib/use-portal-action';
 import { deleteMockQuestion, moveMockQuestion } from '@/services';
 import type { MockAdminQuestion } from '@/services';
 
 import { ConfirmDialog } from './ConfirmDialog';
+import { MockFigure } from './MockFigure';
 import { MockQuestionDialog } from './MockQuestionDialog';
 import { SectionCard } from './Panels';
 
@@ -195,6 +196,8 @@ function MockQuestionCard({ question, number, actions }: MockQuestionCardProps) 
         <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
           {question.prompt}
         </Typography>
+
+        {question.figure && <MockFigure url={question.figure.url} alt={MOCK_FIGURE.alt(number)} />}
 
         <Stack component="ol" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
           {question.options.map((option, index) => {

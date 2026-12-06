@@ -3,9 +3,11 @@
 // only calls it and names the problem when it refuses (design §3).
 
 import { toErrorKey } from './auth-errors';
+import { removeMockFigures, uploadMockFigure, withFigureUrls } from './mock-figures.service';
 import {
   MOCK_QUESTION_COLUMNS,
   toMockAdminQuestion,
+  toMockCode,
   toMockResultRow,
   toMockTagColumns,
   toMockTags,
@@ -14,6 +16,7 @@ import {
   toMockTestView,
 } from './mock-tests-data';
 import type {
+  MockCodeRow,
   MockListRow,
   MockOpenJson,
   MockQuestionRow,
@@ -24,6 +27,8 @@ import { attempt, fail, succeed } from './result';
 import { getAdminClient, getTakerClient } from './staff-client';
 import { getSupabase } from './supabase.client';
 import type {
+  ErrorKey,
+  MockCode,
   MockQuestionInput,
   MockResult,
   MockTags,
@@ -89,7 +94,7 @@ export async function getMockTestForEdit(testId: string): Promise<Result<MockTes
     const test = await supabase
       .from('mock_tests')
       .select(
-        'id, title, instructions, status, closes_at, pass_mark, subject, stream, year_levels, any_year',
+        'id, title, instructions, status, closes_at, pass_mark, needs_code, subject, stream, year_levels, any_year',
       )
       .eq('id', testId)
       .maybeSingle();
@@ -112,7 +117,11 @@ export async function getMockTestForEdit(testId: string): Promise<Result<MockTes
       closesAt: test.data.closes_at,
       passMark: test.data.pass_mark,
       tags: toMockTags(test.data),
-      questions: (questions.data as MockQuestionRow[]).map(toMockAdminQuestion),
+      needsCode: test.data.needs_code,
+      questions: await withFigureUrls(
+        supabase,
+        (questions.data as MockQuestionRow[]).map(toMockAdminQuestion),
+      ),
     });
   });
 }
@@ -126,6 +135,7 @@ export async function createMockTest(input: MockTestInput): Promise<Result<{ id:
         title: input.title.trim(),
         instructions: input.instructions.trim(),
         pass_mark: input.passMark,
+        needs_code: input.needsCode,
         ...toMockTagColumns(input.tags),
       })
       .select('id')
@@ -144,6 +154,7 @@ export async function updateMockTest(testId: string, input: MockTestInput): Prom
         title: input.title.trim(),
         instructions: input.instructions.trim(),
         pass_mark: input.passMark,
+        needs_code: input.needsCode,
         ...toMockTagColumns(input.tags),
       })
       .eq('id', testId)
@@ -177,6 +188,13 @@ export async function updateMockTestTags(testId: string, tags: MockTags): Promis
 export async function deleteMockTest(testId: string): Promise<Result> {
   return attempt(async () => {
     const supabase = await getSupabase();
+    // Read first: the questions, and with them the paths, go when the test goes.
+    const figures = await supabase
+      .from('mock_test_questions')
+      .select('figure_path')
+      .eq('test_id', testId)
+      .not('figure_path', 'is', null);
+    if (figures.error) return fail(toErrorKey(figures.error));
     const { data, error } = await supabase
       .from('mock_tests')
       .delete()
@@ -184,7 +202,12 @@ export async function deleteMockTest(testId: string): Promise<Result> {
       .select('id')
       .maybeSingle();
     if (error) return fail(toErrorKey(error));
-    return data ? succeed() : fail('notAllowed');
+    if (!data) return fail('notAllowed');
+    await removeMockFigures(
+      supabase,
+      figures.data.map((row) => row.figure_path as string),
+    );
+    return succeed();
   });
 }
 
@@ -231,7 +254,19 @@ export async function withdrawMockTest(testId: string): Promise<Result> {
   });
 }
 
-/** Adds a question (it goes last) or updates one. */
+/** Errors that mean the database turned the write down, so nothing was saved. */
+const REFUSALS: ErrorKey[] = [
+  'invalidInput',
+  'mockReleased',
+  'mockTooManyQuestions',
+  'notAllowed',
+  'notFound',
+];
+
+/**
+ * Adds a question (it goes last) or updates one. A new figure is uploaded first; if the database
+ * then refuses the question, that file is removed again, and a replaced one goes only on success.
+ */
 export async function saveMockQuestion(input: MockQuestionInput): Promise<Result> {
   if (input.correctOption === null) return fail('invalidInput');
   const columns = {
@@ -241,24 +276,52 @@ export async function saveMockQuestion(input: MockQuestionInput): Promise<Result
     explanation: input.explanation.trim(),
     marks: input.marks,
   };
+  const { figureChange } = input;
 
   return attempt(async () => {
     const supabase = await getSupabase();
-    const { data, error } = input.id
-      ? await supabase
-          .from('mock_test_questions')
-          .update(columns)
-          .eq('id', input.id)
-          .select('id')
-          .maybeSingle()
-      : await supabase
-          .from('mock_test_questions')
-          .insert({ test_id: input.testId, ...columns })
-          .select('id')
-          .maybeSingle();
-    if (error) return fail(toErrorKey(error));
-    return data ? succeed() : fail('notAllowed');
+    if (figureChange === undefined) return writeMockQuestion(supabase, input, columns);
+
+    let newPath: string | null = null;
+    if (figureChange) {
+      newPath = await uploadMockFigure(supabase, input.testId, figureChange);
+      if (!newPath) return fail('figureNotSaved');
+    }
+    const saved = await writeMockQuestion(supabase, input, { ...columns, figure_path: newPath });
+    if (saved.ok) await removeMockFigures(supabase, [input.figurePath]);
+    // Only a clear refusal proves the question didn't save. After a lost connection or a gateway
+    // error it may have, and its file must stay.
+    else if (REFUSALS.includes(saved.error)) await removeMockFigures(supabase, [newPath]);
+    return saved;
   });
+}
+
+async function writeMockQuestion(
+  supabase: Awaited<ReturnType<typeof getSupabase>>,
+  input: MockQuestionInput,
+  columns: {
+    prompt: string;
+    options: string[];
+    correct_option: number;
+    explanation: string;
+    marks: number;
+    figure_path?: string | null;
+  },
+): Promise<Result> {
+  const { data, error } = input.id
+    ? await supabase
+        .from('mock_test_questions')
+        .update(columns)
+        .eq('id', input.id)
+        .select('id')
+        .maybeSingle()
+    : await supabase
+        .from('mock_test_questions')
+        .insert({ test_id: input.testId, ...columns })
+        .select('id')
+        .maybeSingle();
+  if (error) return fail(toErrorKey(error));
+  return data ? succeed() : fail('notAllowed');
 }
 
 export async function deleteMockQuestion(questionId: string): Promise<Result> {
@@ -268,10 +331,12 @@ export async function deleteMockQuestion(questionId: string): Promise<Result> {
       .from('mock_test_questions')
       .delete()
       .eq('id', questionId)
-      .select('id')
+      .select('id, figure_path')
       .maybeSingle();
     if (error) return fail(toErrorKey(error));
-    return data ? succeed() : fail('notAllowed');
+    if (!data) return fail('notAllowed');
+    await removeMockFigures(supabase, [data.figure_path]);
+    return succeed();
   });
 }
 
@@ -281,6 +346,62 @@ export async function moveMockQuestion(questionId: string, step: -1 | 1): Promis
     const supabase = await getSupabase();
     const { error } = await supabase.rpc('mock_move_question', { target: questionId, step });
     return error ? fail(toErrorKey(error)) : succeed();
+  });
+}
+
+// --- Codes (docs/delivery/2026-12-03-mock-test-codes) ------------------------------------
+
+/** Every code of a test, oldest first (admin only). */
+export async function listMockCodes(testId: string): Promise<Result<MockCode[]>> {
+  return attempt(async () => {
+    const supabase = await getAdminClient();
+    if (!supabase) return fail('notAllowed'); // the layout shows the refusal; no request goes out
+    const { data, error } = await supabase.rpc('mock_test_codes', { target: testId });
+    if (error) return fail(toErrorKey(error));
+    return succeed((data as MockCodeRow[]).map(toMockCode));
+  });
+}
+
+/** Makes 1 to 200 new codes for a test that needs one and hasn't closed. */
+export async function makeMockCodes(testId: string, count: number): Promise<Result<number>> {
+  return attempt(async () => {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase.rpc('mock_make_codes', {
+      target: testId,
+      how_many: count,
+    });
+    return error ? fail(toErrorKey(error)) : succeed(data);
+  });
+}
+
+/** Cancels an unused code; the database refuses a used one. */
+export async function cancelMockCode(codeId: string): Promise<Result> {
+  return attempt(async () => {
+    const supabase = await getSupabase();
+    const { error } = await supabase.rpc('mock_cancel_code', { target: codeId });
+    return error ? fail(toErrorKey(error)) : succeed();
+  });
+}
+
+// The database says why a code was refused rather than raising, so the page can say it.
+const CODE_REFUSALS: Record<string, ErrorKey> = {
+  unknown: 'mockCodeUnknown',
+  other_test: 'mockCodeOtherTest',
+  used: 'mockCodeTaken',
+  cancelled: 'mockCodeCancelled',
+  closed: 'mockClosed',
+  too_many_tries: 'mockCodeTooManyTries',
+};
+
+/** Uses a code to unlock a test for this person. Case, spaces and dashes don't matter. */
+export async function redeemMockCode(testId: string, code: string): Promise<Result> {
+  return attempt(async () => {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase.rpc('mock_redeem_code', { target: testId, code });
+    if (error) return fail(toErrorKey(error));
+    const reply = data as { outcome: string; reason?: string };
+    if (reply.outcome === 'unlocked') return succeed();
+    return fail(CODE_REFUSALS[reply.reason ?? ''] ?? 'mockCodeUnknown');
   });
 }
 
@@ -303,7 +424,8 @@ export async function getMyMockTest(testId: string): Promise<Result<MockTestView
     if (!supabase) return fail('notAllowed'); // the layout shows the refusal; no request goes out
     const { data, error } = await supabase.rpc('mock_test_open', { target: testId });
     if (error) return fail(toErrorKey(error));
-    return succeed(toMockTestView(data as unknown as MockOpenJson));
+    const view = toMockTestView(data as unknown as MockOpenJson);
+    return succeed({ ...view, questions: await withFigureUrls(supabase, view.questions) });
   });
 }
 

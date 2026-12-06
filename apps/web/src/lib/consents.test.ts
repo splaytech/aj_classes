@@ -6,6 +6,7 @@ import {
   consentsFromColumns,
   describeConsentChoices,
   setupConsents,
+  summariseConsents,
 } from './consents';
 
 describe('consents', () => {
@@ -69,5 +70,32 @@ describe('consents', () => {
       'Class recordings: yes · Leaves on their own: no',
     );
     expect(describeConsentChoices({})).toBe('');
+  });
+});
+
+describe('summariseConsents (Students list)', () => {
+  const AT = '2026-12-01T00:00:00Z';
+  const media = (results: boolean, video: boolean) => ({
+    ...NO_CONSENTS,
+    resultsPublicity: results,
+    videoPublicity: video,
+  });
+
+  it('is "not agreed" until the Terms are accepted, whatever else is on', () => {
+    expect(summariseConsents(null, NO_CONSENTS)).toBe('notAgreed');
+    expect(summariseConsents(null, media(true, true))).toBe('notAgreed');
+  });
+
+  it('is Terms only when neither media choice is on', () => {
+    expect(summariseConsents(AT, NO_CONSENTS)).toBe('termsOnly');
+  });
+
+  it('is Terms and media when both media choices are on', () => {
+    expect(summariseConsents(AT, media(true, true))).toBe('termsAndMedia');
+  });
+
+  it('says some media when a parent kept only one of the two', () => {
+    expect(summariseConsents(AT, media(true, false))).toBe('termsSomeMedia');
+    expect(summariseConsents(AT, media(false, true))).toBe('termsSomeMedia');
   });
 });

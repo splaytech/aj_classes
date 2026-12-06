@@ -529,7 +529,12 @@ select results_eq(
   $$ values ('list-google@test.local', 'google', false, true),
             ('list-unfinished@test.local', 'email', false, true),
             ('list-older@test.local', 'email', true, true) $$,
-  'admin_list_users: users only, newest first, with how they signed up and whether they finished');
+  'admin_list_users: users (and parents), newest first, with how they signed up and whether they finished');
+select results_eq(
+  $$ select email, terms_accepted_at is not null from public.admin_list_users()
+     where email in ('list-older@test.local', 'list-unfinished@test.local') order by email $$,
+  $$ values ('list-older@test.local', true), ('list-unfinished@test.local', false) $$,
+  'admin_list_users: says who accepted the Terms');
 select is_empty($$ select 1 from public.admin_list_users() where email in ('list-admin@test.local', 'list-tutor@test.local') $$,
   'Staff are not in the users list');
 reset role;
@@ -554,8 +559,11 @@ select throws_ok($$ select public.admin_promote_user('00000000-0000-0000-0000-00
   'P0002', 'not_found', 'An inactive student: not_found');
 select lives_ok($$ select public.admin_promote_user('00000000-0000-0000-0000-0000000aa011', '00000000-0000-0000-0000-0000000aa021') $$,
   'An admin promotes a finished user to parent of a student');
-select is_empty($$ select 1 from public.admin_list_users() where id = '00000000-0000-0000-0000-0000000aa011' $$,
-  'and they are no longer in the users list');
+select results_eq(
+  $$ select role, terms_accepted_at is not null from public.admin_list_users()
+     where id = '00000000-0000-0000-0000-0000000aa011' $$,
+  $$ values ('parent', true) $$,
+  'and they stay in the list, now as a parent, with their Terms date');
 reset role;
 select is((select role::text from public.profiles where id = '00000000-0000-0000-0000-0000000aa011'), 'parent',
   'The role is now parent');

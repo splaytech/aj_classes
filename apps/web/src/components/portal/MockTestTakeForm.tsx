@@ -1,7 +1,9 @@
 // Taking a mock test (design §4.4): one question per screen, the options as a labelled radio
 // group, Previous and Next that never wait for an answer, autosave as each option is chosen, and
-// Submit with a confirmation that counts the questions left blank. Nothing here ever holds an
-// answer key: the data has none until the person has submitted.
+// Submit with a confirmation that counts the questions left blank. Submit needs at least one answer
+// (L-6, docs/delivery/2026-12-03-mock-test-codes): the database refuses a blank submit, and this
+// form says so before asking. Nothing here ever holds an answer key: the data has none until the
+// person has submitted.
 
 import CheckIcon from '@mui/icons-material/Check';
 import Alert from '@mui/material/Alert';
@@ -18,7 +20,7 @@ import Typography from '@mui/material/Typography';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { Ref } from 'react';
 
-import { MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
+import { MOCK_FIGURE, MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
 import { unansweredCount } from '@/lib/mock-tests';
 import { optionLetter } from '@/lib/questions';
 import { useAnswerAutosave } from '@/lib/use-answer-autosave';
@@ -28,6 +30,7 @@ import { saveMockAnswer, submitMockTest } from '@/services';
 import type { AnswerChange, MockTakeQuestion, MockTestView, Result } from '@/services';
 
 import { ConfirmDialog } from './ConfirmDialog';
+import { MockFigure } from './MockFigure';
 
 // Only a chosen option is ever saved; a written answer does not exist in a mock test.
 const NOT_AN_OPTION: Result = { ok: false, error: 'invalidInput' };
@@ -55,6 +58,7 @@ export function MockTestTakeForm({
   );
   const [index, setIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
+  const [needsAnswer, setNeedsAnswer] = useState(false);
   const submitAction = usePortalAction();
   const questionHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousRef = useRef<HTMLButtonElement>(null);
@@ -90,6 +94,7 @@ export function MockTestTakeForm({
   const question = test.questions[index] as MockTakeQuestion;
 
   function chooseOption(option: number) {
+    setNeedsAnswer(false);
     setAnswers((current) => ({ ...current, [question.id]: option }));
     autosave.saveOption(question.id, option);
   }
@@ -98,6 +103,12 @@ export function MockTestTakeForm({
     if (newIndex === 0) focusAfterMove.current = 'next';
     if (newIndex === test.questions.length - 1) focusAfterMove.current = 'previous';
     setIndex(newIndex);
+  }
+
+  function askToSubmit() {
+    const anyChosen = Object.values(answers).some((option) => option != null);
+    setNeedsAnswer(!anyChosen);
+    if (anyChosen) setConfirming(true);
   }
 
   async function submit() {
@@ -153,14 +164,10 @@ export function MockTestTakeForm({
         </Button>
       </Stack>
 
+      {needsAnswer && <Alert severity="error">{PORTAL_ERRORS.mockNoAnswers}</Alert>}
       {submitAction.error && <Alert severity="error">{submitAction.error}</Alert>}
       <Box>
-        <Button
-          variant="contained"
-          size="large"
-          disabled={submitAction.busy}
-          onClick={() => setConfirming(true)}
-        >
+        <Button variant="contained" size="large" disabled={submitAction.busy} onClick={askToSubmit}>
           {submitAction.busy ? MOCK_TAKE_PAGE.submitting : MOCK_TAKE_PAGE.submit}
         </Button>
       </Box>
@@ -243,6 +250,11 @@ function TakeQuestion({
           >
             {question.prompt}
           </FormLabel>
+          {question.figure && (
+            <Box sx={{ mb: 2 }}>
+              <MockFigure url={question.figure.url} alt={MOCK_FIGURE.alt(number)} />
+            </Box>
+          )}
           <RadioGroup
             aria-labelledby={legendId}
             value={selected === null ? '' : String(selected)}

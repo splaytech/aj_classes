@@ -1,4 +1,5 @@
-// The rows of the admin Results page (design §6.3): name, when, score, percentage, pass label.
+// The rows of the admin Results page (design §6.3): name, when, score, percentage, pass label,
+// and the code they used (docs/delivery/2026-12-03-mock-test-codes).
 // Read-only on purpose: no button, no link to an answer, no e-mail (AC 35).
 
 import Paper from '@mui/material/Paper';
@@ -26,6 +27,7 @@ export function MockResultsTable({ rows }: { rows: MockResultRow[] }) {
             <TableCell>{columns.score}</TableCell>
             <TableCell>{columns.percentage}</TableCell>
             <TableCell>{columns.result}</TableCell>
+            <TableCell>{columns.code}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -38,6 +40,9 @@ export function MockResultsTable({ rows }: { rows: MockResultRow[] }) {
               <TableCell>{MOCK_RESULTS_PAGE.score(row.score, row.total)}</TableCell>
               <TableCell>{MOCK_RESULTS_PAGE.percent(row.percentage)}</TableCell>
               <TableCell>{mockPassLabel(row.passed)}</TableCell>
+              <TableCell sx={{ fontFamily: 'monospace' }}>
+                {row.code ?? MOCK_RESULTS_PAGE.noCode}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

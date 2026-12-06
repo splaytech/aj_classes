@@ -72,3 +72,24 @@ Source: `docs/delivery/2026-11-18-mock-test-scoring/02-architecture.md`, migrati
 7. **Numeric limits.** Stored `score` and `total` stay smallint: the maximum is 100 questions of 100 marks, 10,000, against 32,767. All multiplication is done in `int`, because `smallint * smallint` is smallint and `pass_mark * total` can reach 1,000,000. Raising the 100-question cap above 327 requires widening the columns first.
 8. **Consequences.** The Results function and the new columns reach the shared hosted database when staging is deployed, and staging and production share it; the change is backward compatible, and production `main` has no mock-test UI, so no old screen can misread marks (ruling L-7: no guard). The results function returns at most the PostgREST row limit (1000) with no pagination in v1, and says so through `total_rows`. A two-session case (a pass-mark write waiting on a release must be refused) is a must-pass gate for point 5. The Privacy Policy line "admins can see your name and mock test scores" is Saurabh's gate before the merge to `main` (ruling L-6).
 9. **Known limit (review-5, ruling L-12).** `marks` and `pass_mark` are smallint, so a decimal written directly to the database is rounded, not refused (60.5 is stored as 61). The value still lands in 1 to 100 and only an admin at aal2 can write it; the web accepts digits only. Also a known limit (ruling L-13, F-2): the results name fallback treats a profile name of spaces only as blank, but not one of tabs or other whitespace.
+
+## Amendment 5 (2026-12-03): codes, and no blank submit
+
+Source: `docs/delivery/2026-12-03-mock-test-codes/00-decisions.md`, migration `20261204100000_mock_test_codes.sql`. (Amendment 4 is Test Night's, on the unmerged `feature/test-night`.) Decisions 1 to 5 are unchanged; decision 3 (takers reach mock tests only through functions) is extended to the codes.
+
+1. **`mock_tests.needs_code boolean not null`**, default true for new tests, false for every test that existed before (added with a false default, then the default changed: no rewrite, no trigger). Written by column grant under the admin-only policies and frozen at release by `private.check_mock_test`, like the pass mark.
+2. **Codes live in `private.mock_test_codes`** (one test each, unique 8-character code, who made it, who used it and when, cancelled when and by whom) and refused tries in `private.mock_test_code_tries`. No grant and no policy: functions only. A partial unique index allows one used code per account per test.
+3. **Admin functions** (`is_admin()`, aal2): `mock_make_codes(target, how_many)` (1 to 200, needs-code tests that haven't closed), `mock_test_codes(target)`, `mock_cancel_code(target)` (unused codes only). Each writes `audit_log` (`mock_codes_made`, `mock_code_cancelled`).
+4. **Taker function** `mock_redeem_code(target, code)` (`require_mock_taker()`): ignores case, spaces and dashes; never raises for a bad code but replies `refused` with a reason; counts refused tries (10 per 15 minutes per account); audits `mock_code_used`.
+5. **The lock.** `private.mock_unlocked(test, taker)`: the test needs no code, or the taker used one for it. `mock_start`, `mock_save_answer` and `mock_submit` raise `mock_locked` without it, after holding the test row for share (lock order unchanged). `mock_tests_for_me` adds `needs_code` and `unlocked`; `mock_test_open` adds `needs_code` and `locked` and, as before, returns no questions before an attempt exists. `mock_test_results` adds the code used.
+6. **L-6 closed.** `mock_submit` refuses an attempt with no answer (`mock_no_answers`), so the key is never returned for a blank paper. A repeat submit still returns the stored result.
+7. **Answers wait for the closing date** (`20261205100000`). `mock_test_open` returns `correct_option`, `explanation` and `marks_earned` only when the caller has submitted and the test has no closing date or it has passed, and says so with `answers_held`. Score, percentage and passed still return on submit.
+
+
+## Amendment 6 (2026-12-04): a figure on a question
+
+Source: `docs/delivery/2026-12-04-mock-test-figures/00-design.md`, migration `20261206100000_mock_test_figures.sql`.
+
+1. **One optional file per question** in the private bucket `mock-figures` (PNG, JPEG or WebP, 2 MB), at `{test id}/{random uuid}.{ext}`, recorded in `mock_test_questions.figure_path`. No metadata table (unlike ADR-0003).
+2. **Takers' one exception to decision 3.** A taker reads the file straight from Storage, under a policy that calls `private.can_see_mock_figure`, which mirrors when `mock_test_open` returns the question.
+3. **Freeze.** The question trigger already refuses a changed path on a released test; the storage delete policy refuses removing a file a released test uses, and there is no update policy.

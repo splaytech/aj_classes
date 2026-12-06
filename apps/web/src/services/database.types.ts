@@ -623,6 +623,7 @@ export type Database = {
           correct_option: number;
           created_at: string;
           explanation: string;
+          figure_path: string | null;
           id: string;
           marks: number;
           options: string[];
@@ -636,6 +637,7 @@ export type Database = {
           correct_option: number;
           created_at?: string;
           explanation?: string;
+          figure_path?: string | null;
           id?: string;
           marks?: number;
           options: string[];
@@ -648,6 +650,7 @@ export type Database = {
           correct_option?: number;
           created_at?: string;
           explanation?: string;
+          figure_path?: string | null;
           id?: string;
           marks?: number;
           options?: string[];
@@ -674,6 +677,7 @@ export type Database = {
           created_by: string | null;
           id: string;
           instructions: string;
+          needs_code: boolean;
           pass_mark: number | null;
           released_at: string | null;
           released_by: string | null;
@@ -692,6 +696,7 @@ export type Database = {
           created_by?: string | null;
           id?: string;
           instructions?: string;
+          needs_code?: boolean;
           pass_mark?: number | null;
           released_at?: string | null;
           released_by?: string | null;
@@ -709,6 +714,7 @@ export type Database = {
           created_by?: string | null;
           id?: string;
           instructions?: string;
+          needs_code?: boolean;
           pass_mark?: number | null;
           released_at?: string | null;
           released_by?: string | null;
@@ -1037,8 +1043,12 @@ export type Database = {
           full_name: string;
           id: string;
           is_active: boolean;
+          results_publicity_consent_at: string;
+          role: string;
           signed_up_at: string;
           signed_up_with: string;
+          terms_accepted_at: string;
+          video_publicity_consent_at: string;
         }[];
       };
       admin_log: {
@@ -1083,8 +1093,11 @@ export type Database = {
       invite_token_claim: { Args: { client_ip_hash: string; hash: string }; Returns: string };
       invite_token_release: { Args: { hash: string }; Returns: undefined };
       invite_token_store: { Args: { hash: string; target: string }; Returns: string };
+      mock_cancel_code: { Args: { target: string }; Returns: undefined };
       mock_close_now: { Args: { target: string }; Returns: undefined };
+      mock_make_codes: { Args: { how_many: number; target: string }; Returns: number };
       mock_move_question: { Args: { step: number; target: string }; Returns: undefined };
+      mock_redeem_code: { Args: { code: string; target: string }; Returns: Json };
       mock_release: { Args: { closes?: string; target: string }; Returns: undefined };
       mock_save_answer: {
         Args: { chosen_option: number; target_question: string; target_test: string };
@@ -1093,11 +1106,23 @@ export type Database = {
       mock_set_closing: { Args: { closes: string; target: string }; Returns: undefined };
       mock_start: { Args: { target: string }; Returns: undefined };
       mock_submit: { Args: { target: string }; Returns: Json };
+      mock_test_codes: {
+        Args: { target: string };
+        Returns: {
+          cancelled_at: string;
+          code: string;
+          created_at: string;
+          id: string;
+          used_at: string;
+          used_by_name: string;
+        }[];
+      };
       mock_test_open: { Args: { target: string }; Returns: Json };
       mock_test_results: {
         Args: { target: string };
         Returns: {
           attempt_id: string;
+          code: string;
           passed: boolean;
           percentage: number;
           score: number;
@@ -1132,6 +1157,7 @@ export type Database = {
           any_year: boolean;
           closes_at: string;
           id: string;
+          needs_code: boolean;
           passed: boolean;
           percentage: number;
           question_count: number;
@@ -1143,6 +1169,7 @@ export type Database = {
           submitted_at: string;
           title: string;
           total: number;
+          unlocked: boolean;
           year_levels: number[];
         }[];
       };

@@ -14,6 +14,8 @@ export { LegalLink } from './LegalLink';
 export { HoldResultsSetting } from './HoldResultsSetting';
 export { InviteDialog } from './InviteDialog';
 export { MockClosingDialog, MockReleaseDialog } from './MockClosingDialogs';
+export { MockCodeForm } from './MockCodeForm';
+export { MockCodesPanel } from './MockCodesPanel';
 export { MockQuestionList } from './MockQuestionList';
 export { MockResultsTable } from './MockResultsTable';
 export { MockTagFields } from './MockTagFields';
@@ -23,6 +25,7 @@ export { MockTestDialog } from './MockTestDialog';
 export { MockTestFilters } from './MockTestFilters';
 export {
   MockClosedChip,
+  MockLockedChip,
   MockPassChip,
   MockTakeStatusChip,
   MockTestStatusChip,

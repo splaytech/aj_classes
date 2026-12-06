@@ -4,6 +4,7 @@
 
 import type {
   MockAdminQuestion,
+  MockCode,
   MockResultRow,
   MockTags,
   MockTakeQuestion,
@@ -46,6 +47,8 @@ export type MockListRow = MockTagRow & {
   closes_at: string | null;
   percentage: number | null;
   passed: boolean | null;
+  needs_code: boolean;
+  unlocked: boolean;
 };
 
 export type MockQuestionRow = {
@@ -56,6 +59,7 @@ export type MockQuestionRow = {
   marks: number;
   correct_option: number;
   explanation: string;
+  figure_path?: string | null;
 };
 
 /** JSON from mock_test_open. */
@@ -71,11 +75,16 @@ export type MockOpenJson = {
   total: number | null;
   percentage: number | null;
   passed: boolean | null;
+  needs_code: boolean;
+  locked: boolean;
+  closes_at: string | null;
+  answers_held: boolean;
   tags: MockTagRow;
   questions: {
     id: string;
     position: number;
     prompt: string;
+    figure_path?: string | null;
     options: string[];
     marks: number;
     selected_option: number | null;
@@ -95,10 +104,21 @@ export type MockResultRowJson = {
   percentage: number;
   passed: boolean | null;
   total_rows: number;
+  code: string | null;
+};
+
+/** One row from mock_test_codes. */
+export type MockCodeRow = {
+  id: string;
+  code: string;
+  created_at: string;
+  used_at: string | null;
+  used_by_name: string | null;
+  cancelled_at: string | null;
 };
 
 export const MOCK_QUESTION_COLUMNS =
-  'id, position, prompt, options, marks, correct_option, explanation';
+  'id, position, prompt, options, marks, correct_option, explanation, figure_path';
 
 export function toMockTags(row: MockTagRow): MockTags {
   return {
@@ -148,11 +168,13 @@ export function toMockTestListItem(row: MockListRow): MockTestListItem {
     percentage: row.percentage,
     passed: row.passed,
     tags: toMockTags(row),
+    needsCode: row.needs_code,
+    unlocked: row.unlocked,
   };
 }
 
 export function toMockAdminQuestion(row: MockQuestionRow): MockAdminQuestion {
-  return {
+  const question: MockAdminQuestion = {
     id: row.id,
     position: row.position,
     prompt: row.prompt,
@@ -161,6 +183,8 @@ export function toMockAdminQuestion(row: MockQuestionRow): MockAdminQuestion {
     correctOption: row.correct_option,
     explanation: row.explanation,
   };
+  if (row.figure_path) question.figure = { path: row.figure_path, url: null };
+  return question;
 }
 
 function toMockTakeQuestion(json: MockOpenJson['questions'][number]): MockTakeQuestion {
@@ -175,6 +199,7 @@ function toMockTakeQuestion(json: MockOpenJson['questions'][number]): MockTakeQu
   if (json.correct_option !== undefined) question.correctOption = json.correct_option;
   if (json.explanation !== undefined) question.explanation = json.explanation;
   if (json.marks_earned !== undefined) question.marksEarned = json.marks_earned;
+  if (json.figure_path) question.figure = { path: json.figure_path, url: null };
   return question;
 }
 
@@ -192,6 +217,10 @@ export function toMockTestView(json: MockOpenJson): MockTestView {
     percentage: json.percentage,
     passed: json.passed,
     tags: toMockTags(json.tags),
+    needsCode: json.needs_code,
+    locked: json.locked,
+    closesAt: json.closes_at,
+    answersHeld: json.answers_held,
     questions: json.questions.map(toMockTakeQuestion),
   };
 }
@@ -205,5 +234,17 @@ export function toMockResultRow(json: MockResultRowJson): MockResultRow {
     total: json.total,
     percentage: json.percentage,
     passed: json.passed,
+    code: json.code,
+  };
+}
+
+export function toMockCode(row: MockCodeRow): MockCode {
+  return {
+    id: row.id,
+    code: row.code,
+    createdAt: row.created_at,
+    usedAt: row.used_at,
+    usedByName: row.used_by_name,
+    cancelledAt: row.cancelled_at,
   };
 }

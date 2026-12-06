@@ -1,17 +1,20 @@
 // The result of a submitted mock test (design §4.4): marks earned out of marks available, then
-// each question with the person's choice, the correct option and the explanation. Only a submitted test has these
-// keys, so this component is only shown for `submitted`.
+// each question with the person's choice, the correct option and the explanation. While a test with a closing
+// date is still open the last two are held. Only shown for `submitted`.
 
+import Alert from '@mui/material/Alert';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useEffect, useRef } from 'react';
 
-import { MOCK_RESULT } from '@/constants';
+import { MOCK_FIGURE, MOCK_RESULT } from '@/constants';
+import { formatDateTime } from '@/lib/format';
 import { mockScoreText } from '@/lib/mock-tests';
 import { optionLetter } from '@/lib/questions';
 import type { MockTakeQuestion, MockTestView } from '@/services';
 
+import { MockFigure } from './MockFigure';
 import { SectionCard } from './Panels';
 import { MockPassChip } from './MockTestStatusChips';
 
@@ -47,8 +50,16 @@ export function MockTestResult({ test, focusOnShow = false }: MockTestResultProp
 
       <SectionCard title={MOCK_RESULT.answersHeading}>
         <Stack spacing={3}>
+          {test.answersHeld && test.closesAt && (
+            <Alert severity="info">{MOCK_RESULT.answersHeld(formatDateTime(test.closesAt))}</Alert>
+          )}
           {test.questions.map((question, index) => (
-            <ResultQuestion key={question.id} number={index + 1} question={question} />
+            <ResultQuestion
+              key={question.id}
+              number={index + 1}
+              question={question}
+              answersHeld={test.answersHeld}
+            />
           ))}
         </Stack>
       </SectionCard>
@@ -64,7 +75,13 @@ function chosenText(question: MockTakeQuestion, option: number | null | undefine
     : MOCK_RESULT.choice(optionLetter(option), text);
 }
 
-function ResultQuestion({ number, question }: { number: number; question: MockTakeQuestion }) {
+type ResultQuestionProps = {
+  number: number;
+  question: MockTakeQuestion;
+  answersHeld: boolean;
+};
+
+function ResultQuestion({ number, question, answersHeld }: ResultQuestionProps) {
   return (
     <Paper variant="outlined" sx={{ p: 3 }}>
       <Stack spacing={1.5}>
@@ -75,6 +92,7 @@ function ResultQuestion({ number, question }: { number: number; question: MockTa
         <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
           {question.prompt}
         </Typography>
+        {question.figure && <MockFigure url={question.figure.url} alt={MOCK_FIGURE.alt(number)} />}
         {typeof question.marksEarned === 'number' && (
           <Typography variant="body2" color="textSecondary">
             {MOCK_RESULT.questionMarks(question.marksEarned, question.marks)}
@@ -83,12 +101,14 @@ function ResultQuestion({ number, question }: { number: number; question: MockTa
         <Typography sx={{ overflowWrap: 'anywhere' }}>
           {MOCK_RESULT.line(MOCK_RESULT.yourAnswer, chosenText(question, question.selectedOption))}
         </Typography>
-        <Typography sx={{ overflowWrap: 'anywhere' }}>
-          {MOCK_RESULT.line(
-            MOCK_RESULT.correctAnswer,
-            chosenText(question, question.correctOption),
-          )}
-        </Typography>
+        {!answersHeld && (
+          <Typography sx={{ overflowWrap: 'anywhere' }}>
+            {MOCK_RESULT.line(
+              MOCK_RESULT.correctAnswer,
+              chosenText(question, question.correctOption),
+            )}
+          </Typography>
+        )}
         {question.explanation && (
           <Typography
             variant="body2"

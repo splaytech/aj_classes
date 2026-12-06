@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   MOCK_CLOSING,
+  MOCK_CODE_ENTRY,
   MOCK_PASS_LABELS,
   MOCK_TAGS,
   MOCK_TEST_FILTERS,
@@ -34,6 +35,8 @@ const ITEMS: MockTestListItem[] = [
     percentage: null,
     passed: null,
     tags: { subject: 'maths', stream: 'naplan', yearLevels: [], anyYear: true },
+    needsCode: false,
+    unlocked: true,
   },
   {
     id: 't2',
@@ -47,6 +50,8 @@ const ITEMS: MockTestListItem[] = [
     percentage: null,
     passed: null,
     tags: { subject: 'maths', stream: 'naplan', yearLevels: [], anyYear: true },
+    needsCode: false,
+    unlocked: true,
   },
   {
     id: 't3',
@@ -60,6 +65,8 @@ const ITEMS: MockTestListItem[] = [
     percentage: 80,
     passed: null,
     tags: { subject: 'maths', stream: 'naplan', yearLevels: [], anyYear: true },
+    needsCode: false,
+    unlocked: true,
   },
 ];
 
@@ -258,5 +265,31 @@ describe('mock tests list for takers', () => {
 
   it('exports its own ErrorBoundary (AC 39)', () => {
     expect(mockTestsRoute.ErrorBoundary).toBeTypeOf('function');
+  });
+});
+
+describe('mock tests list, codes (docs/delivery/2026-12-03-mock-test-codes)', () => {
+  it('marks a test that needs a code with a chip and an Enter code button', async () => {
+    const locked = { ...(ITEMS[0] as MockTestListItem), needsCode: true, unlocked: false };
+    renderList('user', [locked]);
+
+    const card = (await screen.findByRole('heading', { name: locked.title })).closest(
+      '.MuiPaper-root',
+    ) as HTMLElement;
+    expect(within(card).getByText(MOCK_CODE_ENTRY.lockedChip)).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: MOCK_TESTS_LIST.enterCode })).toHaveAttribute(
+      'href',
+      mockTestPath('user', locked.id),
+    );
+  });
+
+  it('shows a test unlocked with a code like any other', async () => {
+    const unlocked = { ...(ITEMS[0] as MockTestListItem), needsCode: true, unlocked: true };
+    renderList('student', [unlocked]);
+
+    expect(
+      await screen.findByRole('link', { name: MOCK_TESTS_LIST.actions.not_started }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(MOCK_CODE_ENTRY.lockedChip)).not.toBeInTheDocument();
   });
 });

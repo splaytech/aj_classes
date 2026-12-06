@@ -13,6 +13,10 @@ export const adminMockTestSelectors = {
     page.getByRole('radio', { name: `Option ${letter} is correct` }),
   explanationField: (page: Page) => page.getByRole('textbox', { name: /^Explanation/ }),
   saveQuestionButton: (page: Page) => page.getByRole('button', { name: 'Save question' }),
+  figureInput: (page: Page) => page.getByRole('dialog').locator('input[type="file"]'),
+  figurePreview: (page: Page) => page.getByRole('img', { name: 'Preview of the figure' }),
+  figure: (page: Page, position: number) =>
+    page.getByRole('img', { name: `Figure for question ${position}` }),
   questionHeading: (page: Page, position: number) =>
     page.getByRole('heading', { level: 3, name: `Question ${position}` }),
   // Scoring: number fields are spinbuttons.
@@ -48,6 +52,13 @@ export const adminMockTestSelectors = {
     page.getByRole('dialog').getByRole('button', { name: 'Close now', exact: true }),
   closedNotice: (page: Page) =>
     page.getByText('Closed. Only people who submitted it can still see their result.'),
+
+  // Codes (docs/delivery/2026-12-03-mock-test-codes)
+  needsCodeSwitch: (page: Page) =>
+    page.getByRole('dialog').getByRole('switch', { name: 'Needs a code' }),
+  codeCountField: (page: Page) => page.getByRole('spinbutton', { name: 'How many codes' }),
+  makeCodesButton: (page: Page) => page.getByRole('button', { name: 'Make codes' }),
+  codesTable: (page: Page) => page.getByRole('table', { name: 'Codes for this mock test' }),
 };
 
 export const takeMockTestSelectors = {
@@ -60,6 +71,10 @@ export const takeMockTestSelectors = {
   startLink: (page: Page, title: string) =>
     takeMockTestSelectors.cardByTitle(page, title).getByRole('link', { name: 'Start' }),
   startButton: (page: Page) => page.getByRole('button', { name: 'Start', exact: true }),
+  enterCodeLink: (page: Page, title: string) =>
+    takeMockTestSelectors.cardByTitle(page, title).getByRole('link', { name: 'Enter code' }),
+  codeField: (page: Page) => page.getByRole('textbox', { name: 'Code' }),
+  unlockButton: (page: Page) => page.getByRole('button', { name: 'Unlock', exact: true }),
   questionHeading: (page: Page, position: number, total: number) =>
     page.getByRole('heading', { level: 2, name: `Question ${position} of ${total}` }),
   option: (page: Page, name: RegExp) => page.getByRole('radio', { name }),

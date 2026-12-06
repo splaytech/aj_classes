@@ -4,6 +4,7 @@ import type {
   AppRole,
   AgreementKind,
   ConsentKind,
+  ConsentSummary,
   ConsentSource,
   CrmStatus,
   DELIVERIES,
@@ -71,6 +72,10 @@ export type SignedUpUser = {
   signedUpWith: 'email' | 'google';
   finished: boolean;
   isActive: boolean;
+  /** Website sign-ups are 'user'; once linked to a student they are 'parent', as invited ones are. */
+  role: 'user' | 'parent';
+  /** What they ticked: the Terms box and, for parents, the optional media box. */
+  consent: ConsentSummary;
 };
 
 /** The setup form's answers. phone: staff only. yearLevel: students only ('other' = not at school). */
@@ -240,7 +245,10 @@ export type ActivityAction =
   | 'consent_recorded'
   | 'account_activated'
   | 'consent_changed'
-  | 'care_terms_accepted';
+  | 'care_terms_accepted'
+  | 'mock_codes_made'
+  | 'mock_code_used'
+  | 'mock_code_cancelled';
 
 // --- Classes, timetable, students, assignments (R3a) ------------------------------
 
@@ -288,6 +296,8 @@ export type RosterStudent = StudentSummary & {
   classes: { id: string; name: string }[];
   account: Pick<FamilyAccount, 'isActive' | 'invitedAt' | 'joinedAt'> | null;
   parentCount: number;
+  /** Each linked parent and what they agreed to, for the Students list. */
+  parents: { id: string; name: string; consent: ConsentSummary }[];
 };
 
 export type ClassDetail = ClassSummary & {
@@ -581,6 +591,8 @@ export type MockTestInput = {
   /** A whole percentage from 1 to 100; null means no pass mark. */
   passMark: number | null;
   tags: MockTags;
+  /** Takers need a code to start it. Frozen once released. */
+  needsCode: boolean;
 };
 
 export type MockQuestionInput = {
@@ -591,7 +603,14 @@ export type MockQuestionInput = {
   correctOption: number | null;
   explanation: string;
   marks: number;
+  /** The figure saved on the question being edited. */
+  figurePath?: string;
+  /** Left out keeps the figure, null removes it, a Blob replaces it. */
+  figureChange?: Blob | null;
 };
+
+/** A question's figure. `url` is a short-lived link, null when it couldn't be made. */
+export type MockFigureRef = { path: string; url: string | null };
 
 export type MockAdminQuestion = {
   id: string;
@@ -601,6 +620,7 @@ export type MockAdminQuestion = {
   correctOption: number;
   explanation: string;
   marks: number;
+  figure?: MockFigureRef;
 };
 
 /** The admin edit page: the test and every question, with the correct options. */
@@ -612,6 +632,7 @@ export type MockTestDraftView = {
   closesAt: string | null;
   passMark: number | null;
   tags: MockTags;
+  needsCode: boolean;
   questions: MockAdminQuestion[];
 };
 
@@ -631,9 +652,13 @@ export type MockTestListItem = {
   /** Null until submitted, and always null when the test has no pass mark. */
   passed: boolean | null;
   tags: MockTags;
+  /** The test needs a code (docs/delivery/2026-12-03-mock-test-codes). */
+  needsCode: boolean;
+  /** True when it needs no code or this person has used one for it. */
+  unlocked: boolean;
 };
 
-/** `correctOption` and `explanation` are only there once the person has submitted. */
+/** `correctOption` and `explanation` are only there once submitted and no longer held. */
 export type MockTakeQuestion = {
   id: string;
   position: number;
@@ -643,8 +668,9 @@ export type MockTakeQuestion = {
   correctOption?: number;
   explanation?: string;
   marks: number;
-  /** Only once submitted. */
+  /** Only once submitted and no longer held. */
   marksEarned?: number;
+  figure?: MockFigureRef;
 };
 
 export type MockTestView = {
@@ -660,6 +686,12 @@ export type MockTestView = {
   percentage: number | null;
   passed: boolean | null;
   tags: MockTags;
+  needsCode: boolean;
+  /** Needs a code this person hasn't used yet: no Start until they enter one. */
+  locked: boolean;
+  closesAt: string | null;
+  /** Submitted, but the closing date is still ahead: no correct answers or explanations yet. */
+  answersHeld: boolean;
   questions: MockTakeQuestion[];
 };
 
@@ -682,6 +714,19 @@ export type MockResultRow = {
   percentage: number;
   /** Null: no pass mark, no label. */
   passed: boolean | null;
+  /** The code they used; null for a test that needs none. */
+  code: string | null;
+};
+
+/** One code of a mock test, for the admin (mock_test_codes). */
+export type MockCode = {
+  id: string;
+  code: string;
+  createdAt: string;
+  usedAt: string | null;
+  /** Null when unused, or when the account has no name. */
+  usedByName: string | null;
+  cancelledAt: string | null;
 };
 
 export type MockTestResultsView = {

@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import { test, expect } from '../src/fixtures/test-fixtures.js';
 import { loginAsSeededMember } from '../src/auth/login.js';
 import { pollForRow } from '../src/db/poll.js';
@@ -8,11 +10,26 @@ import {
 } from './mock-tests.selectors.js';
 
 // Mock tests (docs/delivery/2026-11-17-mock-tests, 03 §8 ACs 1, 18, 25, 26, 32, 36), and Close now
-// (docs/delivery/2026-11-18-mock-test-closing AC 3 and 5.1). Every row carries an e2e-<run>- marker
-// in its title and is removed after the test.
+// (docs/delivery/2026-11-18-mock-test-closing AC 3 and 5.1), and codes (docs/delivery/2026-12-03-
+// mock-test-codes): the first test needs a code (the default), the scoring test is made without
+// one. Every row carries an e2e-<run>- marker in its title and is removed after the test.
 
 const STUDENT_EMAIL = 'student@local.test';
 const TUTOR_EMAIL = 'tutor@local.test';
+
+// A small blue square, standing in for a graph.
+const FIGURE_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGOQ95tDEmIY1TCqYfhqAABlywkQnv+APgAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+/** The picture really arrived from storage, not just an img tag. */
+async function expectLoaded(figure: Locator) {
+  await expect(figure).toBeVisible();
+  await expect
+    .poll(() => figure.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+}
 
 interface AttemptRow {
   profile_id: string;
@@ -73,10 +90,18 @@ test.describe('Mock tests', () => {
       await adminMockTestSelectors.optionField(admin, 'B').fill(question.options[1] as string);
       await adminMockTestSelectors.correctRadio(admin, question.correct).check();
       await adminMockTestSelectors.explanationField(admin).fill(question.explanation);
+      if (question === questions[0]) {
+        await adminMockTestSelectors
+          .figureInput(admin)
+          .setInputFiles({ name: 'graph.png', mimeType: 'image/png', buffer: FIGURE_PNG });
+        await expect(adminMockTestSelectors.figurePreview(admin)).toBeVisible();
+      }
       await adminMockTestSelectors.saveQuestionButton(admin).click();
       await expect(admin.getByRole('dialog')).toBeHidden();
     }
     await expect(adminMockTestSelectors.questionHeading(admin, 2)).toBeVisible();
+    await expectLoaded(adminMockTestSelectors.figure(admin, 1));
+    await expect(adminMockTestSelectors.figure(admin, 2)).toHaveCount(0);
 
     const [draft] = await db.query<{ id: string; status: string }>(
       'SELECT id, status FROM public.mock_tests WHERE title = $1',
@@ -134,7 +159,20 @@ test.describe('Mock tests', () => {
       { description: `mock test ${title} retagged` },
     );
 
-    // --- A student, in their own browser, opens the list, starts, answers and submits. ---
+    // --- The test needs a code (the default): the admin makes two and hands one to the student. ---
+    await adminMockTestSelectors.codeCountField(admin).fill('2');
+    await adminMockTestSelectors.makeCodesButton(admin).click();
+    await expect(admin.getByText('2 new codes made.')).toBeVisible();
+    await expect(adminMockTestSelectors.codesTable(admin).getByRole('row')).toHaveCount(3);
+    const [code] = await db.query<{ code: string }>(
+      `SELECT c.code FROM private.mock_test_codes c JOIN public.mock_tests t ON t.id = c.test_id
+        WHERE t.title = $1 ORDER BY c.code LIMIT 1`,
+      [title],
+    );
+    expect(code?.code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
+
+    // --- A student, in their own browser, opens the list, unlocks the test with the code,
+    // starts, answers and submits. ---
     const studentContext = await browser.newContext();
     cleanup.register(() => studentContext.close());
     const student = await studentContext.newPage();
@@ -151,7 +189,17 @@ test.describe('Mock tests', () => {
 
     await student.goto('/portal/student/mock-tests');
     await expect(takeMockTestSelectors.listHeading(student)).toBeVisible();
-    await takeMockTestSelectors.startLink(student, title).click();
+    await expect(takeMockTestSelectors.cardByTitle(student, title)).toContainText('Needs a code');
+    await takeMockTestSelectors.enterCodeLink(student, title).click();
+    await expect(takeMockTestSelectors.startButton(student)).toHaveCount(0);
+    await takeMockTestSelectors.codeField(student).fill('NOTACODE');
+    await takeMockTestSelectors.unlockButton(student).click();
+    await expect(
+      student.getByText('We don’t recognise that code. Check it and try again.'),
+    ).toBeVisible();
+    await takeMockTestSelectors.codeField(student).fill((code?.code ?? '').toLowerCase());
+    await takeMockTestSelectors.unlockButton(student).click();
+    await expect(takeMockTestSelectors.startButton(student)).toBeVisible();
 
     const inProgressReply = student.waitForResponse(async (response) => {
       if (!response.url().includes('/rpc/mock_test_open')) return false;
@@ -163,6 +211,7 @@ test.describe('Mock tests', () => {
 
     expect(inProgress.questions).toHaveLength(2);
     expect(Object.keys(inProgress.questions[0]).sort()).toEqual([
+      'figure_path',
       'id',
       'marks',
       'options',
@@ -174,6 +223,7 @@ test.describe('Mock tests', () => {
     expect(JSON.stringify(inProgress)).not.toContain('explanation');
 
     await expect(takeMockTestSelectors.questionHeading(student, 1, 2)).toBeVisible();
+    await expectLoaded(adminMockTestSelectors.figure(student, 1));
     await takeMockTestSelectors.option(student, /4/).check(); // right
     await expect(student.getByText('Saved')).toBeVisible();
     await takeMockTestSelectors.nextButton(student).click();
@@ -193,6 +243,7 @@ test.describe('Mock tests', () => {
 
     // The result page shows the explanation once submitted (D-2).
     await expect(student.getByText('Explanation: Add them.')).toBeVisible();
+    await expectLoaded(adminMockTestSelectors.figure(student, 1));
 
     const [attempt] = await pollForRow(
       () =>
@@ -285,8 +336,13 @@ test.describe('Mock tests', () => {
     await adminMockTestSelectors.tagSelect(admin, 'Year level').click();
     await adminMockTestSelectors.tagOption(admin, 'Any year').click();
     await admin.keyboard.press('Escape'); // closes the multi-select menu, not the dialog
+    // Free practice: this test is made without a code.
+    await adminMockTestSelectors.needsCodeSwitch(admin).uncheck();
     await adminMockTestSelectors.createButton(admin).click();
     await expect(admin).toHaveURL(/\/portal\/admin\/mock-tests\/[0-9a-f-]{36}$/);
+    await expect(
+      admin.getByText('Anyone signed in can take this test. No code is needed.'),
+    ).toBeVisible();
 
     const questions = [
       { prompt: 'What is 5 + 5?', options: ['10', '11'], correct: 'A', marks: '3' },
@@ -353,6 +409,7 @@ test.describe('Mock tests', () => {
       'Score',
       'Percentage',
       'Result',
+      'Code',
     ]);
     const row = table.getByRole('row').nth(1);
     await expect(row).toContainText('Aarav Demo');
