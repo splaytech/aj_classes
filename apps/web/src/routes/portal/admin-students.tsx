@@ -171,8 +171,8 @@ export default function AdminStudentsPage() {
                     STUDENTS_PAGE.noParents
                   ) : (
                     <Stack component="ul" spacing={0.5} sx={{ listStyle: 'none', m: 0, p: 0 }}>
-                      {student.parents.map((parent, index) => (
-                        <li key={`${parent.name}-${index}`}>
+                      {student.parents.map((parent) => (
+                        <li key={parent.id}>
                           <Typography variant="body2">
                             {STUDENTS_PAGE.parentConsent(
                               parent.name,

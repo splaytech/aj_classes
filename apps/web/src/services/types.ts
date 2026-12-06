@@ -293,7 +293,7 @@ export type RosterStudent = StudentSummary & {
   account: Pick<FamilyAccount, 'isActive' | 'invitedAt' | 'joinedAt'> | null;
   parentCount: number;
   /** Each linked parent and what they agreed to, for the Students list. */
-  parents: { name: string; consent: ConsentSummary }[];
+  parents: { id: string; name: string; consent: ConsentSummary }[];
 };
 
 export type ClassDetail = ClassSummary & {

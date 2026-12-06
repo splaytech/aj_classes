@@ -18,6 +18,7 @@ type RosterRow = StudentRow & {
 };
 
 type GuardianRow = ConsentColumns & {
+  id: string;
   full_name: string;
   email: string;
   terms_accepted_at: string | null;
@@ -26,7 +27,7 @@ type GuardianRow = ConsentColumns & {
 const ROSTER_COLUMNS = `id, full_name, year_level, is_active,
   enrolments(class:classes(id, name)),
   account:profiles!students_profile_id_fkey(is_active, invited_at, joined_at),
-  student_guardians(parent:profiles(full_name, email, terms_accepted_at, ${CONSENT_COLUMNS}))`;
+  student_guardians(parent:profiles(id, full_name, email, terms_accepted_at, ${CONSENT_COLUMNS}))`;
 
 export async function listStudents(includeArchived: boolean): Promise<Result<RosterStudent[]>> {
   return attempt(async () => {
@@ -53,6 +54,7 @@ export async function listStudents(includeArchived: boolean): Promise<Result<Ros
           parent
             ? [
                 {
+                  id: parent.id,
                   name: parent.full_name || parent.email,
                   consent: summariseConsents(parent.terms_accepted_at, consentsFromColumns(parent)),
                 },

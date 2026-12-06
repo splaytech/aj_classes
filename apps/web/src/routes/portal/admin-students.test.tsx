@@ -23,8 +23,8 @@ const STUDENT: RosterStudent = {
   account: null,
   parentCount: 2,
   parents: [
-    { name: 'Lin Chen', consent: 'termsAndMedia' },
-    { name: 'Joe Chen', consent: 'termsOnly' },
+    { id: 'p1', name: 'Lin Chen', consent: 'termsAndMedia' },
+    { id: 'p2', name: 'Joe Chen', consent: 'termsOnly' },
   ],
 };
 const NO_PARENTS: RosterStudent = {
