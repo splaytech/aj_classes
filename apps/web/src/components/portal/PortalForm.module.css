@@ -25,13 +25,18 @@
 
 .input {
   width: 100%;
-  min-height: var(--tap-target);
+  min-height: var(--field-height, var(--tap-target));
   padding: var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--field-radius, var(--radius-md));
   background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.75;
 }
 
 .input[aria-invalid='true'] {
@@ -44,8 +49,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.inputRow {
+.labelRow {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-2);
 }
 
@@ -61,6 +69,41 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
+}
+
+/* The show / hide eye sits inside the right end of the box. */
+.inputRow {
+  position: relative;
+}
+
+.inputRow .input {
+  padding-right: 3.25rem;
+}
+
+.eyeButton {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.eyeButton:hover {
+  color: var(--color-text-emphasis);
+}
+
+.eyeIcon {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
 }
 
 .fieldError,

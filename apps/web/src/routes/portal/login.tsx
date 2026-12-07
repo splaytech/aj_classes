@@ -8,6 +8,8 @@ import type { ClientLoaderFunctionArgs } from 'react-router';
 
 import {
   AuthCard,
+  AuthDivider,
+  AuthTabs,
   FinishSignUpHint,
   FormAlert,
   GoogleButton,
@@ -110,12 +112,19 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard heading={LOGIN_PAGE.heading} intro={LOGIN_PAGE.intro}>
+    <AuthCard heading={LOGIN_PAGE.heading} intro={LOGIN_PAGE.intro} eyebrow={LOGIN_PAGE.eyebrow}>
       <FormStatus message={notice.status} />
       {notice.finishSignUp && (
         <div role="status">
           <FinishSignUpHint />
         </div>
+      )}
+      {signUpOpen && <AuthTabs active="signIn" />}
+      {loaded?.signUp.google && (
+        <>
+          <GoogleButton onStart={startGoogleSignIn} />
+          <AuthDivider label={LOGIN_PAGE.or} />
+        </>
       )}
       <form className={formStyles.form} onSubmit={handleSubmit} noValidate>
         <TextInput
@@ -123,6 +132,7 @@ export default function LoginPage() {
           label={LOGIN_PAGE.labels.email}
           type="email"
           autoComplete="username"
+          placeholder={LOGIN_PAGE.placeholders.email}
           value={email}
           onChange={setEmail}
           error={fieldErrors.email}
@@ -131,6 +141,8 @@ export default function LoginPage() {
           id={FIELD_IDS.password}
           label={LOGIN_PAGE.labels.password}
           autoComplete="current-password"
+          placeholder={LOGIN_PAGE.placeholders.password}
+          labelAction={<Link to={PORTAL_ROUTES.forgotPassword}>{LOGIN_PAGE.forgotPassword}</Link>}
           value={password}
           onChange={setPassword}
           error={fieldErrors.password}
@@ -145,25 +157,10 @@ export default function LoginPage() {
           error={captchaError}
         />
         <FormAlert message={formError} />
-        <div className={formStyles.actions}>
-          <Button type="submit" disabled={submitting}>
-            {submitting ? LOGIN_PAGE.submitting : LOGIN_PAGE.submit}
-          </Button>
-          <Link to={PORTAL_ROUTES.forgotPassword}>{LOGIN_PAGE.forgotPassword}</Link>
-        </div>
+        <Button type="submit" variant="auth" fullWidth disabled={submitting}>
+          {submitting ? LOGIN_PAGE.submitting : LOGIN_PAGE.submit}
+        </Button>
       </form>
-      {loaded?.signUp.google && (
-        <>
-          <p className={formStyles.hint}>{LOGIN_PAGE.or}</p>
-          <GoogleButton onStart={startGoogleSignIn} />
-        </>
-      )}
-      {signUpOpen && (
-        <p>
-          {LOGIN_PAGE.signUpPrompt}
-          <Link to={PORTAL_ROUTES.signUp}>{LOGIN_PAGE.signUpLink}</Link>
-        </p>
-      )}
     </AuthCard>
   );
 }

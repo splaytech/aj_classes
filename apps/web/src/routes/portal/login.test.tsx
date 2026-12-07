@@ -3,7 +3,13 @@ import { createRoutesStub } from 'react-router';
 import type { ClientLoaderFunctionArgs } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FINISH_SIGN_UP_HINT, LOGIN_PAGE, PORTAL_ROUTES, SIGN_UP_PAGE } from '@/constants';
+import {
+  AUTH_TABS,
+  FINISH_SIGN_UP_HINT,
+  LOGIN_PAGE,
+  PORTAL_ROUTES,
+  SIGN_UP_PAGE,
+} from '@/constants';
 import { getSignUpOptions } from '@/services';
 import type { SignUpOptions } from '@/services';
 
@@ -31,25 +37,19 @@ function renderAt(path: string, options: SignUpOptions) {
 beforeEach(() => vi.mocked(getSignUpOptions).mockReset());
 
 describe('/portal/login and sign-up (AC-1, AC-48)', () => {
-  it.each(['open', 'busy'] as const)(
-    'shows "New to AJ Classes? Create an account" when %s',
-    async (status) => {
-      renderAt(PORTAL_ROUTES.login, { status, email: true, google: false });
-      expect(await screen.findByRole('link', { name: LOGIN_PAGE.signUpLink })).toHaveAttribute(
-        'href',
-        PORTAL_ROUTES.signUp,
-      );
-      expect(
-        screen.getByText(LOGIN_PAGE.signUpPrompt.trim(), { exact: false }),
-      ).toBeInTheDocument();
-    },
-  );
+  it.each(['open', 'busy'] as const)('shows the Create account tab when %s', async (status) => {
+    renderAt(PORTAL_ROUTES.login, { status, email: true, google: false });
+    expect(await screen.findByRole('link', { name: AUTH_TABS.signUp })).toHaveAttribute(
+      'href',
+      PORTAL_ROUTES.signUp,
+    );
+  });
 
   it('hides the link when sign-up is closed, the read failed or the portal is not configured', async () => {
     // getSignUpOptions turns a failed read and an unconfigured portal into closed (its own test).
     renderAt(PORTAL_ROUTES.login, { status: 'closed', email: true, google: false });
     expect(await screen.findByRole('heading', { name: LOGIN_PAGE.heading })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: LOGIN_PAGE.signUpLink })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: AUTH_TABS.signUp })).not.toBeInTheDocument();
   });
 
   it('AC-51: shows Continue with Google only when Google is on', async () => {

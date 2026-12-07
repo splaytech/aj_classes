@@ -30,15 +30,28 @@ type PortalFieldProps = {
   label: string;
   error?: string;
   hint?: string;
+  /** A link on the label's row, at the right, e.g. "Forgot password?". */
+  labelAction?: ReactNode;
   children: ReactNode;
 };
 
-export function PortalField({ id, label, error, hint, children }: PortalFieldProps) {
+export function PortalField({ id, label, error, hint, labelAction, children }: PortalFieldProps) {
+  const labelElement = (
+    <label className={styles.label} htmlFor={id}>
+      {label}
+    </label>
+  );
+
   return (
     <div className={styles.field}>
-      <label className={styles.label} htmlFor={id}>
-        {label}
-      </label>
+      {labelAction ? (
+        <div className={styles.labelRow}>
+          {labelElement}
+          {labelAction}
+        </div>
+      ) : (
+        labelElement
+      )}
       {hint && (
         <p id={hintIdFor(id)} className={styles.hint}>
           {hint}
@@ -63,6 +76,7 @@ type TextInputProps = {
   /** Which on-screen keyboard phones show, e.g. the phone keypad. */
   inputMode?: 'tel';
   autoComplete?: string;
+  placeholder?: string;
   error?: string;
   hint?: string;
   maxLength?: number;
@@ -78,6 +92,7 @@ export function TextInput({
   type = 'text',
   inputMode,
   autoComplete,
+  placeholder,
   error,
   hint,
   maxLength,
@@ -92,6 +107,7 @@ export function TextInput({
         inputMode={inputMode}
         className={styles.input}
         autoComplete={autoComplete}
+        placeholder={placeholder}
         maxLength={maxLength}
         value={value}
         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
@@ -149,6 +165,26 @@ export function TextAreaInput({
   );
 }
 
+/** An eye; crossed out while the password is showing, so the button hides it. */
+function EyeIcon({ crossedOut }: { crossedOut: boolean }) {
+  return (
+    <svg
+      className={styles.eyeIcon}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {crossedOut && <path d="m3 3 18 18" />}
+    </svg>
+  );
+}
+
 type PasswordInputProps = {
   id: string;
   label: string;
@@ -156,8 +192,10 @@ type PasswordInputProps = {
   onChange: (value: string) => void;
   /** "current-password" on sign-in, "new-password" when choosing one. */
   autoComplete: 'current-password' | 'new-password';
+  placeholder?: string;
   error?: string;
   hint?: string;
+  labelAction?: ReactNode;
 };
 
 export function PasswordInput({
@@ -166,31 +204,34 @@ export function PasswordInput({
   value,
   onChange,
   autoComplete,
+  placeholder,
   error,
   hint,
+  labelAction,
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <PortalField id={id} label={label} error={error} hint={hint}>
+    <PortalField id={id} label={label} error={error} hint={hint} labelAction={labelAction}>
       <div className={styles.inputRow}>
         <input
           id={id}
           type={visible ? 'text' : 'password'}
           className={styles.input}
           autoComplete={autoComplete}
+          placeholder={placeholder}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           {...describedBy(id, error, hint)}
         />
         <button
           type="button"
-          className={styles.toggle}
+          className={styles.eyeButton}
           aria-controls={id}
           aria-label={visible ? PORTAL_COMMON.hidePasswordLabel : PORTAL_COMMON.showPasswordLabel}
           onClick={() => setVisible(!visible)}
         >
-          {visible ? PORTAL_COMMON.hide : PORTAL_COMMON.show}
+          <EyeIcon crossedOut={visible} />
         </button>
       </div>
     </PortalField>

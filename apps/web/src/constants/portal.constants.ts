@@ -117,8 +117,6 @@ export const PORTAL_COMMON = {
     toDark: 'Switch to dark mode',
     toLight: 'Switch to light mode',
   },
-  show: 'Show',
-  hide: 'Hide',
   showPasswordLabel: 'Show password',
   hidePasswordLabel: 'Hide password',
   space: ' ',
@@ -142,20 +140,42 @@ export const PORTAL_NOT_FOUND = {
 } as const;
 
 // "Sign in", not "Staff sign in": students and parents use the same page (R3b F21).
+// The look shared by the sign-in and create-account pages: the tab switcher and the navy panel.
+export const AUTH_TABS = {
+  label: 'Sign in or create an account',
+  signIn: 'Sign in',
+  signUp: 'Create account',
+} as const;
+
+export const AUTH_BRAND = {
+  label: 'AJ Classes portal',
+  pill: 'Learn. Grow. Achieve.',
+  headline: 'Your learning journey, all in one place.',
+  copy: 'Access your classes, stay on top of resources, and keep building confidence with the AJ Classes community.',
+  steps: [
+    { number: '01', label: 'Learn' },
+    { number: '02', label: 'Practise' },
+    { number: '03', label: 'Achieve' },
+  ],
+} as const;
+
 export const LOGIN_PAGE = {
-  heading: 'Sign in',
-  intro: 'For AJ Classes staff, students and parents.',
+  eyebrow: 'Welcome back',
+  heading: 'Ready to learn?',
+  intro: 'Sign in to the portal for AJ Classes staff, students and parents.',
   labels: {
     email: 'Email',
     password: 'Password',
   },
+  placeholders: {
+    email: 'you@example.com',
+    password: 'Enter your password',
+  },
   submit: 'Sign in',
   submitting: 'Signing in…',
-  forgotPassword: 'Forgot your password?',
+  forgotPassword: 'Forgot password?',
   passwordChanged: 'Your password has been changed. Please sign in.',
-  signUpPrompt: 'New to AJ Classes? ',
-  signUpLink: 'Create an account',
-  or: 'or',
+  or: 'Or with email',
 } as const;
 
 export const LOGIN_VERIFY_PAGE = {
