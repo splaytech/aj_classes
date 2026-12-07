@@ -80,12 +80,8 @@ function contrast(first: string, second: string): number {
 }
 
 const light = colourTokens("[data-portal-theme='light']");
-const dark = { ...light, ...colourTokens("[data-portal-theme='dark']") };
 
-describe.each([
-  ['light', light],
-  ['dark', dark],
-])('%s theme', (_name, tokens) => {
+describe.each([['light', light]])('%s theme', (_name, tokens) => {
   it.each(TEXT_PAIRS)('%s on %s meets WCAG AA', (text, background) => {
     expect(tokens[text]).toBeDefined();
     expect(tokens[background]).toBeDefined();

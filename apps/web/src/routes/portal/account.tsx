@@ -1,14 +1,10 @@
-// Your account (stories US6, US9; R3b FS4): change password, appearance, your choices
-// (parents), email notifications (students and parents; ADR-0004) and two-step
-// sign-in for staff.
+// Your account (stories US6, US9): change password and two-step sign-in for staff. There is no
+// appearance setting (the portal is light only) and no e-mail switches or consent choices:
+// people e-mail AJ Classes for those (Saurabh, 8 Dec 2026).
 
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
-import Switch from '@mui/material/Switch';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useLoaderData, useLocation, useRevalidator } from 'react-router';
+import { Link, useLoaderData, useRevalidator } from 'react-router';
 
 import { CodeInput, FormAlert, FormStatus, PasswordInput } from '@/components/portal';
 import formStyles from '@/components/portal/PortalForm.module.css';
@@ -20,26 +16,20 @@ import {
   PORTAL_ROUTES,
   PORTAL_SEO,
   ROLE_LABELS,
-  THEME_MODES,
   AUTH_LIMITS,
 } from '@/constants';
-import type { ThemeMode } from '@/constants';
-import { isFamilyRole, isStaffRole } from '@/lib/portal-access';
+import { isStaffRole } from '@/lib/portal-access';
 import { checkEmailCode, checkNewPassword, checkPasswordsMatch } from '@/lib/portal-validation';
-import { useAppearance } from '@/lib/appearance-context';
 import { buildPortalMeta } from '@/lib/seo';
 import {
   canAddAuthenticator,
   changePassword,
-  getAccessState,
-  getMyNotificationSettings,
   hasPassword,
   listAuthenticators,
   removeAuthenticator,
-  saveMyNotificationSettings,
   sendReauthCode,
 } from '@/services';
-import type { Authenticator, NotificationSettings, Result } from '@/services';
+import type { Authenticator } from '@/services';
 
 import { usePortalAccess } from './member-layout';
 import styles from './account.module.css';
@@ -48,38 +38,19 @@ const FIELD_IDS = {
   code: 'reauth-code',
   password: 'change-password',
   confirm: 'change-confirm',
-  appearance: 'appearance-heading',
-  consents: 'account-consent',
-  notificationsHeading: 'notifications-heading',
-  workReturned: 'notify-work-returned',
-  newAssignment: 'notify-new-assignment',
-  dueTomorrow: 'notify-due-tomorrow',
 };
 
 export function meta() {
   return buildPortalMeta(PORTAL_SEO.account);
 }
 
-// A signed-up user has no e-mail switches (AC-23): this stands in, never shown.
-const NOT_ASKED_NOTIFICATIONS: Result<NotificationSettings> = {
-  ok: true,
-  data: { workReturned: true, newAssignment: true, dueTomorrow: true },
-};
-
-// Access is checked by the member layout. Loads the authenticator list (staff), the email
-// switches (students and parents; a staff member just gets the default, never shown), and
-// whether the account has a password (a Google-only signed-up user has none, so Change password is hidden).
+// Access is checked by the member layout. Loads the authenticator list (staff) and whether the
+// account has a password (a Google-only signed-up user has none, so Change password is hidden).
 export async function clientLoader() {
-  const access = await getAccessState(); // shared with the member layout's read (BUG-9)
-  const isUser = access.profile?.role === 'user';
-  const [authenticators, notifications, password] = await Promise.all([
-    listAuthenticators(),
-    isUser ? NOT_ASKED_NOTIFICATIONS : getMyNotificationSettings(),
-    hasPassword(),
-  ]);
+  const [authenticators, password] = await Promise.all([listAuthenticators(), hasPassword()]);
   // If the check itself fails, show Change password as before (it explains any problem).
   const canChangePassword = !password.ok || password.data;
-  return { authenticators, notifications, canChangePassword };
+  return { authenticators, canChangePassword };
 }
 
 export default function AccountPage() {
@@ -97,36 +68,8 @@ export default function AccountPage() {
         <dd>{ROLE_LABELS[role]}</dd>
       </dl>
       {canChangePassword && <ChangePasswordSection />}
-      <AppearanceSection />
-      {isFamilyRole(role) && <NotificationsSection />}
       {isStaffRole(role) && <TwoStepSection isAdmin={role === 'admin'} />}
     </div>
-  );
-}
-
-/** System / Light / Dark, remembered on this device (R3b story FS4). */
-function AppearanceSection() {
-  const { mode, setMode } = useAppearance();
-
-  return (
-    <section className={styles.section} aria-labelledby={FIELD_IDS.appearance}>
-      <h2 id={FIELD_IDS.appearance}>{ACCOUNT_PAGE.appearance.heading}</h2>
-      <p className={formStyles.hint}>{ACCOUNT_PAGE.appearance.intro}</p>
-      <RadioGroup
-        aria-labelledby={FIELD_IDS.appearance}
-        value={mode}
-        onChange={(event) => setMode(event.target.value as ThemeMode)}
-      >
-        {THEME_MODES.map((option) => (
-          <FormControlLabel
-            key={option}
-            value={option}
-            control={<Radio />}
-            label={ACCOUNT_PAGE.appearance.options[option]}
-          />
-        ))}
-      </RadioGroup>
-    </section>
   );
 }
 
@@ -227,85 +170,6 @@ function ChangePasswordSection() {
         <FormAlert message={formError} />
         <Button type="submit" disabled={saving}>
           {saving ? ACCOUNT_PAGE.password.submitting : ACCOUNT_PAGE.password.submit}
-        </Button>
-      </form>
-    </section>
-  );
-}
-
-// One switch per email kind, in this order (AC-8.10); one Save for all three.
-const NOTIFICATION_SWITCHES = [
-  'workReturned',
-  'newAssignment',
-  'dueTomorrow',
-] as const satisfies readonly (keyof NotificationSettings)[];
-
-/**
- * The three email switches (AC-3.6, AC-8.10): work returned, new work set, due tomorrow. Each is
- * on by default and controls only its own email; one Save stores all three. Every email links here.
- */
-function NotificationsSection() {
-  const loaded = useLoaderData<typeof clientLoader>().notifications;
-  const [values, setValues] = useState<NotificationSettings>(
-    loaded.ok ? loaded.data : { workReturned: true, newAssignment: true, dueTomorrow: true },
-  );
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
-  const words = ACCOUNT_PAGE.notifications;
-  const { hash } = useLocation();
-  const sectionRef = useRef<HTMLElement>(null);
-
-  // Every email links to #notifications. The section only exists once the loader has run, after
-  // the browser's own jump to the anchor, so scroll to it here.
-  useEffect(() => {
-    if (hash === `#${words.id}`) sectionRef.current?.scrollIntoView();
-  }, [hash, words.id]);
-
-  if (!loaded.ok) return <FormAlert message={PORTAL_ERRORS[loaded.error]} />;
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
-    setError('');
-    setSaved(false);
-    const result = await saveMyNotificationSettings(values);
-    setSaving(false);
-    if (result.ok) setSaved(true);
-    else setError(PORTAL_ERRORS[result.error]);
-  }
-
-  return (
-    <section
-      ref={sectionRef}
-      id={words.id}
-      className={styles.section}
-      aria-labelledby={FIELD_IDS.notificationsHeading}
-    >
-      <h2 id={FIELD_IDS.notificationsHeading}>{words.heading}</h2>
-      <p className={formStyles.hint}>{words.intro}</p>
-      <form className={formStyles.form} onSubmit={handleSubmit} noValidate>
-        {NOTIFICATION_SWITCHES.map((setting) => (
-          <FormControlLabel
-            key={setting}
-            control={
-              <Switch
-                id={FIELD_IDS[setting]}
-                checked={values[setting]}
-                disabled={saving}
-                onChange={(event) => {
-                  setSaved(false);
-                  setValues({ ...values, [setting]: event.target.checked }); // only this email
-                }}
-              />
-            }
-            label={words[setting]}
-          />
-        ))}
-        <FormAlert message={error} />
-        {saved && <FormStatus message={words.saved} />}
-        <Button type="submit" disabled={saving}>
-          {saving ? words.saving : words.save}
         </Button>
       </form>
     </section>

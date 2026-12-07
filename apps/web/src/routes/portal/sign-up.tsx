@@ -28,7 +28,6 @@ import {
   SIGN_UP_PAGE,
   PROFILE_VALIDATION,
 } from '@/constants';
-import { useAppearance } from '@/lib/appearance-context';
 import { guardPortalPage } from '@/lib/portal-guard';
 import { buildPortalMeta } from '@/lib/seo';
 import { validateSignUp } from '@/lib/sign-up-validation';
@@ -79,7 +78,6 @@ function SignUpForm({
   onSent: () => void;
   onClosed: () => void;
 }) {
-  const appearance = useAppearance();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [fieldErrors, setFieldErrors] = useState<SignUpErrors>({});
@@ -169,7 +167,6 @@ function SignUpForm({
           error={fieldErrors.email}
         />
         <TurnstileField
-          theme={appearance.shown}
           turnstileRef={turnstileRef}
           onTokenChange={(token) => {
             setCaptchaToken(token);

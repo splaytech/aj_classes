@@ -33,7 +33,7 @@ const VARIABLES: Record<string, string> = {
   '--radius-md': '8px',
 };
 
-const theme = createPortalTheme('light', (name) => VARIABLES[name] ?? '');
+const theme = createPortalTheme((name) => VARIABLES[name] ?? '');
 
 /** '#4b5563' → 'rgb(75, 85, 99)', the form getComputedStyle returns. */
 function rgb(hex: string): string {

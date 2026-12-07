@@ -206,13 +206,6 @@ export type PublicPost = Pick<Post, 'id' | 'publishedAt' | 'title' | 'body'>;
 /** What the compose/edit form on the admin page sends. */
 export type PostInput = { title: string; body: string };
 
-/** A student's or parent's email switches (Account → Notifications; ADR-0004, ADR-0008). */
-export type NotificationSettings = {
-  workReturned: boolean;
-  newAssignment: boolean;
-  dueTomorrow: boolean;
-};
-
 /** The kinds of portal email; must match the email_outbox.kind check (ADR-0008). */
 export type EmailKind = 'work_returned' | 'new_assignment' | 'due_tomorrow';
 

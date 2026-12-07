@@ -37,11 +37,7 @@ export type { FinishSignUpInput, SignUpOptions } from './sign-up.service';
 export { listDeletionRequests, listUsers, setSignUpOpen } from './users.service';
 export { redeemInvite, signInWithInviteHop } from './invites.service';
 export { acceptCareTerms, acceptPolicyUpdate } from './consents.service';
-export {
-  getMyNotificationSettings,
-  listEmailProblems,
-  saveMyNotificationSettings,
-} from './notifications.service';
+export { listEmailProblems } from './notifications.service';
 export { listActivity } from './activity.service';
 export { deleteEnquiry, listEnquiries, resyncEnquiry } from './enquiries.service';
 export { createPost, deletePost, listPosts, updatePost } from './posts.service';
@@ -183,7 +179,6 @@ export type {
   FamilyAssignment,
   FamilyAssignmentView,
   FamilyQuestion,
-  NotificationSettings,
   OnboardingInfo,
   OnboardingInput,
   ParentInviteOutcome,

@@ -1,4 +1,4 @@
-// Material UI theme for the portal (R3a design §5.2, review H19; light and dark in R3b §6.5).
+// Material UI theme for the portal (R3a design §5.2, review H19). Light only.
 // Built from the CSS variables in styles/theme.css, so that file stays the only place colours and
 // fonts are defined (house rule F1.2). Portal pages only run in the browser, so reading the
 // computed variables is safe.
@@ -6,10 +6,9 @@
 import { createTheme } from '@mui/material/styles';
 import type { Theme } from '@mui/material/styles';
 
-import type { ResolvedTheme } from '@/constants';
-
 const SPACING_PX = 4; // the --space-* scale is 4 px based: spacing(2) = 8 px
 const THEME_ATTRIBUTE = 'data-portal-theme';
+const THEME = 'light';
 const FOCUS_RING_WIDTH_PX = 3; // the links' ring, styles/theme.css
 const FOCUS_RING_OFFSET_PX = 2;
 
@@ -35,13 +34,10 @@ const VARIABLES = [
   '--radius-md',
 ] as const;
 
-/**
- * The variables of one theme, read from a hidden element that carries that theme's attribute.
- * Reading from <html> would give the theme showing now, not the one being switched to.
- */
-export function readThemeVariables(mode: ResolvedTheme): ReadVariable {
+/** The light theme's variables, read from a hidden element that carries its attribute. */
+export function readThemeVariables(): ReadVariable {
   const probe = document.createElement('div');
-  probe.setAttribute(THEME_ATTRIBUTE, mode);
+  probe.setAttribute(THEME_ATTRIBUTE, THEME);
   probe.hidden = true;
   document.body.appendChild(probe);
 
@@ -52,23 +48,22 @@ export function readThemeVariables(mode: ResolvedTheme): ReadVariable {
   return (name) => values.get(name as (typeof VARIABLES)[number]) ?? '';
 }
 
-/** Shows the chosen theme on the page (portal only; removed when leaving the portal). */
-export function applyThemeToPage(mode: ResolvedTheme | null): void {
-  if (mode) document.documentElement.setAttribute(THEME_ATTRIBUTE, mode);
+/** Shows the light theme on the page (portal only; removed when leaving the portal). */
+export function applyThemeToPage(on: boolean): void {
+  if (on) document.documentElement.setAttribute(THEME_ATTRIBUTE, THEME);
   else document.documentElement.removeAttribute(THEME_ATTRIBUTE);
 }
 
-export function createPortalTheme(mode: ResolvedTheme, read: ReadVariable): Theme {
+export function createPortalTheme(read: ReadVariable): Theme {
   const primary = read('--color-primary');
   const focus = read('--color-focus') || primary;
 
   // theme.css not loaded (e.g. some tests): fall back to MUI's defaults rather than crash.
-  if (!primary) return createTheme({ spacing: SPACING_PX, palette: { mode } });
+  if (!primary) return createTheme({ spacing: SPACING_PX });
 
   return createTheme({
     spacing: SPACING_PX,
     palette: {
-      mode,
       primary: {
         main: primary,
         dark: read('--color-primary-hover'),
