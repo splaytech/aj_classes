@@ -17,19 +17,15 @@ describe('consents', () => {
     expect(asksForConsents('admin')).toBe(false);
   });
 
-  it('come from the two setup boxes: Terms (news, recordings) and media (results, videos)', () => {
-    expect(setupConsents(true, false)).toEqual({
+  it('come from the one setup box: news, recordings, results and videos together', () => {
+    expect(setupConsents(true)).toEqual({
       marketing: true,
-      resultsPublicity: false,
-      videoPublicity: false,
+      resultsPublicity: true,
+      videoPublicity: true,
       recording: true,
       leaveAlone: false,
     });
-    expect(setupConsents(true, true)).toMatchObject({
-      resultsPublicity: true,
-      videoPublicity: true,
-    });
-    expect(setupConsents(false, false)).toEqual(NO_CONSENTS);
+    expect(setupConsents(false)).toEqual(NO_CONSENTS);
   });
 
   it('start with nothing agreed', () => {

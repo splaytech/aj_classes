@@ -248,6 +248,9 @@ export type ConsentKind = (typeof CONSENT_KINDS)[number];
 /** What the Students list says about a parent's Terms and media boxes (summariseConsents). */
 export type ConsentSummary = 'notAgreed' | 'termsOnly' | 'termsSomeMedia' | 'termsAndMedia';
 
+/** Said wherever a parent agrees to everything in one box (Saurabh, 7 Dec 2026). */
+export const CONSENT_OPT_OUT = `You can opt out of sharing results, videos, news and offers, or class recordings, each separately, at any time by e-mailing ${BUSINESS.email}.`;
+
 export const CONSENT_CHOICES = {
   /** Short names for the admin's view of a parent's choices. */
   short: {
@@ -293,20 +296,23 @@ export const JOIN_PAGE = {
     // No invoices here: students and staff see this box too (December 2026 review).
     after: ', including emails, SMS and calls about classes and my account.',
   },
-  // Parents see two boxes (Saurabh, 3 Dec 2026): this required one, which covers the Terms
-  // (fees, refunds, health, pick-up), the Privacy Policy and emails and SMS, and the optional
-  // media box below. Also on "Before you continue" for promoted parents.
+  // Parents see one box (Saurabh, 7 Dec 2026): the Terms (fees, refunds, health, pick-up), the
+  // Privacy Policy, emails and SMS, class recordings and sharing results and videos, all in one.
+  // `after` is the shorter wording on "Before you continue" for promoted parents, which records
+  // no consents; `afterWithConsents` is the setup form's.
   parentTerms: {
     before: 'I agree to the ',
     termsLink: 'Terms & Conditions',
     between: ', including fees and refunds, and the ',
     privacyLink: 'Privacy Policy',
     after: ', including emails and SMS from AJ Classes.',
+    afterWithConsents:
+      ', including emails and SMS from AJ Classes, recording online classes for students to review, and sharing my child’s name, result and photo, or my testimonial video, on its website, social media and in its advertising.',
   },
+  // The box in Account → Your choices, for stopping what was agreed at setup.
   media: {
     label:
       'AJ Classes may share my child’s name, result and photo, or parent’s testimonial video, on its website, social media and in its advertising.',
-    hint: 'Optional. You can change this at any time in Account → Your choices.',
   },
   agreements: {
     conduct:
@@ -335,7 +341,7 @@ export const ACCOUNT_PAGE = {
   heading: 'Your account',
   choices: {
     heading: 'Your choices',
-    intro: 'Optional. You can change this at any time. Changes apply as soon as you save.',
+    intro: `You can change this at any time. Changes apply as soon as you save. ${CONSENT_OPT_OUT}`,
     media: JOIN_PAGE.media.label,
     save: 'Save choices',
     saving: 'Saving…',

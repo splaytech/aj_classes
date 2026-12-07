@@ -74,14 +74,9 @@ export const FINISH_SIGN_UP = {
     termsLink: 'Terms & Conditions',
     between: ', including fees and refunds, and the ',
     privacyLink: 'Privacy Policy',
-    after: ', including emails and SMS from AJ Classes.',
+    after: JOIN_PAGE.parentTerms.afterWithConsents,
   },
-  // The optional box, worded as on the parent setup form (JOIN_PAGE.media). There is no
-  // Account → Your choices for a signed-up user yet, so the hint says to ask us.
-  media: {
-    label: JOIN_PAGE.media.label,
-    hint: 'Optional. You can ask us to change this at any time.',
-  },
+  // One box agrees to everything, as on the parent setup form (CONSENT_OPT_OUT says how to opt out).
   submit: 'Finish',
   submitting: 'Finishing…',
   codeSent: "For your security, we've emailed you a code. Enter it below, then press Finish again.",

@@ -3,7 +3,9 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  CONSENT_OPT_OUT,
   FINISH_SIGN_UP,
+  JOIN_PAGE,
   LEGAL_LINKS,
   PORTAL_COMMON,
   PORTAL_ERRORS,
@@ -111,10 +113,11 @@ describe('FinishSignUpForm', () => {
   it('AC-7, AC-50: the tick says parent or guardian and links Terms and Privacy in a new tab', () => {
     renderForm();
     expect(screen.getByText(FINISH_SIGN_UP.terms.before, { exact: false })).toBeInTheDocument();
-    // One box covers the Terms, fees and refunds, and emails and SMS (Saurabh, 3 Dec 2026).
+    // One box covers the Terms, fees and refunds, emails and SMS, recordings and sharing results
+    // and videos (Saurabh, 7 Dec 2026).
     expect(
       screen.getByRole('checkbox', {
-        name: "I'm a parent or guardian, and I agree to the Terms & Conditions, including fees and refunds, and the Privacy Policy, including emails and SMS from AJ Classes.",
+        name: `I'm a parent or guardian, and I agree to the Terms & Conditions, including fees and refunds, and the Privacy Policy${JOIN_PAGE.parentTerms.afterWithConsents}`,
       }),
     ).toBeInTheDocument();
     const terms = screen.getByRole('link', { name: FINISH_SIGN_UP.terms.termsLink });
@@ -137,32 +140,24 @@ describe('FinishSignUpForm', () => {
     const onDone = renderForm();
     await fill();
     expect(completeSignUp).toHaveBeenCalledWith(
-      { fullName: 'Priya Shah', password: PASSWORD, acceptsTerms: true, allowsMedia: false },
+      { fullName: 'Priya Shah', password: PASSWORD, acceptsTerms: true, allowsMedia: true },
       undefined,
     );
     expect(onDone).toHaveBeenCalled();
   });
 
-  it('has an optional media box, off by default, and sends it when ticked', async () => {
+  it('has one box that agrees to everything, and says how to opt out by e-mail', async () => {
     vi.mocked(completeSignUp).mockResolvedValue({ ok: true, data: undefined });
     renderForm({ ...EMAIL_SIGN_UP, signedUpWith: 'google' });
-    const media = screen.getByRole('checkbox', { name: FINISH_SIGN_UP.media.label });
-    expect(media).not.toBeChecked();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByText(CONSENT_OPT_OUT)).toBeInTheDocument();
     const user = setupUser();
     await user.click(screen.getByRole('checkbox', { name: TERMS_BOX }));
-    await user.click(media);
     await user.click(screen.getByRole('button', { name: FINISH_SIGN_UP.submit }));
     expect(completeSignUp).toHaveBeenCalledWith(
       { fullName: 'Priya Shah', password: null, acceptsTerms: true, allowsMedia: true },
       undefined,
     );
-  });
-
-  it('does not need the media box to finish', async () => {
-    vi.mocked(completeSignUp).mockResolvedValue({ ok: true, data: undefined });
-    const onDone = renderForm();
-    await fill();
-    expect(onDone).toHaveBeenCalled();
   });
 
   it('AC-52: asks a Google account for no password', async () => {
@@ -173,7 +168,7 @@ describe('FinishSignUpForm', () => {
     await user.click(screen.getByRole('checkbox', { name: TERMS_BOX }));
     await user.click(screen.getByRole('button', { name: FINISH_SIGN_UP.submit }));
     expect(completeSignUp).toHaveBeenCalledWith(
-      { fullName: 'Priya Shah', password: null, acceptsTerms: true, allowsMedia: false },
+      { fullName: 'Priya Shah', password: null, acceptsTerms: true, allowsMedia: true },
       undefined,
     );
   });
@@ -188,7 +183,7 @@ describe('FinishSignUpForm', () => {
     await user.type(screen.getByLabelText(FINISH_SIGN_UP.labels.code), '12345678');
     await user.click(screen.getByRole('button', { name: FINISH_SIGN_UP.submit }));
     expect(completeSignUp).toHaveBeenLastCalledWith(
-      { fullName: 'Priya Shah', password: PASSWORD, acceptsTerms: true, allowsMedia: false },
+      { fullName: 'Priya Shah', password: PASSWORD, acceptsTerms: true, allowsMedia: true },
       '12345678',
     );
   });

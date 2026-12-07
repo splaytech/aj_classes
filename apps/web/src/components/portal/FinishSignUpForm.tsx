@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router';
 import formStyles from './PortalForm.module.css';
 import { Button } from '@/components/ui';
 import {
+  CONSENT_OPT_OUT,
   FINISH_SIGN_UP,
   LEGAL_LINKS,
   PORTAL_ERRORS,
@@ -38,7 +39,6 @@ const FIELD_IDS = {
   password: 'finish-password',
   confirm: 'finish-confirm-password',
   terms: 'finish-terms',
-  media: 'finish-media',
   code: 'finish-code',
 } as const;
 
@@ -56,7 +56,6 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
     password: '',
     confirmation: '',
     acceptsTerms: false,
-    allowsMedia: false,
   });
   const [errors, setErrors] = useState<FinishSignUpErrors>({});
   const [formError, setFormError] = useState('');
@@ -85,7 +84,8 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
         fullName: values.fullName,
         password: asksForPassword ? values.password : null,
         acceptsTerms: values.acceptsTerms,
-        allowsMedia: values.allowsMedia,
+        // The one box also agrees to results and videos; the database records both with it.
+        allowsMedia: values.acceptsTerms,
       },
       needsCode ? code : undefined,
     );
@@ -164,27 +164,12 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
             {FINISH_SIGN_UP.terms.after}
           </span>
         </label>
+        <p className={formStyles.hint}>{CONSENT_OPT_OUT}</p>
         {errors.terms && (
           <p id={errorIdFor(FIELD_IDS.terms)} className={formStyles.fieldError}>
             {errors.terms}
           </p>
         )}
-      </div>
-
-      <div className={formStyles.field}>
-        <label className={formStyles.consent} htmlFor={FIELD_IDS.media}>
-          <input
-            id={FIELD_IDS.media}
-            type="checkbox"
-            checked={values.allowsMedia}
-            onChange={(event) => update('allowsMedia', event.target.checked)}
-            aria-describedby={`${FIELD_IDS.media}-hint`}
-          />
-          <span>{FINISH_SIGN_UP.media.label}</span>
-        </label>
-        <p id={`${FIELD_IDS.media}-hint`} className={formStyles.hint}>
-          {FINISH_SIGN_UP.media.hint}
-        </p>
       </div>
 
       {needsCode && (

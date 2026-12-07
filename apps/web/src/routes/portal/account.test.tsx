@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { Outlet, createRoutesStub } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ACCOUNT_PAGE, PORTAL_ROUTES, ROLE_LABELS } from '@/constants';
+import { ACCOUNT_PAGE, CONSENT_OPT_OUT, PORTAL_ROUTES, ROLE_LABELS } from '@/constants';
 import type { AppRole } from '@/constants';
 import {
   getAccessState,
@@ -129,13 +129,13 @@ describe('/portal/account for everyone else is unchanged', () => {
     expect(screen.getByRole('checkbox', { name: ACCOUNT_PAGE.choices.media })).toBeInTheDocument();
   });
 
-  it('a parent gets one optional media box, not one box per choice', async () => {
+  it('a parent gets one media box, not one box per choice', async () => {
     renderFor('parent');
     expect(
       await screen.findByRole('checkbox', { name: ACCOUNT_PAGE.choices.media }),
     ).not.toBeChecked();
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
-    expect(ACCOUNT_PAGE.choices.intro).toMatch(/optional/i);
+    expect(ACCOUNT_PAGE.choices.intro).toContain(CONSENT_OPT_OUT);
   });
 
   it('saves the media box as results and videos together and keeps the other choices', async () => {

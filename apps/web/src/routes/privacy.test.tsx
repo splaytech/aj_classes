@@ -5,13 +5,19 @@ import { PRIVACY } from '@/constants';
 const PORTAL_HEADING = 'Portal accounts';
 
 describe('Privacy Policy content', () => {
-  it('explains the two setup boxes and how to change or withdraw a choice (Saurabh, 3 Dec 2026)', () => {
+  it('explains the one setup box and how to change or withdraw a choice (Saurabh, 7 Dec 2026)', () => {
     const section = PRIVACY.sections.find((item) => item.heading === 'Your choices');
     expect(section?.text).toContain('Account → Your choices');
     expect(section?.text).toContain(
       'covers emails and SMS from AJ Classes, including news and offers',
     );
-    expect(section?.text).toContain('A second, optional box');
+    expect(section?.text).toContain(
+      'recording online classes for students to review, and sharing their child’s name, result and photo',
+    );
+    expect(section?.text).not.toContain('A second, optional box');
+    expect(section?.text).toContain(
+      'opt out of sharing results, videos, news and offers, or class recordings, each separately, at any time by emailing hello@ajclasses.com.au',
+    );
     expect(section?.text).toContain('unsubscribe from news and offers');
     const messages = PRIVACY.sections.find((item) => item.heading === 'Messages we send');
     expect(messages?.text).toContain('parents who agreed when they set up their account');
@@ -67,10 +73,10 @@ describe('Privacy Policy content', () => {
     const collect = PRIVACY.sections.find((item) => item.heading === 'What we collect');
     expect(collect?.text).toContain('(see Health information)');
     const choices = PRIVACY.sections.find((item) => item.heading === 'Your choices');
-    expect(choices?.text).toContain('opt out of class recordings');
+    expect(choices?.text).toContain('class recordings, each separately');
     expect(choices?.text).toContain('let their child leave the centre on their own after class');
-    // Only the media box is in Account → Your choices; the rest is by link, STOP or e-mail.
-    expect(choices?.text).toContain('change the optional box about what we may share');
+    // Only results and videos can be turned off in Account → Your choices; the rest is by e-mail.
+    expect(choices?.text).toContain('turn off sharing their child’s results and videos themselves');
     expect(choices?.text).toContain('use the link in any email or reply STOP to an SMS');
     expect(choices?.text).toContain('parents email us at hello@ajclasses.com.au');
     const portal = PRIVACY.sections.find((item) => item.heading === PORTAL_HEADING);
