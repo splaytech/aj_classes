@@ -69,6 +69,10 @@ describe('Privacy Policy content', () => {
     const choices = PRIVACY.sections.find((item) => item.heading === 'Your choices');
     expect(choices?.text).toContain('opt out of class recordings');
     expect(choices?.text).toContain('let their child leave the centre on their own after class');
+    // Only the media box is in Account → Your choices; the rest is by link, STOP or e-mail.
+    expect(choices?.text).toContain('change the optional box about what we may share');
+    expect(choices?.text).toContain('use the link in any email or reply STOP to an SMS');
+    expect(choices?.text).toContain('parents email us at hello@ajclasses.com.au');
     const portal = PRIVACY.sections.find((item) => item.heading === PORTAL_HEADING);
     expect(portal?.text).toContain(
       'when they agreed to our Terms, including the health and pick-up terms',
