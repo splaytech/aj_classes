@@ -3,8 +3,13 @@ import { createRoutesStub } from 'react-router';
 import type { ClientLoaderFunctionArgs } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ADMIN_STUDENT_PAGE, CONSENT_KINDS, PORTAL_ERRORS } from '@/constants';
-import { getStudentFamily, inviteStudentAccount, resendInvite } from '@/services';
+import {
+  ADMIN_STUDENT_PAGE,
+  CONSENT_KINDS,
+  PARENT_INVITE_DIALOG,
+  PORTAL_ERRORS,
+} from '@/constants';
+import { cancelInvite, getStudentFamily, inviteStudentAccount, resendInvite } from '@/services';
 import type { FamilyAccount, StudentFamily } from '@/services';
 import { setupUser } from '@/test/user';
 
@@ -118,6 +123,77 @@ describe('student page: re-sending an invite (AC 24)', () => {
 
     expect(await screen.findByText(PORTAL_ERRORS.emailFailed)).toBeInTheDocument();
     expect(getStudentFamily).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('student page: a wrong e-mail on a pending invite', () => {
+  const changeButton = () =>
+    screen.findByRole('button', { name: ADMIN_STUDENT_PAGE.account.changeEmail });
+
+  beforeEach(() => {
+    vi.mocked(cancelInvite).mockReset().mockResolvedValue({ ok: true, data: undefined });
+    vi.mocked(inviteStudentAccount).mockReset().mockResolvedValue({ ok: true, data: 'new-id' });
+    vi.mocked(getStudentFamily).mockResolvedValue({ ok: true, data: family(1) });
+  });
+
+  it('cancels the old invite, then invites the corrected address, then reloads', async () => {
+    const user = setupUser();
+    renderPage();
+    await user.click(await changeButton());
+    await user.type(
+      screen.getByLabelText(ADMIN_STUDENT_PAGE.account.emailLabel),
+      ' right@example.com ',
+    );
+    await user.click(
+      screen.getByRole('button', { name: ADMIN_STUDENT_PAGE.account.changeEmailSubmit }),
+    );
+
+    expect(
+      await screen.findByText(ADMIN_STUDENT_PAGE.account.sent('right@example.com')),
+    ).toBeInTheDocument();
+    expect(cancelInvite).toHaveBeenCalledWith('kid');
+    expect(inviteStudentAccount).toHaveBeenCalledWith('s1', 'right@example.com');
+    expect(vi.mocked(cancelInvite).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(inviteStudentAccount).mock.invocationCallOrder[0] ?? 0,
+    );
+    await waitFor(() => expect(getStudentFamily).toHaveBeenCalledTimes(2));
+  });
+
+  it('refuses the same address, a bad one and an empty one, changing nothing', async () => {
+    const user = setupUser();
+    renderPage();
+    await user.click(await changeButton());
+    const field = screen.getByLabelText(ADMIN_STUDENT_PAGE.account.emailLabel);
+    const send = screen.getByRole('button', { name: ADMIN_STUDENT_PAGE.account.changeEmailSubmit });
+
+    await user.click(send);
+    expect(await screen.findByText(PARENT_INVITE_DIALOG.emailRequired)).toBeInTheDocument();
+    await user.type(field, 'not-an-email');
+    await user.click(send);
+    expect(await screen.findByText(PORTAL_ERRORS.invalidEmail)).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, 'KID@example.com');
+    await user.click(send);
+    expect(await screen.findByText(ADMIN_STUDENT_PAGE.account.changeEmailSame)).toBeInTheDocument();
+    expect(cancelInvite).not.toHaveBeenCalled();
+    expect(inviteStudentAccount).not.toHaveBeenCalled();
+  });
+
+  it('does not send a new invite when cancelling the old one failed', async () => {
+    vi.mocked(cancelInvite).mockResolvedValue({ ok: false, error: 'notAllowed' });
+    const user = setupUser();
+    renderPage();
+    await user.click(await changeButton());
+    await user.type(
+      screen.getByLabelText(ADMIN_STUDENT_PAGE.account.emailLabel),
+      'right@example.com',
+    );
+    await user.click(
+      screen.getByRole('button', { name: ADMIN_STUDENT_PAGE.account.changeEmailSubmit }),
+    );
+
+    expect(await screen.findByText(PORTAL_ERRORS.notAllowed)).toBeInTheDocument();
+    expect(inviteStudentAccount).not.toHaveBeenCalled();
   });
 });
 

@@ -71,4 +71,5 @@ export { ThemeToggle } from './ThemeToggle';
 export { WeekTimetable } from './WeekTimetable';
 export { AgreementBox } from './AgreementBox';
 export { ParentTermsBox } from './ParentTermsBox';
+export { ChangeInviteEmailDialog } from './ChangeInviteEmailDialog';
 export { MediaChoice } from './MediaChoice';
