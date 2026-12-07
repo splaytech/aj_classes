@@ -152,6 +152,7 @@ export type FinishSignUpInput = {
   /** null for a Google account, which needs no password. */
   password: string | null;
   acceptsTerms: boolean;
+  allowsMedia: boolean;
 };
 
 /**
@@ -175,6 +176,7 @@ export async function completeSignUp(
     const { error } = await supabase.rpc('complete_sign_up', {
       new_full_name: input.fullName.trim(),
       accepts_terms: input.acceptsTerms,
+      allows_media: input.allowsMedia,
     });
     return error ? fail(toErrorKey(error)) : succeed();
   });

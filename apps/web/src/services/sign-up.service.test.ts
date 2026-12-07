@@ -243,6 +243,7 @@ describe('completeSignUp', () => {
       fullName: ' Priya Shah ',
       password: 'a long password',
       acceptsTerms: true,
+      allowsMedia: true,
     });
 
     expect(result.ok).toBe(true);
@@ -250,19 +251,30 @@ describe('completeSignUp', () => {
     expect(rpc).toHaveBeenCalledWith('complete_sign_up', {
       new_full_name: 'Priya Shah',
       accepts_terms: true,
+      allows_media: true,
     });
   });
 
   it('asks a Google account for no password', async () => {
     rpc.mockResolvedValue({ data: null, error: null });
-    await completeSignUp({ fullName: 'Priya Shah', password: null, acceptsTerms: true });
+    await completeSignUp({
+      fullName: 'Priya Shah',
+      password: null,
+      acceptsTerms: true,
+      allowsMedia: false,
+    });
     expect(updateUser).not.toHaveBeenCalled();
   });
 
   it('stops at a refused password (e.g. a weak one), without saving', async () => {
     updateUser.mockResolvedValue({ data: {}, error: { code: 'weak_password' } });
     expect(
-      await completeSignUp({ fullName: 'P S', password: 'x'.repeat(12), acceptsTerms: true }),
+      await completeSignUp({
+        fullName: 'P S',
+        password: 'x'.repeat(12),
+        acceptsTerms: true,
+        allowsMedia: false,
+      }),
     ).toEqual({ ok: false, error: 'weakPassword' });
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -274,11 +286,13 @@ describe('completeSignUp', () => {
       fullName: 'P S',
       password: 'x'.repeat(12),
       acceptsTerms: true,
+      allowsMedia: false,
     });
     expect(result.ok).toBe(true);
     expect(rpc).toHaveBeenCalledWith('complete_sign_up', {
       new_full_name: 'P S',
       accepts_terms: true,
+      allows_media: false,
     });
   });
 
@@ -287,12 +301,26 @@ describe('completeSignUp', () => {
       data: null,
       error: { code: '42501', message: 'sign_up_link_needed' },
     });
-    expect(await completeSignUp({ fullName: 'P S', password: null, acceptsTerms: true })).toEqual({
+    expect(
+      await completeSignUp({
+        fullName: 'P S',
+        password: null,
+        acceptsTerms: true,
+        allowsMedia: false,
+      }),
+    ).toEqual({
       ok: false,
       error: 'signUpLinkNeeded',
     });
     rpc.mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: 'terms_required' } });
-    expect(await completeSignUp({ fullName: 'P S', password: null, acceptsTerms: false })).toEqual({
+    expect(
+      await completeSignUp({
+        fullName: 'P S',
+        password: null,
+        acceptsTerms: false,
+        allowsMedia: false,
+      }),
+    ).toEqual({
       ok: false,
       error: 'termsRequired',
     });

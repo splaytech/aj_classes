@@ -78,6 +78,15 @@ export type SignedUpUser = {
   consent: ConsentSummary;
 };
 
+/** One open "delete my account" request (admin_list_deletion_requests). */
+export type DeletionRequest = {
+  id: string;
+  fullName: string;
+  email: string;
+  role: AppRole;
+  requestedAt: string;
+};
+
 /** The setup form's answers. phone: staff only. yearLevel: students only ('other' = not at school). */
 export type OnboardingInput = {
   fullName: string;
@@ -230,6 +239,7 @@ export type EmailProblem = {
 };
 
 export type ActivityAction =
+  | 'account_deletion_requested'
   | 'invite_sent'
   | 'invite_resent'
   | 'invite_cancelled'

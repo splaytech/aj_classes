@@ -38,10 +38,15 @@ export function readCallbackParams(search: string, hash: string): CallbackParams
   };
 }
 
+// How the linking trigger's refusal arrives (recorded in slice 0, shape S3).
+const LINK_REFUSED_DESCRIPTIONS = ['Error creating identity', 'identity_link_refused'];
+
 /**
  * Which message to show for a refused Google sign-in. Our sign-up hook's refusals arrive as the
- * description; a ban and Auth's own sign-up switch as the code. Anything else, the linking
- * trigger's refusal included, is message M (AC-54): this e-mail already has an account.
+ * description; a ban and Auth's own sign-up switch as the code. Only the linking trigger's refusal
+ * is message M (AC-54: this e-mail already has an account). Anything else, such as pressing Cancel
+ * at Google, gets a neutral message: telling someone who may well have an account with us "this
+ * e-mail already has an account" for an unrelated failure only confuses them.
  */
 export function callbackErrorKey(params: CallbackParams): ErrorKey {
   if (params.errorDescription === 'google_email_unverified') return 'googleEmailUnverified';
@@ -53,7 +58,8 @@ export function callbackErrorKey(params: CallbackParams): ErrorKey {
     return 'signUpClosed';
   }
   if (params.errorCode === 'user_banned') return 'notActive';
-  return 'googleAccountExists';
+  if (LINK_REFUSED_DESCRIPTIONS.includes(params.errorDescription)) return 'googleAccountExists';
+  return 'googleSignInFailed';
 }
 
 // A code works once. React runs effects twice in development (StrictMode), so the exchange is

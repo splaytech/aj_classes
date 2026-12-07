@@ -13,6 +13,7 @@ const ALWAYS_LISTED = [
   ...CENTRE_PATHS,
   ROUTES.privacy,
   ROUTES.terms,
+  ROUTES.deleteAccount,
   ROUTES.careers,
 ];
 

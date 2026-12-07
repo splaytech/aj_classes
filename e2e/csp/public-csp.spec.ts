@@ -27,6 +27,7 @@ const PAGES = [
   '/resources/victorian-selective-entry-exam',
   '/privacy',
   '/terms',
+  '/delete-account',
   '/careers',
   '/posts',
   '/subscribed',

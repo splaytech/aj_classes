@@ -401,7 +401,7 @@ async function redeem(
   const response = await fetch(`${API}/functions/v1/invite-redeem`, {
     method,
     headers: {
-      ...(origin ? { Origin: origin } : {}),
+      ...(origin === null ? {} : { Origin: origin }),
       'x-forwarded-for': address,
       'Content-Type': 'application/json',
     },
@@ -480,8 +480,13 @@ async function httpChecks() {
   );
   const noOrigin = await redeem({ token: newInviteToken() }, { origin: null });
   check(
-    '3. No Origin (a script) → 403 forbidden',
-    noOrigin.status === 403 && noOrigin.json?.code === 'forbidden',
+    '3. No Origin (the mobile app) → handled; an unknown token gets the usual refusal',
+    noOrigin.status === 200 && noOrigin.text === REFUSED,
+  );
+  const nullOrigin = await redeem({ token: newInviteToken() }, { origin: 'null' });
+  check(
+    '3. Origin "null" → 403 forbidden',
+    nullOrigin.status === 403 && nullOrigin.json?.code === 'forbidden',
   );
   const otherOrigin = await redeem({ token: newInviteToken() }, { origin: 'https://evil.example' });
   check(

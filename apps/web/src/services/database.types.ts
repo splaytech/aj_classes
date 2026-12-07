@@ -1015,6 +1015,16 @@ export type Database = {
           target_name: string;
         }[];
       };
+      admin_list_deletion_requests: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          email: string;
+          full_name: string;
+          profile_id: string;
+          requested_at: string;
+          role: Database['public']['Enums']['app_role'];
+        }[];
+      };
       admin_list_staff: {
         Args: { target?: string };
         Returns: {
@@ -1068,6 +1078,7 @@ export type Database = {
         Returns: undefined;
       };
       am_i_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      app_minimum_build: { Args: { platform: string }; Returns: number };
       complete_onboarding: {
         Args: {
           accepts_conduct?: boolean;
@@ -1269,6 +1280,7 @@ export type Database = {
         }[];
       };
       parent_give_consent: { Args: { target_student: string }; Returns: undefined };
+      request_account_deletion: { Args: Record<PropertyKey, never>; Returns: string };
       set_my_consents: {
         Args: {
           allows_leaving_alone?: boolean;
