@@ -41,6 +41,8 @@ export type FinishSignUpValues = {
   password: string;
   confirmation: string;
   acceptsTerms: boolean;
+  /** The optional media box (results, testimonial videos). */
+  allowsMedia: boolean;
 };
 
 export type FinishSignUpErrors = Partial<

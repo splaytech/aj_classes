@@ -29,6 +29,7 @@ const EMAIL_SIGN_UP: SignUpInfo = {
   canFinish: true,
 };
 const PASSWORD = 'a long enough password';
+const TERMS_BOX = /I agree to the/;
 
 function renderForm(signUp: SignUpInfo = EMAIL_SIGN_UP) {
   const onDone = vi.fn();
@@ -45,7 +46,7 @@ async function fill(password = PASSWORD, tick = true) {
   await user.type(screen.getByLabelText(FINISH_SIGN_UP.labels.fullName), 'Priya Shah');
   await user.type(screen.getByLabelText(FINISH_SIGN_UP.labels.password), password);
   await user.type(screen.getByLabelText(FINISH_SIGN_UP.labels.confirm), password);
-  if (tick) await user.click(screen.getByRole('checkbox'));
+  if (tick) await user.click(screen.getByRole('checkbox', { name: TERMS_BOX }));
   await user.click(screen.getByRole('button', { name: FINISH_SIGN_UP.submit }));
   return user;
 }
@@ -129,9 +130,31 @@ describe('FinishSignUpForm', () => {
     const onDone = renderForm();
     await fill();
     expect(completeSignUp).toHaveBeenCalledWith(
-      { fullName: 'Priya Shah', password: PASSWORD, acceptsTerms: true },
+      { fullName: 'Priya Shah', password: PASSWORD, acceptsTerms: true, allowsMedia: false },
       undefined,
     );
+    expect(onDone).toHaveBeenCalled();
+  });
+
+  it('has an optional media box, off by default, and sends it when ticked', async () => {
+    vi.mocked(completeSignUp).mockResolvedValue({ ok: true, data: undefined });
+    renderForm({ ...EMAIL_SIGN_UP, signedUpWith: 'google' });
+    const media = screen.getByRole('checkbox', { name: FINISH_SIGN_UP.media.label });
+    expect(media).not.toBeChecked();
+    const user = setupUser();
+    await user.click(screen.getByRole('checkbox', { name: TERMS_BOX }));
+    await user.click(media);
+    await user.click(screen.getByRole('button', { name: FINISH_SIGN_UP.submit }));
+    expect(completeSignUp).toHaveBeenCalledWith(
+      { fullName: 'Priya Shah', password: null, acceptsTerms: true, allowsMedia: true },
+      undefined,
+    );
+  });
+
+  it('does not need the media box to finish', async () => {
+    vi.mocked(completeSignUp).mockResolvedValue({ ok: true, data: undefined });
+    const onDone = renderForm();
+    await fill();
     expect(onDone).toHaveBeenCalled();
   });
 
@@ -140,10 +163,10 @@ describe('FinishSignUpForm', () => {
     renderForm({ ...EMAIL_SIGN_UP, signedUpWith: 'google' });
     expect(screen.queryByLabelText(FINISH_SIGN_UP.labels.password)).not.toBeInTheDocument();
     const user = setupUser();
-    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('checkbox', { name: TERMS_BOX }));
     await user.click(screen.getByRole('button', { name: FINISH_SIGN_UP.submit }));
     expect(completeSignUp).toHaveBeenCalledWith(
-      { fullName: 'Priya Shah', password: null, acceptsTerms: true },
+      { fullName: 'Priya Shah', password: null, acceptsTerms: true, allowsMedia: false },
       undefined,
     );
   });
@@ -158,7 +181,7 @@ describe('FinishSignUpForm', () => {
     await user.type(screen.getByLabelText(FINISH_SIGN_UP.labels.code), '12345678');
     await user.click(screen.getByRole('button', { name: FINISH_SIGN_UP.submit }));
     expect(completeSignUp).toHaveBeenLastCalledWith(
-      { fullName: 'Priya Shah', password: PASSWORD, acceptsTerms: true },
+      { fullName: 'Priya Shah', password: PASSWORD, acceptsTerms: true, allowsMedia: false },
       '12345678',
     );
   });

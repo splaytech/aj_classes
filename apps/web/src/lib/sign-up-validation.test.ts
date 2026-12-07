@@ -44,6 +44,7 @@ describe('validateFinishSignUp (AC-6, AC-7)', () => {
     password: 'a long password!',
     confirmation: 'a long password!',
     acceptsTerms: true,
+    allowsMedia: false,
   };
 
   it('passes a complete e-mail finish step', () => {

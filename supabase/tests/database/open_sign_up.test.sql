@@ -331,12 +331,20 @@ select tests.authenticate_with_session('00000000-0000-0000-0000-00000000dd03', a
 select results_eq($$ select signed_up_with, can_finish from public.my_sign_up() $$,
   $$ values ('google', true) $$, 'my_sign_up: a Google account in an [oauth] session');
 select ok(not public.my_has_password(), 'my_has_password: false for a Google-only account');
-select lives_ok($$ select public.complete_sign_up('Google Parent', true) $$,
+select lives_ok($$ select public.complete_sign_up('Google Parent', true, true) $$,
   'An [oauth] session saves a Google account with no password (AC-52)');
 reset role;
 select is((select details ->> 'via' from public.audit_log
            where action = 'account_activated' and target_id = '00000000-0000-0000-0000-00000000dd03'),
   'google', 'and the audit says via google');
+select results_eq(
+  $$ select id::text, results_publicity_consent_at is not null, video_publicity_consent_at is not null
+     from public.profiles
+     where id in ('00000000-0000-0000-0000-00000000dd01', '00000000-0000-0000-0000-00000000dd03')
+     order by id $$,
+  $$ values ('00000000-0000-0000-0000-00000000dd01', false, false),
+            ('00000000-0000-0000-0000-00000000dd03', true, true) $$,
+  'The optional media box: ticked records results and video consent, left out records none');
 
 -- Refused: [password], [token_refresh], [otp, unknown], [] and no amr claim (fail closed).
 select tests.ready_to_finish('00000000-0000-0000-0000-00000000dd04');
@@ -402,8 +410,8 @@ select throws_ok($$ select public.complete_sign_up('Some Parent', true) $$, '425
 reset role;
 
 -- Grants
-select ok(has_function_privilege('authenticated', 'public.complete_sign_up(text, boolean)', 'execute')
-          and not has_function_privilege('anon', 'public.complete_sign_up(text, boolean)', 'execute'),
+select ok(has_function_privilege('authenticated', 'public.complete_sign_up(text, boolean, boolean)', 'execute')
+          and not has_function_privilege('anon', 'public.complete_sign_up(text, boolean, boolean)', 'execute'),
   'complete_sign_up: authenticated only');
 select ok(has_function_privilege('authenticated', 'public.my_sign_up()', 'execute')
           and not has_function_privilege('anon', 'public.my_sign_up()', 'execute')
