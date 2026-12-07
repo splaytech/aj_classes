@@ -305,7 +305,7 @@ export const JOIN_PAGE = {
     privacyLink: 'Privacy Policy',
     after: ', including emails and SMS from AJ Classes.',
     afterWithConsents:
-      ', including emails and SMS from AJ Classes, recording online classes for students to review, and sharing my child’s name, result and photo, or my testimonial video, on its website, social media and in its advertising.',
+      ', including emails and SMS from AJ Classes, class recordings, and sharing my child’s name, result and photo, or my testimonial video.',
     policiesLink: 'Read all our policies',
   },
   // The box in Account → Your choices, for stopping what was agreed at setup.

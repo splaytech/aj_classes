@@ -23,6 +23,13 @@ export const POLICIES_PAGE = {
       text: 'What we collect, how we use it, who we share it with, and your choices.',
     },
   ],
+  // The detail the shortened consent box points to.
+  coversHeading: 'What the box covers',
+  covers: [
+    'Emails and SMS from AJ Classes, including news and offers.',
+    'Recording online classes and walkthroughs so students can review them. Recordings are never public.',
+    'Sharing my child’s name, result and photo, or my testimonial video, on the AJ Classes website, social media and in its advertising.',
+  ],
   choicesHeading: 'Your choices',
   choices: CONSENT_OPT_OUT,
 } as const;
