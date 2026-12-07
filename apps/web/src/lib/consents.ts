@@ -78,9 +78,8 @@ export function describeConsentChoices(details: Record<string, unknown>): string
 }
 
 /**
- * One answer for the Students list: did the parent tick the Terms box, and the optional media box
- * (results and testimonial video)? A parent can later change the two media choices apart in Account
- * → Your choices, hence "some".
+ * One answer for the admin lists: did the person accept the Terms, and have results and testimonial
+ * videos on? Both media choices are turned on together, so "some" only appears for older accounts.
  */
 export function summariseConsents(
   termsAcceptedAt: string | null,

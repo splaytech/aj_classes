@@ -98,9 +98,7 @@ describe('/portal/join: one box for parents, the code of conduct for students (D
     renderFor('student');
     await fillCommonFields(user);
 
-    for (const absent of [PARENT_TERMS, JOIN_PAGE.media.label]) {
-      expect(screen.queryByRole('checkbox', { name: absent })).not.toBeInTheDocument();
-    }
+    expect(screen.queryByRole('checkbox', { name: PARENT_TERMS })).not.toBeInTheDocument();
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: JOIN_PAGE.submit }));
     expect(screen.getByText(PORTAL_VALIDATION.agreementRequired)).toBeInTheDocument();

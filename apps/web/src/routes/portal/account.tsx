@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLoaderData, useLocation, useRevalidator } from 'react-router';
 
-import { CodeInput, MediaChoice, FormAlert, FormStatus, PasswordInput } from '@/components/portal';
+import { CodeInput, FormAlert, FormStatus, PasswordInput } from '@/components/portal';
 import formStyles from '@/components/portal/PortalForm.module.css';
 import { Button } from '@/components/ui';
 import {
@@ -24,7 +24,6 @@ import {
   AUTH_LIMITS,
 } from '@/constants';
 import type { ThemeMode } from '@/constants';
-import { NO_CONSENTS, asksForConsents } from '@/lib/consents';
 import { isFamilyRole, isStaffRole } from '@/lib/portal-access';
 import { checkEmailCode, checkNewPassword, checkPasswordsMatch } from '@/lib/portal-validation';
 import { useAppearance } from '@/lib/appearance-context';
@@ -33,16 +32,14 @@ import {
   canAddAuthenticator,
   changePassword,
   getAccessState,
-  getMyConsents,
   getMyNotificationSettings,
   hasPassword,
   listAuthenticators,
   removeAuthenticator,
   saveMyNotificationSettings,
   sendReauthCode,
-  setMyConsents,
 } from '@/services';
-import type { Authenticator, Consents, NotificationSettings, Result } from '@/services';
+import type { Authenticator, NotificationSettings, Result } from '@/services';
 
 import { usePortalAccess } from './member-layout';
 import styles from './account.module.css';
@@ -63,29 +60,26 @@ export function meta() {
   return buildPortalMeta(PORTAL_SEO.account);
 }
 
-// A signed-up user has no permissions or e-mail switches (AC-23): these stand in, never shown.
-const NOT_ASKED_CONSENTS: Result<Consents> = { ok: true, data: NO_CONSENTS };
+// A signed-up user has no e-mail switches (AC-23): this stands in, never shown.
 const NOT_ASKED_NOTIFICATIONS: Result<NotificationSettings> = {
   ok: true,
   data: { workReturned: true, newAssignment: true, dueTomorrow: true },
 };
 
-// Access is checked by the member layout. Loads the authenticator list (staff), the optional
-// permissions (parents; invite-onboarding.md, "Consents"), the email switches (students and
-// parents; a staff member just gets the default, never shown), and whether the account has a
-// password (a Google-only signed-up user has none, so Change password is hidden).
+// Access is checked by the member layout. Loads the authenticator list (staff), the email
+// switches (students and parents; a staff member just gets the default, never shown), and
+// whether the account has a password (a Google-only signed-up user has none, so Change password is hidden).
 export async function clientLoader() {
   const access = await getAccessState(); // shared with the member layout's read (BUG-9)
   const isUser = access.profile?.role === 'user';
-  const [authenticators, consents, notifications, password] = await Promise.all([
+  const [authenticators, notifications, password] = await Promise.all([
     listAuthenticators(),
-    isUser ? NOT_ASKED_CONSENTS : getMyConsents(),
     isUser ? NOT_ASKED_NOTIFICATIONS : getMyNotificationSettings(),
     hasPassword(),
   ]);
   // If the check itself fails, show Change password as before (it explains any problem).
   const canChangePassword = !password.ok || password.data;
-  return { authenticators, consents, notifications, canChangePassword };
+  return { authenticators, notifications, canChangePassword };
 }
 
 export default function AccountPage() {
@@ -104,7 +98,6 @@ export default function AccountPage() {
       </dl>
       {canChangePassword && <ChangePasswordSection />}
       <AppearanceSection />
-      {asksForConsents(role) && <ChoicesSection />}
       {isFamilyRole(role) && <NotificationsSection />}
       {isStaffRole(role) && <TwoStepSection isAdmin={role === 'admin'} />}
     </div>
@@ -234,56 +227,6 @@ function ChangePasswordSection() {
         <FormAlert message={formError} />
         <Button type="submit" disabled={saving}>
           {saving ? ACCOUNT_PAGE.password.submitting : ACCOUNT_PAGE.password.submit}
-        </Button>
-      </form>
-    </section>
-  );
-}
-
-/** A parent's one optional choice (media): change it at any time (invite-onboarding.md, "Consents"). */
-function ChoicesSection() {
-  const loaded = useLoaderData<typeof clientLoader>().consents;
-  const [values, setValues] = useState<Consents>(loaded.ok ? loaded.data : NO_CONSENTS);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
-
-  if (!loaded.ok) return <FormAlert message={PORTAL_ERRORS[loaded.error]} />;
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
-    setError('');
-    setSaved(false);
-    const result = await setMyConsents(values);
-    setSaving(false);
-    if (result.ok) setSaved(true);
-    else setError(PORTAL_ERRORS[result.error]);
-  }
-
-  return (
-    <section className={styles.section}>
-      <h2>{ACCOUNT_PAGE.choices.heading}</h2>
-      <p>{ACCOUNT_PAGE.choices.intro}</p>
-      <form className={formStyles.form} onSubmit={handleSubmit} noValidate>
-        <MediaChoice
-          id={FIELD_IDS.consents}
-          checked={values.resultsPublicity && values.videoPublicity}
-          disabled={saving}
-          onChange={(agreed) => {
-            setSaved(false);
-            // Results and videos are one box; the other choices are saved as they were.
-            setValues((current) => ({
-              ...current,
-              resultsPublicity: agreed,
-              videoPublicity: agreed,
-            }));
-          }}
-        />
-        <FormAlert message={error} />
-        {saved && <FormStatus message={ACCOUNT_PAGE.choices.saved} />}
-        <Button type="submit" disabled={saving}>
-          {saving ? ACCOUNT_PAGE.choices.saving : ACCOUNT_PAGE.choices.save}
         </Button>
       </form>
     </section>

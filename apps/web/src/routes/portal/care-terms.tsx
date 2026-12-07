@@ -73,7 +73,6 @@ export default function CareTermsPage() {
           error={error}
           disabled={saving}
         />
-        <p className={formStyles.hint}>{CARE_TERMS_PAGE.choicesHint}</p>
         <FormAlert message={formError} />
         <Button type="submit" disabled={saving}>
           {saving ? CARE_TERMS_PAGE.submitting : CARE_TERMS_PAGE.submit}
