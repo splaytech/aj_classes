@@ -29,6 +29,13 @@ const TEXT_PAIRS = [
   ['--color-success', '--color-surface'],
   ['--color-warning', '--color-surface'],
   ['--color-text-inverse', '--color-bg-inverse'],
+  // The navy card on the sign-in pages, and the tiles on it.
+  ['--color-on-auth-card', '--color-auth-card'],
+  ['--color-auth-card-muted', '--color-auth-card'],
+  ['--color-auth-accent', '--color-auth-card'],
+  ['--color-on-auth-card', '--color-auth-card-tile'],
+  ['--color-auth-card-muted', '--color-auth-card-tile'],
+  ['--color-auth-accent', '--color-auth-card-tile'],
 ] as const;
 
 // [focus ring token, background token]: the ring sits on the background, offset 2 px.

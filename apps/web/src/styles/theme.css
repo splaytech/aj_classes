@@ -56,6 +56,14 @@
     var(--color-bg)
   ); /* card edges */
 
+  /* Sign-in and create-account pages: the navy card on a pale-yellow stage (auth-pages redesign) */
+  --color-auth-stage: #fff0bf;
+  --color-auth-card: #172554;
+  --color-auth-card-tile: #25356a;
+  --color-auth-accent: #ffc72c; /* yellow on the navy card: icon tile, numbers, arrow */
+  --color-on-auth-card: #f8fafc;
+  --color-auth-card-muted: #c3cde3;
+
   /* WhatsApp's own brand colours, only for the chat button (whatsapp-button.md G4) */
   --color-whatsapp: #25d366;
   --color-whatsapp-hover: #1ebe5b;
@@ -113,6 +121,8 @@
     var(--color-bg)
   ); /* card edges */
 
+  --color-auth-stage: #2a2310;
+
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.5);
@@ -122,6 +132,9 @@
   /* Typography */
   --font-heading: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Large serif headlines on the sign-in pages. System fonts only: nothing is downloaded. */
+  --font-display:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
   --font-size-xs: 0.75rem; /* 12px: small labels only */
   --font-size-sm: 0.9375rem; /* 15px */
   --font-size-body: 1.125rem; /* 18px */

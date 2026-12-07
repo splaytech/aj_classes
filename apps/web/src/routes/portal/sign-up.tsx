@@ -8,7 +8,14 @@ import type { FormEvent } from 'react';
 import { Link, useLoaderData } from 'react-router';
 import type { ClientLoaderFunctionArgs } from 'react-router';
 
-import { AuthCard, FormAlert, GoogleButton, TextInput } from '@/components/portal';
+import {
+  AuthCard,
+  AuthDivider,
+  AuthTabs,
+  FormAlert,
+  GoogleButton,
+  TextInput,
+} from '@/components/portal';
 import formStyles from '@/components/portal/PortalForm.module.css';
 import { Button, TurnstileField } from '@/components/ui';
 import type { TurnstileInstance } from '@/components/ui';
@@ -129,12 +136,24 @@ function SignUpForm({
   }
 
   return (
-    <AuthCard heading={SIGN_UP_PAGE.heading} intro={SIGN_UP_PAGE.intro}>
+    <AuthCard
+      heading={SIGN_UP_PAGE.heading}
+      intro={SIGN_UP_PAGE.intro}
+      eyebrow={SIGN_UP_PAGE.eyebrow}
+    >
+      <AuthTabs active="signUp" />
+      {google && (
+        <>
+          <GoogleButton onStart={startGoogleSignIn} />
+          <AuthDivider label={SIGN_UP_PAGE.or} />
+        </>
+      )}
       <form className={formStyles.form} onSubmit={handleSubmit} noValidate>
         <TextInput
           id={FIELD_IDS.fullName}
           label={SIGN_UP_PAGE.labels.fullName}
           autoComplete="name"
+          placeholder={SIGN_UP_PAGE.placeholders.fullName}
           value={fullName}
           onChange={setFullName}
           error={fieldErrors.fullName}
@@ -144,6 +163,7 @@ function SignUpForm({
           label={SIGN_UP_PAGE.labels.email}
           type="email"
           autoComplete="email"
+          placeholder={SIGN_UP_PAGE.placeholders.email}
           value={email}
           onChange={setEmail}
           error={fieldErrors.email}
@@ -163,36 +183,27 @@ function SignUpForm({
           {SIGN_UP_PAGE.notice.after}
         </p>
         <FormAlert message={formError} />
-        <Button type="submit" disabled={submitting}>
+        <Button type="submit" variant="auth" fullWidth disabled={submitting}>
           {submitting ? SIGN_UP_PAGE.submitting : SIGN_UP_PAGE.submit}
         </Button>
       </form>
-      {google && (
-        <>
-          <p className={formStyles.hint}>{SIGN_UP_PAGE.or}</p>
-          <GoogleButton onStart={startGoogleSignIn} />
-        </>
-      )}
-      <p>
-        {SIGN_UP_PAGE.haveAccount}
-        <Link to={PORTAL_ROUTES.login}>{SIGN_UP_PAGE.signIn}</Link>
-      </p>
     </AuthCard>
   );
 }
 
 function GoogleOnlyCard() {
   return (
-    <AuthCard heading={SIGN_UP_PAGE.heading} intro={SIGN_UP_PAGE.intro}>
+    <AuthCard
+      heading={SIGN_UP_PAGE.heading}
+      intro={SIGN_UP_PAGE.intro}
+      eyebrow={SIGN_UP_PAGE.eyebrow}
+    >
+      <AuthTabs active="signUp" />
       <GoogleButton onStart={startGoogleSignIn} />
       <p className={formStyles.hint}>
         {SIGN_UP_PAGE.notice.before}
         <Link to={LEGAL_LINKS.privacy}>{SIGN_UP_PAGE.notice.link}</Link>
         {SIGN_UP_PAGE.notice.after}
-      </p>
-      <p>
-        {SIGN_UP_PAGE.haveAccount}
-        <Link to={PORTAL_ROUTES.login}>{SIGN_UP_PAGE.signIn}</Link>
       </p>
     </AuthCard>
   );
