@@ -23,6 +23,11 @@ export default function PrivacyPage() {
           <div key={section.heading}>
             <h2>{section.heading}</h2>
             <p>{section.text}</p>
+            {section.link && (
+              <p>
+                <a href={section.link.href}>{section.link.label}</a>
+              </p>
+            )}
           </div>
         ))}
 

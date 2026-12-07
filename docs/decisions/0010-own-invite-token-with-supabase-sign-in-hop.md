@@ -60,3 +60,10 @@ Saurabh wants invites to stay valid for 14 days. Password-reset and sign-in link
 - **`generateLink` type `magiclink`:** it creates a user for an unknown e-mail, so a redeem racing a cancel could leave an orphan account. An identity check afterwards would only be clean-up.
 - **Returning `action_link` or `email_otp` to the browser:** the first puts the token in a Supabase redirect URL, and the second exposes the e-mail.
 - **Storing the token on `profiles`, or in a `public` table:** either is one grant away from being readable.
+
+## Amendment (4 Dec 2026): the mobile app redeems with no Origin
+
+`invite-redeem` now also answers a request with no `Origin` header, so the mobile app can redeem.
+Any other unlisted origin, including `null`, is still refused. The single-use 14-day token and the
+rate limit are unchanged. Awaiting Security's agreement before it ships
+(`docs/delivery/2026-12-04-mobile-app-backend/`).

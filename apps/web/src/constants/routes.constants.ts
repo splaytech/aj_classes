@@ -14,6 +14,7 @@ export const ROUTES = {
   robots: '/robots.txt',
   subscribed: '/subscribed', // Kit sends people here after they confirm their subscription
   posts: '/posts', // admin daily posts, public (posts.md)
+  deleteAccount: '/delete-account', // how to ask for account deletion (Google Play needs a web page)
   careers: '/careers', // "We're hiring" page (we-are-hiring 01)
 } as const;
 

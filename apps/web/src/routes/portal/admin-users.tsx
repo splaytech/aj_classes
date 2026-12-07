@@ -1,7 +1,9 @@
 // Admin → Users (open sign-up, 03 §7.8): people who signed up on the website, newest first, the
 // sign-up switch, and Deactivate / Reactivate. Linking a user to a child is on the student's page.
+// It also lists account deletion requests, from every role, so none is missed.
 
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
@@ -22,11 +24,17 @@ import {
   PageHeader,
   SectionCard,
 } from '@/components/portal';
-import { PORTAL_ERRORS, PORTAL_SEO, USERS_PAGE } from '@/constants';
+import { PORTAL_ERRORS, PORTAL_SEO, ROLE_LABELS, USERS_PAGE } from '@/constants';
 import { formatDate } from '@/lib/format';
 import { buildPortalMeta } from '@/lib/seo';
-import { getSignUpStatus, listUsers, setAccountActive, setSignUpOpen } from '@/services';
-import type { SignedUpUser } from '@/services';
+import {
+  getSignUpStatus,
+  listDeletionRequests,
+  listUsers,
+  setAccountActive,
+  setSignUpOpen,
+} from '@/services';
+import type { DeletionRequest, SignedUpUser } from '@/services';
 
 export function meta() {
   return buildPortalMeta(PORTAL_SEO.adminUsers);
@@ -37,16 +45,20 @@ export function meta() {
 export async function clientLoader() {
   const users = await listUsers();
   // Someone who isn't an admin with two-step sends no further request (staff-client.ts).
-  if (!users.ok) return { users, signUpOpen: null };
-  const status = await getSignUpStatus();
-  // null: the status couldn't be read, so the page says so rather than guess (Tester 6a bug 2).
-  return { users, signUpOpen: status.ok ? status.data !== 'closed' : null };
+  if (!users.ok) return { users, signUpOpen: null, deletionRequests: null };
+  const [status, requests] = await Promise.all([getSignUpStatus(), listDeletionRequests()]);
+  // null: it couldn't be read, so the page says so rather than guess (Tester 6a bug 2).
+  return {
+    users,
+    signUpOpen: status.ok ? status.data !== 'closed' : null,
+    deletionRequests: requests.ok ? requests.data : null,
+  };
 }
 
 type Pending = { kind: 'switch' } | { kind: 'active'; user: SignedUpUser };
 
 export default function AdminUsersPage() {
-  const { users, signUpOpen } = useLoaderData<typeof clientLoader>();
+  const { users, signUpOpen, deletionRequests } = useLoaderData<typeof clientLoader>();
   const revalidator = useRevalidator();
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
@@ -87,6 +99,10 @@ export default function AdminUsersPage() {
           {error}
         </Alert>
       )}
+
+      <Box sx={{ mb: 4 }}>
+        <DeletionRequests requests={deletionRequests} onRetry={() => revalidator.revalidate()} />
+      </Box>
 
       <SectionCard title={USERS_PAGE.switch.heading}>
         {signUpOpen === null ? (
@@ -177,6 +193,66 @@ export default function AdminUsersPage() {
         />
       )}
     </>
+  );
+}
+
+// null: the list couldn't be read (never shown as "no one has asked").
+function DeletionRequests({
+  requests,
+  onRetry,
+}: {
+  requests: DeletionRequest[] | null;
+  onRetry: () => void;
+}) {
+  const words = USERS_PAGE.deletionRequests;
+  return (
+    <SectionCard title={words.heading}>
+      <Typography color="textSecondary" sx={{ mb: 2 }}>
+        {words.intro}
+      </Typography>
+      {requests === null && (
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          sx={{ alignItems: { sm: 'center' } }}
+        >
+          <Typography>{words.unknown}</Typography>
+          <Button variant="outlined" onClick={onRetry}>
+            {words.retry}
+          </Button>
+        </Stack>
+      )}
+      {requests?.length === 0 && <Typography>{words.empty}</Typography>}
+      {requests !== null && requests.length > 0 && <DeletionRequestsTable requests={requests} />}
+    </SectionCard>
+  );
+}
+
+function DeletionRequestsTable({ requests }: { requests: DeletionRequest[] }) {
+  const words = USERS_PAGE.deletionRequests;
+  return (
+    <TableContainer>
+      <Table size="small" aria-label={words.heading}>
+        <TableHead>
+          <TableRow>
+            <TableCell>{words.columns.name}</TableCell>
+            <TableCell>{words.columns.email}</TableCell>
+            <TableCell>{words.columns.role}</TableCell>
+            <TableCell>{words.columns.asked}</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {requests.map((request) => (
+            <TableRow key={request.id}>
+              <TableCell sx={{ fontWeight: 700 }}>{request.fullName || request.email}</TableCell>
+              <TableCell>{request.email}</TableCell>
+              <TableCell>{ROLE_LABELS[request.role]}</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(request.requestedAt)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }
 
