@@ -2,10 +2,17 @@ import { render, screen } from '@testing-library/react';
 import { Outlet, createRoutesStub } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ACCOUNT_PAGE, CONSENT_CHOICES, PORTAL_ROUTES, ROLE_LABELS } from '@/constants';
+import { ACCOUNT_PAGE, PORTAL_ROUTES, ROLE_LABELS } from '@/constants';
 import type { AppRole } from '@/constants';
-import { getAccessState, getMyConsents, getMyNotificationSettings, hasPassword } from '@/services';
+import {
+  getAccessState,
+  getMyConsents,
+  getMyNotificationSettings,
+  hasPassword,
+  setMyConsents,
+} from '@/services';
 import type { AccessState } from '@/services';
+import { setupUser } from '@/test/user';
 
 import AccountPage, { clientLoader } from './account';
 
@@ -119,31 +126,31 @@ describe('/portal/account for everyone else is unchanged', () => {
     expect(
       screen.getByRole('heading', { name: ACCOUNT_PAGE.notifications.heading }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('checkbox', {
-        name: `${CONSENT_CHOICES.titles.marketing} ${CONSENT_CHOICES.labels.marketing}`,
-      }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: ACCOUNT_PAGE.choices.media })).toBeInTheDocument();
   });
 
-  it('a parent can change each choice under its title, including recordings and leaving alone', async () => {
+  it('a parent gets one optional media box, not one box per choice', async () => {
     renderFor('parent');
     expect(
-      await screen.findByRole('checkbox', {
-        name: `${CONSENT_CHOICES.titles.recording} ${CONSENT_CHOICES.labels.recording}`,
-      }),
+      await screen.findByRole('checkbox', { name: ACCOUNT_PAGE.choices.media }),
     ).not.toBeChecked();
-    expect(
-      screen.getByRole('checkbox', {
-        name: `${CONSENT_CHOICES.titles.leaveAlone} ${CONSENT_CHOICES.labels.leaveAlone}`,
-      }),
-    ).toBeChecked();
-    expect(
-      screen.getAllByRole('checkbox', {
-        name: /^(News and offers|Sharing my child|Parent testimonial videos|Class recordings|Leaving on their own)/,
-      }),
-    ).toHaveLength(5);
-    expect(ACCOUNT_PAGE.choices.intro).not.toMatch(/optional/i);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(ACCOUNT_PAGE.choices.intro).toMatch(/optional/i);
+  });
+
+  it('saves the media box as results and videos together and keeps the other choices', async () => {
+    vi.mocked(setMyConsents).mockResolvedValue({ ok: true, data: undefined });
+    renderFor('parent');
+    const user = setupUser();
+    await user.click(await screen.findByRole('checkbox', { name: ACCOUNT_PAGE.choices.media }));
+    await user.click(screen.getByRole('button', { name: ACCOUNT_PAGE.choices.save }));
+    expect(setMyConsents).toHaveBeenCalledWith({
+      marketing: false,
+      resultsPublicity: true,
+      videoPublicity: true,
+      recording: false,
+      leaveAlone: true, // saved as it was
+    });
   });
 
   it('staff still get Two-step sign-in and no Notifications', async () => {
