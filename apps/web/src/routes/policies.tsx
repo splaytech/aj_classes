@@ -25,6 +25,12 @@ export default function PoliciesPage() {
             <p>{item.text}</p>
           </div>
         ))}
+        <h2>{POLICIES_PAGE.coversHeading}</h2>
+        <ul>
+          {POLICIES_PAGE.covers.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
         <h2>{POLICIES_PAGE.choicesHeading}</h2>
         <p>{POLICIES_PAGE.choices}</p>
       </Section>

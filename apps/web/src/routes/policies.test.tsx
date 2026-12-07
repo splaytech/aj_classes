@@ -18,6 +18,7 @@ describe('/policies', () => {
       const links = screen.getAllByRole('link', { name: item.label }); // the site menu has them too
       expect(links.some((link) => link.getAttribute('href') === item.href)).toBe(true);
     }
+    for (const line of POLICIES_PAGE.covers) expect(screen.getByText(line)).toBeInTheDocument();
     expect(screen.getByText(POLICIES_PAGE.choices)).toBeInTheDocument();
     expect(POLICIES_PAGE.choices).toContain('hello@ajclasses.com.au');
   });
