@@ -36,7 +36,6 @@ const TEXT_PAIRS = [
   ['--color-on-auth-card', '--color-auth-card-tile'],
   ['--color-auth-card-muted', '--color-auth-card-tile'],
   ['--color-auth-accent', '--color-auth-card-tile'],
-  ['--color-text-emphasis', '--color-auth-stage'],
 ] as const;
 
 // [focus ring token, background token]: the ring sits on the background, offset 2 px.

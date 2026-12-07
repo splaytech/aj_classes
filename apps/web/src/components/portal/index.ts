@@ -1,7 +1,8 @@
 export { AssignmentDialog } from './AssignmentDialog';
 export { AssignmentTitleLink } from './AssignmentTitleLink';
 export { AuthCard } from './AuthCard';
-export { AuthDivider, AuthTabs } from './AuthTabs';
+export { AuthDivider } from './AuthDivider';
+export { AuthTabs } from './AuthTabs';
 export { ClassDialog } from './ClassDialog';
 export { ConfirmDialog } from './ConfirmDialog';
 export { DueChip } from './DueChip';

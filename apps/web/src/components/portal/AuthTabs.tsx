@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { AUTH_TABS, PORTAL_ROUTES } from '@/constants';
 
-import styles from './AuthCard.module.css';
+import styles from './AuthTabs.module.css';
 
 type AuthTabsProps = { active: 'signIn' | 'signUp' };
 
@@ -31,9 +31,4 @@ export function AuthTabs({ active }: AuthTabsProps) {
       </Link>
     </nav>
   );
-}
-
-/** The "Or with email" line between the Google button and the form. */
-export function AuthDivider({ label }: { label: string }) {
-  return <p className={styles.divider}>{label}</p>;
 }

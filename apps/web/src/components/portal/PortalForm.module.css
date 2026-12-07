@@ -36,7 +36,6 @@
 
 .input::placeholder {
   color: var(--color-text-muted);
-  opacity: 0.75;
 }
 
 .input[aria-invalid='true'] {
@@ -77,17 +76,17 @@
 }
 
 .inputRow .input {
-  padding-right: 3.25rem;
+  padding-right: 3.5rem;
 }
 
 .eyeButton {
   position: absolute;
   top: 50%;
-  right: var(--space-2);
+  right: var(--space-1);
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--tap-target);
+  height: var(--tap-target);
   padding: 0;
   transform: translateY(-50%);
   border: 0;

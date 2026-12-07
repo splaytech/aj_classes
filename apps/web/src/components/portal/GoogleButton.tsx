@@ -9,7 +9,7 @@ import { PORTAL_ERRORS, SIGN_UP_PAGE } from '@/constants';
 import type { Result } from '@/services';
 
 import { FormAlert } from './PortalField';
-import styles from './AuthCard.module.css';
+import styles from './GoogleButton.module.css';
 
 /** Google's four-colour "G". The colours are Google's brand, so they stay as they are. */
 function GoogleLogo() {
