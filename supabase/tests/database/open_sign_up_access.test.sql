@@ -89,7 +89,7 @@ select unnest(array[
   'admin_list_users()', 'admin_promote_user(uuid,uuid)', 'admin_record_consent(uuid)',
   'admin_set_active(uuid,boolean)', 'admin_set_role(uuid,app_role)', 'admin_set_sign_up_open(boolean)',
   'admin_unlink_parent(uuid,uuid)', 'am_i_admin()', 'app_minimum_build(text)',
-  'complete_onboarding(text,text,text,boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean)', 'complete_sign_up(text,boolean)',
+  'complete_onboarding(text,text,text,boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean)', 'complete_sign_up(text,boolean,boolean)',
   'mock_cancel_code(uuid)', 'mock_close_now(uuid)', 'mock_make_codes(uuid,integer)', 'mock_move_question(uuid,integer)',
   'mock_redeem_code(uuid,text)', 'mock_release(uuid,timestamp with time zone)',
   'mock_save_answer(uuid,uuid,integer)', 'mock_set_closing(uuid,timestamp with time zone)',

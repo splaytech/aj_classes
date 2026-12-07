@@ -73,7 +73,7 @@ test.describe('Open sign-up', () => {
     await page.getByLabel('Full name').fill(fullName);
     await page.getByLabel('Create password').fill(PASSWORD);
     await page.getByLabel('Confirm password').fill(PASSWORD);
-    await page.getByRole('checkbox').check();
+    await page.getByRole('checkbox', { name: /I agree to the/ }).check();
     await page.getByRole('button', { name: 'Finish' }).click();
 
     // AC-21: lands on Latest news. AC-22: only the user's links.

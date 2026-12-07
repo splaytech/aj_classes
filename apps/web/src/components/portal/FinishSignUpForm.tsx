@@ -38,6 +38,7 @@ const FIELD_IDS = {
   password: 'finish-password',
   confirm: 'finish-confirm-password',
   terms: 'finish-terms',
+  media: 'finish-media',
   code: 'finish-code',
 } as const;
 
@@ -54,6 +55,7 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
     password: '',
     confirmation: '',
     acceptsTerms: false,
+    allowsMedia: false,
   });
   const [errors, setErrors] = useState<FinishSignUpErrors>({});
   const [formError, setFormError] = useState('');
@@ -82,6 +84,7 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
         fullName: values.fullName,
         password: asksForPassword ? values.password : null,
         acceptsTerms: values.acceptsTerms,
+        allowsMedia: values.allowsMedia,
       },
       needsCode ? code : undefined,
     );
@@ -165,6 +168,22 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
             {errors.terms}
           </p>
         )}
+      </div>
+
+      <div className={formStyles.field}>
+        <label className={formStyles.consent} htmlFor={FIELD_IDS.media}>
+          <input
+            id={FIELD_IDS.media}
+            type="checkbox"
+            checked={values.allowsMedia}
+            onChange={(event) => update('allowsMedia', event.target.checked)}
+            aria-describedby={`${FIELD_IDS.media}-hint`}
+          />
+          <span>{FINISH_SIGN_UP.media.label}</span>
+        </label>
+        <p id={`${FIELD_IDS.media}-hint`} className={formStyles.hint}>
+          {FINISH_SIGN_UP.media.hint}
+        </p>
       </div>
 
       {needsCode && (
