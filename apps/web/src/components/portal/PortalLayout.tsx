@@ -1,5 +1,5 @@
 // The frame for signed-in portal pages: header with navigation for the person's role, the
-// light/dark switch and Sign out, then the page. Not the marketing header and footer
+// Sign out, then the page. Not the marketing header and footer
 // (R2a design §11.5, R3b §6.1).
 
 import { useEffect, useRef, useState } from 'react';
@@ -12,7 +12,6 @@ import type { AppRole } from '@/constants';
 import { signOut, watchForSignOut } from '@/services';
 
 import styles from './PortalLayout.module.css';
-import { ThemeToggle } from './ThemeToggle';
 
 type PortalLayoutProps = {
   fullName: string;
@@ -87,7 +86,6 @@ export function PortalLayout({ fullName, role, children }: PortalLayoutProps) {
                 {fullName}
                 <span className={styles.role}>{ROLE_LABELS[role]}</span>
               </span>
-              <ThemeToggle />
               <button
                 type="button"
                 className={styles.signOut}

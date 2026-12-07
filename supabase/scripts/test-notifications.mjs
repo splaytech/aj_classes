@@ -184,9 +184,10 @@ async function unitChecks() {
       ),
     );
     check(
-      `${who} email links to Account → Notifications (AC-3.6)`,
-      email.text.includes(`${SITE}/portal/account#notifications`) &&
-        email.html.includes(`href="${SITE}/portal/account#notifications"`),
+      `${who} email says to e-mail hello@ajclasses.com.au to stop them (no switches in the portal)`,
+      email.text.includes('To stop these emails, email us at hello@ajclasses.com.au') &&
+        email.html.includes('href="mailto:hello@ajclasses.com.au"') &&
+        !email.text.includes('/portal/account#notifications'),
     );
     check(
       `${who} email has the AJ Classes header block and colours (AC-3.9)`,
@@ -511,8 +512,8 @@ function newKindUnitChecks() {
         email.text.includes(`View assignment: ${link}`),
     );
     check(
-      `${who}: footer links to Account → Notifications (AC-8.10)`,
-      email.text.includes(`${SITE}/portal/account#notifications`),
+      `${who}: footer says to e-mail hello@ajclasses.com.au to stop them (AC-8.10, changed 8 Dec 2026)`,
+      email.text.includes('To stop these emails, email us at hello@ajclasses.com.au'),
     );
     check(
       `${who}: AJ Classes header block and colours (AC-8.16)`,

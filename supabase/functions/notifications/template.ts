@@ -32,7 +32,6 @@ type EmailContent = {
   body: string;
   button: string;
   buttonUrl: string;
-  accountUrl: string;
 };
 
 function withoutTrailingSlash(siteUrl: string): string {
@@ -45,10 +44,6 @@ export function assignmentUrl(row: ClaimedRow, siteUrl: string): string {
       ? PATHS.studentAssignment(row.assignment_id)
       : PATHS.parentChildAssignment(row.student_id, row.assignment_id);
   return `${withoutTrailingSlash(siteUrl)}${path}`;
-}
-
-export function notificationsUrl(siteUrl: string): string {
-  return `${withoutTrailingSlash(siteUrl)}${PATHS.accountNotifications}`;
 }
 
 const DUE_DATE_FORMAT = new Intl.DateTimeFormat('en-AU', {
@@ -89,7 +84,7 @@ function renderText(content: EmailContent): string {
     `${content.button}: ${content.buttonUrl}`,
     '',
     COPY.footerReason,
-    `${COPY.footerStop} ${content.accountUrl}`,
+    `${COPY.footerStop} ${COPY.stopAddress}`,
     '',
   ].join('\n');
 }
@@ -101,7 +96,7 @@ function renderShell(content: EmailContent): string {
     body: escapeHtml(content.body),
     button: escapeHtml(content.button),
     buttonUrl: escapeHtml(content.buttonUrl),
-    accountUrl: escapeHtml(content.accountUrl),
+    stopAddress: escapeHtml(COPY.stopAddress),
     footerReason: escapeHtml(COPY.footerReason),
     footerStop: escapeHtml(COPY.footerStop),
   };
@@ -122,7 +117,7 @@ function renderShell(content: EmailContent): string {
             <a href="${safe.buttonUrl}" style="display: inline-block; padding: 12px 24px; background: #2563eb; color: #ffffff; border-radius: 8px; font-weight: 700; text-decoration: none">${safe.button}</a>
           </p>
           <p style="margin: 24px 0 0; color: #4b5563; font-size: 14px">
-            ${safe.footerReason} ${safe.footerStop} <a href="${safe.accountUrl}" style="color: #2563eb; word-break: break-all">${safe.accountUrl}</a>
+            ${safe.footerReason} ${safe.footerStop} <a href="mailto:${safe.stopAddress}" style="color: #2563eb; word-break: break-all">${safe.stopAddress}</a>
           </p>
         </td>
       </tr>
@@ -147,7 +142,6 @@ function commonContent(row: ClaimedRow, siteUrl: string) {
     label: COPY.brandLabel[row.recipient_role],
     greeting: COPY.greeting(oneLine(row.recipient_first_name)),
     buttonUrl: assignmentUrl(row, siteUrl),
-    accountUrl: notificationsUrl(siteUrl),
   };
 }
 

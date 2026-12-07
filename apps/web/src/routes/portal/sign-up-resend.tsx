@@ -21,7 +21,6 @@ import {
   SIGN_UP_PAGE,
   SIGN_UP_RESEND_PAGE,
 } from '@/constants';
-import { useAppearance } from '@/lib/appearance-context';
 import { guardPortalPage } from '@/lib/portal-guard';
 import { checkEmail } from '@/lib/portal-validation';
 import { buildPortalMeta } from '@/lib/seo';
@@ -51,7 +50,6 @@ export default function SignUpResendPage() {
 }
 
 function ResendForm() {
-  const appearance = useAppearance();
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [formError, setFormError] = useState('');
@@ -105,7 +103,6 @@ function ResendForm() {
           error={emailError}
         />
         <TurnstileField
-          theme={appearance.shown}
           turnstileRef={turnstileRef}
           onTokenChange={(token) => {
             setCaptchaToken(token);
