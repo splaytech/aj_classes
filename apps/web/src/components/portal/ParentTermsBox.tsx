@@ -1,8 +1,9 @@
-// A parent's one required box (Saurabh, 3 Dec 2026): the Terms, including fees and refunds, and the
-// Privacy Policy, including emails and SMS. Used on the setup form and on "Before you continue", so
-// the wording is identical.
+// A parent's one box: the Terms, including fees and refunds, and the Privacy Policy, including
+// emails and SMS. On the setup form (`withConsents`) it also covers class recordings and sharing
+// results and videos (Saurabh, 7 Dec 2026), with a link to all our policies, which say how to opt out. On
+// "Before you continue" no consents are recorded, so it keeps the shorter wording.
 
-import { JOIN_PAGE, LEGAL_LINKS } from '@/constants';
+import { JOIN_PAGE, LEGAL_LINKS, ROUTES } from '@/constants';
 
 import { LegalLink } from './LegalLink';
 import { errorIdFor } from './PortalField';
@@ -14,9 +15,17 @@ type ParentTermsBoxProps = {
   onChange: (agreed: boolean) => void;
   error?: string;
   disabled?: boolean;
+  withConsents?: boolean;
 };
 
-export function ParentTermsBox({ id, checked, onChange, error, disabled }: ParentTermsBoxProps) {
+export function ParentTermsBox({
+  id,
+  checked,
+  onChange,
+  error,
+  disabled,
+  withConsents = false,
+}: ParentTermsBoxProps) {
   const text = JOIN_PAGE.parentTerms;
   return (
     <div className={formStyles.field}>
@@ -35,7 +44,13 @@ export function ParentTermsBox({ id, checked, onChange, error, disabled }: Paren
           <LegalLink href={LEGAL_LINKS.terms}>{text.termsLink}</LegalLink>
           {text.between}
           <LegalLink href={LEGAL_LINKS.privacy}>{text.privacyLink}</LegalLink>
-          {text.after}
+          {withConsents ? text.afterWithConsents : text.after}
+          {withConsents && (
+            <>
+              {' '}
+              <LegalLink href={ROUTES.policies}>{text.policiesLink}</LegalLink>
+            </>
+          )}
         </span>
       </label>
       {error && (

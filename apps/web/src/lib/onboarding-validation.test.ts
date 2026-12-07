@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   asksForConduct,
-  asksForMedia,
   asksForPhone,
   asksForYearLevel,
   initialYearLevel,
@@ -22,7 +21,6 @@ const valid: OnboardingValues = {
   confirmation: 'a long enough password',
   acceptsTerms: true,
   acceptsConduct: true,
-  allowsMedia: true,
 };
 
 describe('which fields each role gets', () => {
@@ -81,10 +79,8 @@ describe('validateOnboarding', () => {
     expect(validateOnboarding({ ...valid, acceptsTerms: false }, 'parent').terms).toBeTruthy();
   });
 
-  it('asks parents for no box beyond the Terms; the media box is optional', () => {
-    expect(
-      validateOnboarding({ ...valid, acceptsConduct: false, allowsMedia: false }, 'parent'),
-    ).toEqual({});
+  it('asks parents for no box beyond the one Terms box', () => {
+    expect(validateOnboarding({ ...valid, acceptsConduct: false }, 'parent')).toEqual({});
   });
 
   it('needs students to tick the code of conduct box', () => {
@@ -104,9 +100,6 @@ describe('which boxes each role gets', () => {
     expect(
       ['parent', 'student', 'tutor', 'admin'].map((role) => asksForConduct(role as never)),
     ).toEqual([false, true, false, false]);
-    expect(
-      ['parent', 'student', 'tutor', 'admin'].map((role) => asksForMedia(role as never)),
-    ).toEqual([true, false, false, false]);
   });
 });
 
@@ -125,26 +118,19 @@ describe('toOnboardingInput', () => {
     expect(toOnboardingInput(valid, 'parent')).toMatchObject({ phone: null, yearLevel: null });
   });
 
-  it("records a parent's Terms box as the care terms, news by email and SMS and class recordings", () => {
-    expect(toOnboardingInput({ ...valid, allowsMedia: false }, 'parent')).toMatchObject({
+  it("records a parent's one box as the care terms, news, recordings, results and videos", () => {
+    expect(toOnboardingInput(valid, 'parent')).toMatchObject({
       acceptsTerms: true,
       agreements: { health: true, pickup: true, conduct: false },
       consents: {
         marketing: true,
-        resultsPublicity: false,
-        videoPublicity: false,
+        resultsPublicity: true,
+        videoPublicity: true,
         recording: true,
         leaveAlone: false,
       },
     });
-  });
-
-  it("turns the parent's media box into results and testimonial video permission", () => {
-    expect(toOnboardingInput(valid, 'parent').consents).toEqual(setupConsents(true, true));
-    expect(setupConsents(true, true)).toMatchObject({
-      resultsPublicity: true,
-      videoPublicity: true,
-    });
+    expect(toOnboardingInput(valid, 'parent').consents).toEqual(setupConsents(true));
   });
 
   it('sends no choices and no care terms for anyone but parents', () => {

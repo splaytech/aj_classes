@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { JOIN_PAGE, PORTAL_ROUTES, PORTAL_VALIDATION } from '@/constants';
+import { JOIN_PAGE, POLICIES_PAGE, PORTAL_ROUTES, PORTAL_VALIDATION, ROUTES } from '@/constants';
 import type { AppRole } from '@/constants';
 import { completeOnboarding } from '@/services';
 import type { OnboardingInfo } from '@/services';
@@ -44,18 +44,19 @@ beforeEach(() => {
   vi.mocked(completeOnboarding).mockReset().mockResolvedValue({ ok: true, data: undefined });
 });
 
-const PARENT_TERMS =
-  'I agree to the Terms & Conditions, including fees and refunds, and the Privacy Policy, including emails and SMS from AJ Classes.';
+const PARENT_TERMS = `I agree to the Terms & Conditions, including fees and refunds, and the Privacy Policy${JOIN_PAGE.parentTerms.afterWithConsents} ${JOIN_PAGE.parentTerms.policiesLink}`;
 
-describe('/portal/join: two boxes for parents, the code of conduct for students (December 2026)', () => {
-  it('a parent sees exactly two boxes: the Terms (required) and media (optional)', async () => {
+describe('/portal/join: one box for parents, the code of conduct for students (December 2026)', () => {
+  it('a parent sees exactly one box, with a link to all our policies', async () => {
     renderFor('parent');
     await screen.findByLabelText(JOIN_PAGE.labels.password);
     const boxes = screen.getAllByRole('checkbox');
-    expect(boxes).toHaveLength(2);
+    expect(boxes).toHaveLength(1);
     expect(screen.getByRole('checkbox', { name: PARENT_TERMS })).not.toBeChecked();
-    expect(screen.getByRole('checkbox', { name: JOIN_PAGE.media.label })).not.toBeChecked();
-    expect(screen.getByText(JOIN_PAGE.media.hint)).toBeInTheDocument();
+    expect(screen.queryByText(POLICIES_PAGE.choices)).not.toBeInTheDocument();
+    const all = screen.getByRole('link', { name: JOIN_PAGE.parentTerms.policiesLink });
+    expect(all).toHaveAttribute('href', ROUTES.policies);
+    expect(all).toHaveAttribute('target', '_blank');
     expect(screen.getByRole('link', { name: 'Terms & Conditions' })).toHaveAttribute(
       'target',
       '_blank',
@@ -82,29 +83,11 @@ describe('/portal/join: two boxes for parents, the code of conduct for students 
         agreements: { health: true, pickup: true, conduct: false },
         consents: {
           marketing: true,
-          resultsPublicity: false,
-          videoPublicity: false,
+          resultsPublicity: true,
+          videoPublicity: true,
           recording: true,
           leaveAlone: false,
         },
-      }),
-      undefined,
-    );
-  });
-
-  it("a parent's media box turns on results and testimonial videos", async () => {
-    const user = setupUser();
-    renderFor('parent');
-    await user.type(await screen.findByLabelText(JOIN_PAGE.labels.password), PASSWORD);
-    await user.type(screen.getByLabelText(JOIN_PAGE.labels.confirm), PASSWORD);
-    await user.click(screen.getByRole('checkbox', { name: PARENT_TERMS }));
-    await user.click(screen.getByRole('checkbox', { name: JOIN_PAGE.media.label }));
-    await user.click(screen.getByRole('button', { name: JOIN_PAGE.submit }));
-
-    expect(await screen.findByText('Portal home')).toBeInTheDocument();
-    expect(completeOnboarding).toHaveBeenCalledWith(
-      expect.objectContaining({
-        consents: expect.objectContaining({ resultsPublicity: true, videoPublicity: true }),
       }),
       undefined,
     );
@@ -115,9 +98,7 @@ describe('/portal/join: two boxes for parents, the code of conduct for students 
     renderFor('student');
     await fillCommonFields(user);
 
-    for (const absent of [PARENT_TERMS, JOIN_PAGE.media.label]) {
-      expect(screen.queryByRole('checkbox', { name: absent })).not.toBeInTheDocument();
-    }
+    expect(screen.queryByRole('checkbox', { name: PARENT_TERMS })).not.toBeInTheDocument();
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: JOIN_PAGE.submit }));
     expect(screen.getByText(PORTAL_VALIDATION.agreementRequired)).toBeInTheDocument();

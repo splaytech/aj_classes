@@ -22,6 +22,7 @@ export const PORTAL_SEO = {
   setPassword: 'Set your password',
   join: 'Set up your account',
   careTerms: 'Before you continue',
+  policyUpdate: 'Our updated policies',
   account: 'Your account',
   profile: 'My profile',
   timetable: 'Timetable',
@@ -232,10 +233,10 @@ export const SET_PASSWORD_PAGE = {
   submitting: 'Saving…',
 } as const;
 
-// A parent's choices, kept as separate timestamps. At setup a parent sees two boxes (Saurabh,
-// 3 Dec 2026): the required Terms box turns on news by email and SMS and class recordings, and
-// the optional media box turns on results and testimonial videos (setupConsents). Parents change
-// each one later in Account → Your choices, which is also how they withdraw.
+// A parent's choices, kept as separate timestamps. One box at setup (Saurabh, 7 Dec 2026) turns on
+// news by email and SMS, class recordings, results and testimonial videos together (setupConsents),
+// and accepting the updated policies does the same. A parent opts out of any one by e-mailing AJ
+// Classes (the policies page says how).
 export const CONSENT_KINDS = [
   'marketing',
   'resultsPublicity',
@@ -249,25 +250,6 @@ export type ConsentKind = (typeof CONSENT_KINDS)[number];
 export type ConsentSummary = 'notAgreed' | 'termsOnly' | 'termsSomeMedia' | 'termsAndMedia';
 
 export const CONSENT_CHOICES = {
-  /** What each choice is about, shown above its wording in Account → Your choices. */
-  titles: {
-    marketing: 'News and offers by email and SMS',
-    resultsPublicity: 'Sharing my child’s results',
-    videoPublicity: 'Parent testimonial videos',
-    recording: 'Class recordings',
-    leaveAlone: 'Leaving on their own',
-  } satisfies Record<ConsentKind, string>,
-  labels: {
-    marketing: 'Send me news, offers and enrolment updates by email and SMS.',
-    resultsPublicity:
-      'AJ Classes may share my child’s name and their selective school or scholarship result on its website and social media.',
-    videoPublicity:
-      'AJ Classes may publish my parent testimonial video on its website and social media.',
-    // Draft for Saurabh's approval (December 2026, from the school consent forms he shared).
-    recording:
-      'AJ Classes may record online classes and walkthroughs that my child takes part in, for the students in that class to review. Recordings aren’t made public.',
-    leaveAlone: 'My child may leave the centre on their own after class.',
-  } satisfies Record<ConsentKind, string>,
   /** Short names for the admin's view of a parent's choices. */
   short: {
     marketing: 'News by email/SMS',
@@ -312,20 +294,19 @@ export const JOIN_PAGE = {
     // No invoices here: students and staff see this box too (December 2026 review).
     after: ', including emails, SMS and calls about classes and my account.',
   },
-  // Parents see two boxes (Saurabh, 3 Dec 2026): this required one, which covers the Terms
-  // (fees, refunds, health, pick-up), the Privacy Policy and emails and SMS, and the optional
-  // media box below. Also on "Before you continue" for promoted parents.
+  // Parents see one box (Saurabh, 7 Dec 2026): the Terms (fees, refunds, health, pick-up), the
+  // Privacy Policy, emails and SMS, class recordings and sharing results and videos, all in one.
+  // `after` is the shorter wording on "Before you continue" for promoted parents, which records
+  // no consents; `afterWithConsents` is the setup form's.
   parentTerms: {
     before: 'I agree to the ',
     termsLink: 'Terms & Conditions',
     between: ', including fees and refunds, and the ',
     privacyLink: 'Privacy Policy',
     after: ', including emails and SMS from AJ Classes.',
-  },
-  media: {
-    label:
-      'AJ Classes may share my child’s name, result and photo, or parent’s testimonial video, on its website, social media and in its advertising.',
-    hint: 'Optional. You can change this at any time in Account → Your choices.',
+    afterWithConsents:
+      ', including emails and SMS from AJ Classes, class recordings, and sharing my child’s name, result and photo, or my testimonial video.',
+    policiesLink: 'Read all our policies',
   },
   agreements: {
     conduct:
@@ -344,7 +325,6 @@ export const CARE_TERMS_PAGE = {
   heading: 'Before you continue',
   intro:
     'You’re now linked to your child as a parent. Please agree to our terms for enrolled families before you use the portal.',
-  choicesHint: 'You can choose what we may share about your child in Account → Your choices.',
   submit: 'Continue',
   submitting: 'Saving…',
   signOut: 'Sign out',
@@ -352,13 +332,6 @@ export const CARE_TERMS_PAGE = {
 
 export const ACCOUNT_PAGE = {
   heading: 'Your account',
-  choices: {
-    heading: 'Your choices',
-    intro: 'You can change these at any time. Changes apply as soon as you save them.',
-    save: 'Save choices',
-    saving: 'Saving…',
-    saved: 'Your choices are saved.',
-  },
   // Students and parents only (AC-3.6). The id is the target of the link in every email.
   notifications: {
     id: 'notifications',

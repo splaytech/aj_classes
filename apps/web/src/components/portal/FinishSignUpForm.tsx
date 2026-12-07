@@ -16,6 +16,7 @@ import {
   PROFILE_LIMITS,
   AUTH_LIMITS,
   PROFILE_VALIDATION,
+  ROUTES,
 } from '@/constants';
 import { checkEmailCode } from '@/lib/portal-validation';
 import { validateFinishSignUp } from '@/lib/sign-up-validation';
@@ -38,7 +39,6 @@ const FIELD_IDS = {
   password: 'finish-password',
   confirm: 'finish-confirm-password',
   terms: 'finish-terms',
-  media: 'finish-media',
   code: 'finish-code',
 } as const;
 
@@ -48,14 +48,14 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
   const navigate = useNavigate();
   const asksForPassword = signUp.signedUpWith === 'email';
   const [values, setValues] = useState<FinishSignUpValues>({
-    // An e-mail sign-up's name was typed by whoever signed up, who may not be the mailbox owner,
-    // so the owner types their own (security 06 finding 9). Google's name comes from the owner's
-    // own Google account.
-    fullName: asksForPassword ? '' : signUp.fullName,
+    // The name typed on the sign-up page (or from the Google account). It is only a start: the
+    // field stays editable and the same name rules apply on save. An e-mail sign-up's name may have
+    // been typed by someone who isn't the mailbox owner (security 06 finding 9); Saurabh chose
+    // pre-filling anyway (7 Dec 2026) because the owner sees it and finishes the form themselves.
+    fullName: signUp.fullName,
     password: '',
     confirmation: '',
     acceptsTerms: false,
-    allowsMedia: false,
   });
   const [errors, setErrors] = useState<FinishSignUpErrors>({});
   const [formError, setFormError] = useState('');
@@ -84,7 +84,8 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
         fullName: values.fullName,
         password: asksForPassword ? values.password : null,
         acceptsTerms: values.acceptsTerms,
-        allowsMedia: values.allowsMedia,
+        // The one box also agrees to results and videos; the database records both with it.
+        allowsMedia: values.acceptsTerms,
       },
       needsCode ? code : undefined,
     );
@@ -160,7 +161,8 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
             <LegalLink href={LEGAL_LINKS.terms}>{FINISH_SIGN_UP.terms.termsLink}</LegalLink>
             {FINISH_SIGN_UP.terms.between}
             <LegalLink href={LEGAL_LINKS.privacy}>{FINISH_SIGN_UP.terms.privacyLink}</LegalLink>
-            {FINISH_SIGN_UP.terms.after}
+            {FINISH_SIGN_UP.terms.after}{' '}
+            <LegalLink href={ROUTES.policies}>{FINISH_SIGN_UP.terms.policiesLink}</LegalLink>
           </span>
         </label>
         {errors.terms && (
@@ -168,22 +170,6 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
             {errors.terms}
           </p>
         )}
-      </div>
-
-      <div className={formStyles.field}>
-        <label className={formStyles.consent} htmlFor={FIELD_IDS.media}>
-          <input
-            id={FIELD_IDS.media}
-            type="checkbox"
-            checked={values.allowsMedia}
-            onChange={(event) => update('allowsMedia', event.target.checked)}
-            aria-describedby={`${FIELD_IDS.media}-hint`}
-          />
-          <span>{FINISH_SIGN_UP.media.label}</span>
-        </label>
-        <p id={`${FIELD_IDS.media}-hint`} className={formStyles.hint}>
-          {FINISH_SIGN_UP.media.hint}
-        </p>
       </div>
 
       {needsCode && (

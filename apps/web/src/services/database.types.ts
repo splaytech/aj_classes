@@ -823,6 +823,7 @@ export type Database = {
           password_set_at: string | null;
           phone: string | null;
           pickup_terms_accepted_at: string | null;
+          policy_update_due_at: string | null;
           qualifications: string[];
           recording_consent_at: string | null;
           results_publicity_consent_at: string | null;
@@ -853,6 +854,7 @@ export type Database = {
           password_set_at?: string | null;
           phone?: string | null;
           pickup_terms_accepted_at?: string | null;
+          policy_update_due_at?: string | null;
           qualifications?: string[];
           recording_consent_at?: string | null;
           results_publicity_consent_at?: string | null;
@@ -882,6 +884,7 @@ export type Database = {
           password_set_at?: string | null;
           phone?: string | null;
           pickup_terms_accepted_at?: string | null;
+          policy_update_due_at?: string | null;
           qualifications?: string[];
           recording_consent_at?: string | null;
           results_publicity_consent_at?: string | null;
@@ -992,6 +995,7 @@ export type Database = {
         Args: { accepts_health_terms: boolean; accepts_pickup_terms: boolean };
         Returns: undefined;
       };
+      accept_policy_update: { Args: Record<PropertyKey, never>; Returns: undefined };
       admin_email_problems: {
         Args: { max_rows?: number };
         Returns: {
@@ -1097,7 +1101,7 @@ export type Database = {
         Returns: undefined;
       };
       complete_sign_up: {
-        Args: { accepts_terms?: boolean; new_full_name: string };
+        Args: { accepts_terms?: boolean; allows_media?: boolean; new_full_name: string };
         Returns: undefined;
       };
       hook_before_user_created: { Args: { event: Json }; Returns: Json };

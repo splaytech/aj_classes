@@ -13,6 +13,7 @@ export type PortalArea =
   | 'setPassword' // after a reset link
   | 'join' // the setup form after an invite link (invited accounts only)
   | 'careTerms' // "Before you continue": care terms for a signed-up user promoted to parent
+  | 'policyUpdate' // the updated policies, owed by everyone once, before anything else
   | 'twoStepSetup' // linking an authenticator (admins)
   | 'member' // anyone signed in with an active account (home, account)
   | 'staff' // tutors and admins
@@ -137,6 +138,15 @@ export function decidePortalAccess(
   if (area === 'twoStepSetup') {
     return role === 'admin' ? ALLOW : { kind: 'redirect', to: home };
   }
+
+  // 7a. The updated policies: every account accepts them once, before any other page (Saurabh,
+  //     7 Dec 2026). The database sets and clears policy_update_due_at.
+  if (state.policyUpdateDue) {
+    return area === 'policyUpdate'
+      ? ALLOW
+      : { kind: 'redirect', to: withNext(PORTAL_ROUTES.policyUpdate, currentPath) };
+  }
+  if (area === 'policyUpdate') return { kind: 'redirect', to: home };
 
   // 7b. A signed-up user promoted to parent agrees to the care terms before anything else. Only
   //     promotions owe them (the database sets and clears care_terms_due_at).

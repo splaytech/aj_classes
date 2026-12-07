@@ -445,9 +445,10 @@ export const PRIVACY: {
     },
     {
       // Two boxes at setup (Saurabh, 3 Dec 2026, after Aspire Academics' one-box registration): the
-      // required Terms box and an optional media box. Every choice can be changed later in Account.
+      // one box agrees to everything (7 Dec 2026); each of results, video, news and recordings can be
+      // opted out of by e-mailing us, leaving alone is set by e-mailing us, media also in Account.
       heading: 'Your choices',
-      text: 'When parents set up their account, they tick one box to agree to our Terms & Conditions and this policy. That agreement covers emails and SMS from AJ Classes, including news and offers, and recording online classes for students to review. A second, optional box lets us share their child’s name, result and photo, and the parent’s own testimonial video; each item still needs a signed release, and a result needs its own permission (see Photos, videos and testimonials). Later, in Account → Your choices, parents can unsubscribe from news and offers, change what we may share, opt out of class recordings, and let their child leave the centre on their own after class. Changing a choice there stops future use. To take down a photo, video or result that’s already published, also email us at hello@ajclasses.com.au and we’ll follow the steps in Withdrawing media consent. To stop our newsletter, use the unsubscribe link in any newsletter. Emails, SMS and calls about classes, accounts and invoices are part of our service and are covered by our Terms.',
+      text: 'When parents set up their account, they tick one box to agree to our Terms & Conditions and this policy. That agreement covers emails and SMS from AJ Classes, including news and offers, recording online classes for students to review, and sharing their child’s name, result and photo, and the parent’s own testimonial video; each item still needs a signed release, and a result needs its own permission (see Photos, videos and testimonials). Parents can opt out of sharing results, videos, news and offers, or class recordings, each separately, at any time by emailing hello@ajclasses.com.au, and we update their account. To unsubscribe from news and offers, they can also use the link in any email or reply STOP to an SMS. To let their child leave the centre on their own after class, parents email us at hello@ajclasses.com.au. Changing a choice stops future use. To take down a photo, video or result that’s already published, also email us at hello@ajclasses.com.au and we’ll follow the steps in Withdrawing media consent. To stop our newsletter, use the unsubscribe link in any newsletter. Emails, SMS and calls about classes, accounts and invoices are part of our service and are covered by our Terms.',
     },
     {
       // December 2026 reviews: consent by age and by item, child's objection, copyright licence,
@@ -470,7 +471,7 @@ export const PRIVACY: {
       // December 2026, from the school consent forms Saurabh shared; part of the Terms box at setup
       // since 3 Dec 2026, with an opt-out in Account. Draft for his approval.
       heading: 'Class recordings',
-      text: 'Our online classes run on Zoom. Recording online classes and walkthroughs so students can review them is part of our service, and parents agree to it when they set up their account. A parent can opt out in Account → Your choices, and we don’t record a class where any parent of a student taking part has opted out. A recording can include a student’s name, voice and image, and anything they share on screen. We use recordings only so students can review the lesson: we share them only with the students and parents of that class and AJ Classes staff, never publicly. Staff may not download or keep their own copies, and we delete each recording at the end of the term it was made in.',
+      text: 'Our online classes run on Zoom. Recording online classes and walkthroughs so students can review them is part of our service, and parents agree to it when they set up their account. A parent can opt out by emailing hello@ajclasses.com.au, and we don’t record a class where any parent of a student taking part has opted out. A recording can include a student’s name, voice and image, and anything they share on screen. We use recordings only so students can review the lesson: we share them only with the students and parents of that class and AJ Classes staff, never publicly. Staff may not download or keep their own copies, and we delete each recording at the end of the term it was made in.',
     },
     {
       // December 2026: medical details stay outside the portal. Expanded after the December review
@@ -567,7 +568,7 @@ export const TERMS = {
     },
     {
       heading: 'Supervision, drop-off and pick-up',
-      text: 'We supervise students during their class times at our centres. Parents are responsible for getting their child to class and collecting them on time. A child leaves on their own only if a parent has agreed to it in the portal (Account → Your choices); otherwise a staff member stays with them until they’re collected.',
+      text: 'We supervise students during their class times at our centres. Parents are responsible for getting their child to class and collecting them on time. A child leaves on their own only if a parent has agreed to it by emailing hello@ajclasses.com.au; otherwise a staff member stays with them until they’re collected.',
     },
     {
       heading: 'Student code of conduct',
@@ -597,7 +598,7 @@ export const TERMS = {
     },
     {
       heading: 'Emails and SMS',
-      text: 'We send account emails, such as confirming your address and resetting your password. Enrolling includes emails, SMS and calls from AJ Classes about classes, your account and invoices, which are part of our service, and news and offers by email and SMS. You can unsubscribe from news and offers at any time, using the link in an email, by replying STOP to an SMS, or in Account → Your choices.',
+      text: 'We send account emails, such as confirming your address and resetting your password. Enrolling includes emails, SMS and calls from AJ Classes about classes, your account and invoices, which are part of our service, and news and offers by email and SMS. You can unsubscribe from news and offers at any time, using the link in an email, or by replying STOP to an SMS.',
     },
     {
       heading: 'Closing accounts',
