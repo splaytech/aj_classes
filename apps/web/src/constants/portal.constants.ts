@@ -233,10 +233,10 @@ export const SET_PASSWORD_PAGE = {
   submitting: 'Saving…',
 } as const;
 
-// A parent's choices, kept as separate timestamps. At setup a parent sees two boxes (Saurabh,
-// 3 Dec 2026): the required Terms box turns on news by email and SMS and class recordings, and
-// the optional media box turns on results and testimonial videos (setupConsents). Parents change
-// each one later in Account → Your choices, which is also how they withdraw.
+// A parent's choices, kept as separate timestamps. One box at setup (Saurabh, 7 Dec 2026) turns on
+// news by email and SMS, class recordings, results and testimonial videos together (setupConsents),
+// and accepting the updated policies does the same. A parent opts out of any one by e-mailing AJ
+// Classes (the policies page says how).
 export const CONSENT_KINDS = [
   'marketing',
   'resultsPublicity',
@@ -308,11 +308,6 @@ export const JOIN_PAGE = {
       ', including emails and SMS from AJ Classes, class recordings, and sharing my child’s name, result and photo, or my testimonial video.',
     policiesLink: 'Read all our policies',
   },
-  // The box in Account → Your choices, for stopping what was agreed at setup.
-  media: {
-    label:
-      'AJ Classes may share my child’s name, result and photo, or parent’s testimonial video, on its website, social media and in its advertising.',
-  },
   agreements: {
     conduct:
       'I’ll be respectful, won’t record, screenshot or share classes, tests or other students’ work, and will do my own work in tests.',
@@ -330,7 +325,6 @@ export const CARE_TERMS_PAGE = {
   heading: 'Before you continue',
   intro:
     'You’re now linked to your child as a parent. Please agree to our terms for enrolled families before you use the portal.',
-  choicesHint: 'You can choose what we may share about your child in Account → Your choices.',
   submit: 'Continue',
   submitting: 'Saving…',
   signOut: 'Sign out',
@@ -338,14 +332,6 @@ export const CARE_TERMS_PAGE = {
 
 export const ACCOUNT_PAGE = {
   heading: 'Your account',
-  choices: {
-    heading: 'Your choices',
-    intro: 'You can change this at any time. Changes apply as soon as you save.',
-    media: JOIN_PAGE.media.label,
-    save: 'Save choices',
-    saving: 'Saving…',
-    saved: 'Your choices are saved.',
-  },
   // Students and parents only (AC-3.6). The id is the target of the link in every email.
   notifications: {
     id: 'notifications',

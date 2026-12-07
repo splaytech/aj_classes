@@ -7,7 +7,7 @@ const PORTAL_HEADING = 'Portal accounts';
 describe('Privacy Policy content', () => {
   it('explains the one setup box and how to change or withdraw a choice (Saurabh, 7 Dec 2026)', () => {
     const section = PRIVACY.sections.find((item) => item.heading === 'Your choices');
-    expect(section?.text).toContain('Account → Your choices');
+    expect(section?.text).not.toContain('Account → Your choices');
     expect(section?.text).toContain(
       'covers emails and SMS from AJ Classes, including news and offers',
     );
@@ -75,8 +75,8 @@ describe('Privacy Policy content', () => {
     const choices = PRIVACY.sections.find((item) => item.heading === 'Your choices');
     expect(choices?.text).toContain('class recordings, each separately');
     expect(choices?.text).toContain('let their child leave the centre on their own after class');
-    // Only results and videos can be turned off in Account → Your choices; the rest is by e-mail.
-    expect(choices?.text).toContain('turn off sharing their child’s results and videos themselves');
+    // Consents are opted out of by e-mail; there is no Your choices page in the portal.
+    expect(choices?.text).not.toContain('Account → Your choices');
     expect(choices?.text).toContain('use the link in any email or reply STOP to an SMS');
     expect(choices?.text).toContain('parents email us at hello@ajclasses.com.au');
     const portal = PRIVACY.sections.find((item) => item.heading === PORTAL_HEADING);

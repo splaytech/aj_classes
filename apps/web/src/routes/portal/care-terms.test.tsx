@@ -44,7 +44,6 @@ describe('/portal/before-you-continue (promoted parents)', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
     expect(screen.getByRole('checkbox', { name: PARENT_TERMS })).not.toBeChecked();
-    expect(screen.getByText(CARE_TERMS_PAGE.choicesHint)).toBeInTheDocument();
     for (const [name, href] of [
       [JOIN_PAGE.parentTerms.termsLink, LEGAL_LINKS.terms],
       [JOIN_PAGE.parentTerms.privacyLink, LEGAL_LINKS.privacy],
