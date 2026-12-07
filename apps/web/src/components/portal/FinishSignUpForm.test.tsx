@@ -43,7 +43,9 @@ function renderForm(signUp: SignUpInfo = EMAIL_SIGN_UP) {
 
 async function fill(password = PASSWORD, tick = true) {
   const user = setupUser();
-  await user.type(screen.getByLabelText(FINISH_SIGN_UP.labels.fullName), 'Priya Shah');
+  const name = screen.getByLabelText(FINISH_SIGN_UP.labels.fullName);
+  await user.clear(name);
+  await user.type(name, 'Priya Shah');
   await user.type(screen.getByLabelText(FINISH_SIGN_UP.labels.password), password);
   await user.type(screen.getByLabelText(FINISH_SIGN_UP.labels.confirm), password);
   if (tick) await user.click(screen.getByRole('checkbox', { name: TERMS_BOX }));
@@ -57,9 +59,14 @@ beforeEach(() => {
 });
 
 describe('FinishSignUpForm', () => {
-  it("doesn't pre-fill an e-mail sign-up's name, which a stranger may have typed (security 06 finding 9)", () => {
+  it("starts an e-mail sign-up with the name typed on the sign-up page, still editable (Saurabh's choice over security 06 finding 9)", async () => {
     renderForm();
-    expect(screen.getByLabelText(FINISH_SIGN_UP.labels.fullName)).toHaveValue('');
+    const name = screen.getByLabelText(FINISH_SIGN_UP.labels.fullName);
+    expect(name).toHaveValue('Priya Shah');
+    const user = setupUser();
+    await user.clear(name);
+    await user.type(name, 'Priya S Shah');
+    expect(name).toHaveValue('Priya S Shah');
   });
 
   it("starts a Google sign-up with the name from the owner's Google account", () => {

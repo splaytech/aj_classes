@@ -48,10 +48,11 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
   const navigate = useNavigate();
   const asksForPassword = signUp.signedUpWith === 'email';
   const [values, setValues] = useState<FinishSignUpValues>({
-    // An e-mail sign-up's name was typed by whoever signed up, who may not be the mailbox owner,
-    // so the owner types their own (security 06 finding 9). Google's name comes from the owner's
-    // own Google account.
-    fullName: asksForPassword ? '' : signUp.fullName,
+    // The name typed on the sign-up page (or from the Google account). It is only a start: the
+    // field stays editable and the same name rules apply on save. An e-mail sign-up's name may have
+    // been typed by someone who isn't the mailbox owner (security 06 finding 9); Saurabh chose
+    // pre-filling anyway (7 Dec 2026) because the owner sees it and finishes the form themselves.
+    fullName: signUp.fullName,
     password: '',
     confirmation: '',
     acceptsTerms: false,
