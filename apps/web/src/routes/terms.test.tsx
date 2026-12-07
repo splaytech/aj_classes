@@ -71,8 +71,11 @@ describe('/terms (open sign-up AC-50)', () => {
     expect(text('Supervision, drop-off and pick-up')).toContain(
       'during their class times at our centres',
     );
-    // The leaving-alone permission lives in Account → Your choices, like the Privacy Policy says.
-    expect(text('Supervision, drop-off and pick-up')).toContain('Account → Your choices');
+    // The leaving-alone permission is given by e-mailing us, like the Privacy Policy says.
+    expect(text('Supervision, drop-off and pick-up')).toContain(
+      'by emailing hello@ajclasses.com.au',
+    );
+    expect(text('Supervision, drop-off and pick-up')).not.toContain('Account → Your choices');
     expect(text('Student code of conduct')).toContain(
       'not to record, screenshot or share classes, tests, answers or other students’ work',
     );
