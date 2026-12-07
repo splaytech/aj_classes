@@ -1,0 +1,5 @@
+.googleLogo {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  margin-right: var(--space-3);
+}

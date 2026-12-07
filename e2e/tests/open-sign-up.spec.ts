@@ -48,7 +48,7 @@ test.describe('Open sign-up', () => {
 
     // AC-1: from the Sign in page.
     await page.goto('/portal/login');
-    await page.getByRole('link', { name: 'Create an account' }).click();
+    await page.getByRole('link', { name: 'Create account' }).click();
     await expect(page).toHaveURL(/\/portal\/sign-up$/);
     await page.getByLabel('Full name').fill(fullName);
     await page.getByLabel('Email').fill(email);
@@ -117,8 +117,10 @@ test.describe('Open sign-up', () => {
     );
 
     await page.goto('/portal/login');
-    await page.getByRole('link', { name: 'Create an account' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Create an account' })).toBeVisible();
+    await page.getByRole('link', { name: 'Create account' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Start learning with us.' }),
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
     await expect(page.getByLabel('Full name')).toHaveCount(0);
     await expect(page.getByLabel('Email')).toHaveCount(0);
@@ -136,7 +138,7 @@ test.describe('Open sign-up', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Sign-up is closed' })).toBeVisible();
     await page.goto('/portal/login');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Create an account' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Create account' })).toHaveCount(0);
   });
 
   test('Continue with Google is offered when Supabase says Google is on, and a refusal shows message M (AC-51, AC-54)', async ({

@@ -2,10 +2,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--tap-target);
+  min-height: var(--field-height, var(--tap-target));
   padding: var(--space-3) var(--space-6);
   border: 2px solid var(--color-primary);
-  border-radius: var(--radius-md);
+  border-radius: var(--field-radius, var(--radius-md));
   font: inherit;
   font-weight: var(--font-weight-bold);
   text-decoration: none;
@@ -35,4 +35,37 @@
 
 .secondary:hover {
   background: var(--color-bg-subtle);
+}
+
+.neutral {
+  border-color: var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-emphasis);
+}
+
+.neutral:hover {
+  background: var(--color-bg-subtle);
+}
+
+.auth {
+  gap: var(--space-2);
+  border-color: var(--color-auth-card-tile);
+  background: var(--color-auth-card);
+  color: var(--color-on-auth-card);
+  box-shadow: var(--shadow-md);
+}
+
+.auth:hover {
+  border-color: var(--color-auth-card-tile);
+  background: var(--color-auth-card-tile);
+}
+
+/* Decorative arrow; the empty alternative keeps it out of the button's name. */
+.auth::after {
+  content: '→' / '';
+  color: var(--color-auth-accent);
+}
+
+.fullWidth {
+  width: 100%;
 }

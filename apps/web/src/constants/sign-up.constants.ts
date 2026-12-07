@@ -17,9 +17,11 @@ export const FINISH_SIGN_UP_HINT = {
 } as const;
 
 export const SIGN_UP_PAGE = {
-  heading: 'Create an account',
+  eyebrow: 'Join AJ Classes',
+  heading: 'Start learning with us.',
   intro: 'For parents and guardians. Students get their accounts from AJ Classes.',
   labels: { fullName: 'Full name', email: 'Email' },
+  placeholders: { fullName: 'Your full name', email: 'you@example.com' },
   submit: 'Create account',
   submitting: 'Creating…',
   notice: {
@@ -27,9 +29,8 @@ export const SIGN_UP_PAGE = {
     link: 'Privacy Policy',
     after: '.',
   },
-  or: 'or',
+  or: 'Or with email',
   google: 'Continue with Google',
-  haveAccount: 'Already have an account? ',
   signIn: 'Sign in',
   sent: {
     heading: 'Check your e-mail',
