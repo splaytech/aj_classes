@@ -30,7 +30,7 @@ As in the mobile repo's `contracts.md`. Data: `private.app_minimum_builds(platfo
 one integer from a table that holds nothing personal, and takes a text that is only compared.
 
 ## Files
-- `supabase/migrations/20261207100000_account_deletion_requests.sql`, `…20261207100100_app_minimum_build.sql`
+- `supabase/migrations/20261208100000_account_deletion_requests.sql`, `…20261208100100_app_minimum_build.sql`
 - `supabase/functions/invite-redeem/{origin.ts,index.ts}`
 - `supabase/tests/database/{account_deletion,app_minimum_build}.test.sql`, the function pin in
   `open_sign_up_access.test.sql`, `scripts/test-invite-redeem.mjs`
