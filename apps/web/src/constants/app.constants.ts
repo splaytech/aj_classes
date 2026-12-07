@@ -144,16 +144,6 @@ export type SignUpStatus = (typeof SIGN_UP_STATUSES)[number];
 export const CONSENT_SOURCES = ['admin', 'parent'] as const;
 export type ConsentSource = (typeof CONSENT_SOURCES)[number];
 
-// Portal appearance (R3b design §6.5). Kept in this browser only.
-export const THEME_MODES = ['system', 'light', 'dark'] as const;
-export type ThemeMode = (typeof THEME_MODES)[number];
-export type ResolvedTheme = Exclude<ThemeMode, 'system'>;
-
-// Keys for the few things the portal keeps in the browser.
-export const STORAGE_KEYS = {
-  themeMode: 'aj-classes-portal-theme',
-} as const;
-
 // Limits used by form validation.
 export const FORM_LIMITS = {
   nameMin: 2,

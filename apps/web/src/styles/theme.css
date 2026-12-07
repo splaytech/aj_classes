@@ -3,10 +3,9 @@
  * Components use these variables and never hard-code values.
  * Colours come from the brand palette (blue, navy, gold); the logo is "Embossed arrows · 45° · golden".
  *
- * Colours are light everywhere. The portal can switch to dark by setting
- * data-portal-theme="dark" on <html> (R3b design D10); the public site never does. Every text
- * colour meets WCAG AA (4.5:1) on the backgrounds it's used on, in both themes (checked by
- * theme-contrast.test.ts).
+ * Colours are light everywhere. The portal sets data-portal-theme="light" on <html>; the public
+ * site never does. Every text colour meets WCAG AA (4.5:1) on the backgrounds it's used on
+ * (checked by theme-contrast.test.ts).
  */
 
 :root,
@@ -82,50 +81,6 @@
   --shadow-card:
     0 1px 2px rgb(23 37 84 / 0.06), 0 4px 12px rgb(23 37 84 / 0.06),
     0 16px 32px -12px rgb(23 37 84 / 0.12);
-}
-
-/* Portal dark mode (R3b story FS4). Lighter tints of the brand blue keep links and buttons readable. */
-[data-portal-theme='dark'] {
-  color-scheme: dark;
-
-  --color-primary: #60a5fa;
-  --color-primary-hover: #93c5fd;
-  --color-on-primary: #0b1220;
-
-  --color-bg: #0b1220;
-  --color-bg-subtle: #18233b;
-  --color-surface: #131c31;
-  --color-bg-inverse: #1e3a8a;
-
-  --color-text: #e2e8f0;
-  --color-text-muted: #a6b3c7;
-  --color-text-slate: #cbd5e1;
-  --color-text-emphasis: #f1f5f9;
-  --color-text-inverse: #f8fafc;
-
-  --color-border: #2b3a55;
-  --color-focus: #93c5fd;
-  --color-focus-inverse: #93c5fd; /* 5.7:1 on the dark navy */
-  --color-error: #f87171;
-  --color-success: #4ade80;
-  --color-warning: #fbbf24;
-
-  /* Soft tints mixed from the colours above (ui-polish.md §2). Same mixes as the light block. */
-  --color-primary-soft: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
-  --color-primary-softer: color-mix(in srgb, var(--color-primary) 4%, var(--color-bg));
-  --color-primary-selected: color-mix(in srgb, var(--color-primary) 14%, var(--color-bg));
-  --color-success-soft: color-mix(in srgb, var(--color-success) 10%, var(--color-bg));
-  --color-border-soft: color-mix(
-    in srgb,
-    var(--color-border) 60%,
-    var(--color-bg)
-  ); /* card edges */
-
-  --color-auth-stage: #2a2310;
-
-  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.5);
 }
 
 :root {

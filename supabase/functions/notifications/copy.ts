@@ -25,7 +25,9 @@ export const COPY = {
   brandLabel: { student: 'Students', parent: 'Parents' },
   greeting: (firstName: string) => (firstName === '' ? 'Hi,' : `Hi ${firstName},`),
   footerReason: "You're getting this because you have an AJ Classes portal account.",
-  footerStop: 'To stop these emails, go to Account → Notifications:',
+  footerStop: 'To stop these emails, email us at',
+  // There are no e-mail switches in the portal any more (Saurabh, 8 Dec 2026): people ask us.
+  stopAddress: 'hello@ajclasses.com.au',
 
   // "Work returned" (item 3). These top-level keys are kept as they were.
   subject: {
@@ -72,13 +74,11 @@ export const COPY = {
   },
 } as const;
 
-// Must match apps/web/src/constants/routes.constants.ts (PORTAL_ROUTE_PATTERNS.studentAssignment,
-// .parentChildAssignment and PORTAL_ROUTES.account) and the Notifications section id on the
-// Account page. A signed-out person lands on sign-in and comes back through the `next` rule.
+// Must match apps/web/src/constants/routes.constants.ts (PORTAL_ROUTE_PATTERNS.studentAssignment
+// and .parentChildAssignment). A signed-out person lands on sign-in and comes back through the `next` rule.
 // All three emails link to the same assignment pages.
 export const PATHS = {
   studentAssignment: (assignmentId: string) => `/portal/student/assignments/${assignmentId}`,
   parentChildAssignment: (studentId: string, assignmentId: string) =>
     `/portal/parent/children/${studentId}/assignments/${assignmentId}`,
-  accountNotifications: '/portal/account#notifications',
 } as const;

@@ -32,7 +32,6 @@ import {
 import { safeNextPath } from '@/lib/portal-access';
 import { guardPortalPage } from '@/lib/portal-guard';
 import { checkEmail, checkPasswordEntered } from '@/lib/portal-validation';
-import { useAppearance } from '@/lib/appearance-context';
 import { buildPortalMeta } from '@/lib/seo';
 import { getSignUpOptions, signIn, startGoogleSignIn } from '@/services';
 
@@ -67,7 +66,6 @@ function noticeFor(reason: string | null): {
 export default function LoginPage() {
   const loaded = useLoaderData<typeof clientLoader>();
   const signUpOpen = loaded?.signUp.status === 'open' || loaded?.signUp.status === 'busy';
-  const appearance = useAppearance();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const notice = noticeFor(searchParams.get(PORTAL_QUERY.reason));
@@ -148,7 +146,6 @@ export default function LoginPage() {
           error={fieldErrors.password}
         />
         <TurnstileField
-          theme={appearance.shown}
           turnstileRef={turnstileRef}
           onTokenChange={(token) => {
             setCaptchaToken(token);

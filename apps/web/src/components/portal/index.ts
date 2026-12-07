@@ -67,7 +67,6 @@ export { SessionDialog } from './SessionDialog';
 export { SolveForm } from './SolveForm';
 export { StudentDialog } from './StudentDialog';
 export { SubmissionsTable } from './SubmissionsTable';
-export { ThemeToggle } from './ThemeToggle';
 export { WeekTimetable } from './WeekTimetable';
 export { AgreementBox } from './AgreementBox';
 export { ParentTermsBox } from './ParentTermsBox';

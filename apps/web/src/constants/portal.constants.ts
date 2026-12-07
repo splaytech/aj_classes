@@ -9,7 +9,7 @@ import {
   POST_LIMITS,
   PROFILE_LIMITS,
 } from './app.constants';
-import type { AppRole, ThemeMode } from './app.constants';
+import type { AppRole } from './app.constants';
 import { BUSINESS } from './business.constants';
 
 export const PORTAL_SEO = {
@@ -113,10 +113,6 @@ export const PORTAL_COMMON = {
     parentHome: 'My children',
     userHome: 'Latest news',
     mockTests: 'Mock tests',
-  },
-  themeToggle: {
-    toDark: 'Switch to dark mode',
-    toLight: 'Switch to light mode',
   },
   showPasswordLabel: 'Show password',
   hidePasswordLabel: 'Hide password',
@@ -332,18 +328,6 @@ export const CARE_TERMS_PAGE = {
 
 export const ACCOUNT_PAGE = {
   heading: 'Your account',
-  // Students and parents only (AC-3.6). The id is the target of the link in every email.
-  notifications: {
-    id: 'notifications',
-    heading: 'Notifications',
-    intro: 'Emails we send about schoolwork.',
-    workReturned: 'Email me when work is marked and returned',
-    newAssignment: 'Email me when new work is set',
-    dueTomorrow: 'Email me the day before work is due',
-    save: 'Save',
-    saving: 'Saving…',
-    saved: "Saved. We'll remember this choice.",
-  },
   signedInAs: 'Signed in as',
   role: 'Role',
   password: {
@@ -360,14 +344,6 @@ export const ACCOUNT_PAGE = {
     submit: 'Change password',
     submitting: 'Saving…',
     done: 'Password changed. Other devices have been signed out.',
-  },
-  appearance: {
-    heading: 'Appearance',
-    intro: 'Dark mode is easier on the eyes at night. Saved on this device only.',
-    options: { system: 'Same as this device', light: 'Light', dark: 'Dark' } satisfies Record<
-      ThemeMode,
-      string
-    >,
   },
   twoStep: {
     heading: 'Two-step sign-in',
