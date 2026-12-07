@@ -16,6 +16,7 @@ import type { ClientLoaderFunctionArgs } from 'react-router';
 
 import {
   AccountStatusChip,
+  ChangeInviteEmailDialog,
   ConfirmDialog,
   LoadError,
   NotFoundPanel,
@@ -173,7 +174,7 @@ function StudentAccountSection({ student, onChanged }: SectionProps) {
         <Typography color="textSecondary">{texts.intro}</Typography>
         {!student.account && <StudentInviteForm student={student} {...viewProps} />}
         {student.account && !hasJoined(student.account) && (
-          <PendingInvite account={student.account} {...viewProps} />
+          <PendingInvite account={student.account} studentId={student.id} {...viewProps} />
         )}
         {student.account && hasJoined(student.account) && (
           <ActiveAccount account={student.account} {...viewProps} />
@@ -236,17 +237,31 @@ function StudentInviteForm({ student, action, onChanged }: AccountViewProps & Se
 
 function PendingInvite({
   account,
+  studentId,
   action,
   onChanged,
-}: AccountViewProps & { account: FamilyAccount }) {
+}: AccountViewProps & { account: FamilyAccount; studentId: string }) {
   const texts = ADMIN_STUDENT_PAGE.account;
   const [confirming, setConfirming] = useState(false);
+  const [changing, setChanging] = useState(false);
   const expired = accountStatus(account, new Date()) === 'inviteExpired';
 
   async function handleCancel() {
     const cancelled = await action.run(() => cancelInvite(account.id), texts.cancelled);
     setConfirming(false);
     if (cancelled) onChanged();
+  }
+
+  // The old invite is cancelled first, so its link stops working. If the new invite then fails, the
+  // student simply has no invite and the form to send one comes back (onChanged runs either way).
+  async function handleChangeEmail(address: string) {
+    const sent = await action.run(async () => {
+      const cancelled = await cancelInvite(account.id);
+      return cancelled.ok ? inviteStudentAccount(studentId, address) : cancelled;
+    }, texts.sent(address));
+    setChanging(false);
+    onChanged();
+    return sent;
   }
 
   return (
@@ -270,10 +285,21 @@ function PendingInvite({
         >
           {texts.resend}
         </Button>
+        <Button disabled={action.busy} onClick={() => setChanging(true)}>
+          {texts.changeEmail}
+        </Button>
         <Button color="error" disabled={action.busy} onClick={() => setConfirming(true)}>
           {texts.cancel}
         </Button>
       </Stack>
+      <ChangeInviteEmailDialog
+        open={changing}
+        currentEmail={account.email}
+        words={texts}
+        busy={action.busy}
+        onSubmit={handleChangeEmail}
+        onClose={() => setChanging(false)}
+      />
       <ConfirmDialog
         open={confirming}
         title={texts.confirmCancelTitle}

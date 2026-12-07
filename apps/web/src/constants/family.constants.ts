@@ -38,6 +38,13 @@ export const ADMIN_STUDENT_PAGE = {
     conductAccepted: (date: string) => `Agreed to the student code of conduct ${date}.`,
     resend: 'Resend invite',
     resent: 'A new invite link has been sent.',
+    changeEmail: 'Change e-mail',
+    changeEmailTitle: 'Wrong e-mail?',
+    changeEmailText: (email: string) =>
+      `The invite sent to ${email} will stop working, and a new one goes to the address below.`,
+    changeEmailSubmit: 'Send new invite',
+    changeEmailSending: 'Sending…',
+    changeEmailSame: 'That is the address on the invite already. Use Resend invite instead.',
     cancel: 'Cancel invite',
     confirmCancelTitle: 'Cancel this invite?',
     confirmCancelText: (email: string) =>
