@@ -3,7 +3,8 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  CONSENT_OPT_OUT,
+  POLICIES_PAGE,
+  ROUTES,
   FINISH_SIGN_UP,
   JOIN_PAGE,
   LEGAL_LINKS,
@@ -117,7 +118,7 @@ describe('FinishSignUpForm', () => {
     // and videos (Saurabh, 7 Dec 2026).
     expect(
       screen.getByRole('checkbox', {
-        name: `I'm a parent or guardian, and I agree to the Terms & Conditions, including fees and refunds, and the Privacy Policy${JOIN_PAGE.parentTerms.afterWithConsents}`,
+        name: `I'm a parent or guardian, and I agree to the Terms & Conditions, including fees and refunds, and the Privacy Policy${JOIN_PAGE.parentTerms.afterWithConsents} ${FINISH_SIGN_UP.terms.policiesLink}`,
       }),
     ).toBeInTheDocument();
     const terms = screen.getByRole('link', { name: FINISH_SIGN_UP.terms.termsLink });
@@ -146,11 +147,15 @@ describe('FinishSignUpForm', () => {
     expect(onDone).toHaveBeenCalled();
   });
 
-  it('has one box that agrees to everything, and says how to opt out by e-mail', async () => {
+  it('has one box that agrees to everything, with a link to all our policies', async () => {
     vi.mocked(completeSignUp).mockResolvedValue({ ok: true, data: undefined });
     renderForm({ ...EMAIL_SIGN_UP, signedUpWith: 'google' });
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
-    expect(screen.getByText(CONSENT_OPT_OUT)).toBeInTheDocument();
+    // How to opt out is on the policies page only, which the box links to in a new tab.
+    expect(screen.queryByText(POLICIES_PAGE.choices)).not.toBeInTheDocument();
+    const all = screen.getByRole('link', { name: FINISH_SIGN_UP.terms.policiesLink });
+    expect(all).toHaveAttribute('href', ROUTES.policies);
+    expect(all).toHaveAttribute('target', '_blank');
     const user = setupUser();
     await user.click(screen.getByRole('checkbox', { name: TERMS_BOX }));
     await user.click(screen.getByRole('button', { name: FINISH_SIGN_UP.submit }));

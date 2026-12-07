@@ -22,6 +22,7 @@ export const PORTAL_SEO = {
   setPassword: 'Set your password',
   join: 'Set up your account',
   careTerms: 'Before you continue',
+  policyUpdate: 'Our updated policies',
   account: 'Your account',
   profile: 'My profile',
   timetable: 'Timetable',
@@ -248,9 +249,6 @@ export type ConsentKind = (typeof CONSENT_KINDS)[number];
 /** What the Students list says about a parent's Terms and media boxes (summariseConsents). */
 export type ConsentSummary = 'notAgreed' | 'termsOnly' | 'termsSomeMedia' | 'termsAndMedia';
 
-/** Said wherever a parent agrees to everything in one box (Saurabh, 7 Dec 2026). */
-export const CONSENT_OPT_OUT = `You can opt out of sharing results, videos, news and offers, or class recordings, each separately, at any time by e-mailing ${BUSINESS.email}.`;
-
 export const CONSENT_CHOICES = {
   /** Short names for the admin's view of a parent's choices. */
   short: {
@@ -308,6 +306,7 @@ export const JOIN_PAGE = {
     after: ', including emails and SMS from AJ Classes.',
     afterWithConsents:
       ', including emails and SMS from AJ Classes, recording online classes for students to review, and sharing my child’s name, result and photo, or my testimonial video, on its website, social media and in its advertising.',
+    policiesLink: 'Read all our policies',
   },
   // The box in Account → Your choices, for stopping what was agreed at setup.
   media: {
@@ -341,7 +340,7 @@ export const ACCOUNT_PAGE = {
   heading: 'Your account',
   choices: {
     heading: 'Your choices',
-    intro: `You can change this at any time. Changes apply as soon as you save. ${CONSENT_OPT_OUT}`,
+    intro: 'You can change this at any time. Changes apply as soon as you save.',
     media: JOIN_PAGE.media.label,
     save: 'Save choices',
     saving: 'Saving…',

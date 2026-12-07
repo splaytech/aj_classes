@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { Outlet, createRoutesStub } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ACCOUNT_PAGE, CONSENT_OPT_OUT, PORTAL_ROUTES, ROLE_LABELS } from '@/constants';
+import { ACCOUNT_PAGE, POLICIES_PAGE, PORTAL_ROUTES, ROLE_LABELS } from '@/constants';
 import type { AppRole } from '@/constants';
 import {
   getAccessState,
@@ -39,6 +39,7 @@ function accessFor(role: AppRole): AccessState {
     onboarding: null,
     signUp: null,
     careTermsDue: false,
+    policyUpdateDue: false,
     aal: 'aal2',
     hasVerifiedFactor: role === 'admin',
   };
@@ -135,7 +136,7 @@ describe('/portal/account for everyone else is unchanged', () => {
       await screen.findByRole('checkbox', { name: ACCOUNT_PAGE.choices.media }),
     ).not.toBeChecked();
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
-    expect(ACCOUNT_PAGE.choices.intro).toContain(CONSENT_OPT_OUT);
+    expect(ACCOUNT_PAGE.choices.intro).not.toContain(POLICIES_PAGE.choices);
   });
 
   it('saves the media box as results and videos together and keeps the other choices', async () => {

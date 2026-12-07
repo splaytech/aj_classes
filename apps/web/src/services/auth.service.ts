@@ -14,6 +14,7 @@ const SIGNED_OUT: AccessState = {
   onboarding: null,
   signUp: null,
   careTermsDue: false,
+  policyUpdateDue: false,
   aal: 'aal1',
   hasVerifiedFactor: false,
 };
@@ -168,7 +169,7 @@ async function readAccessState(userId: string, email: string): Promise<AccessSta
   const [profileResult, levelResult] = await Promise.all([
     supabase
       .from('profiles')
-      .select('full_name, role, is_active, care_terms_due_at')
+      .select('full_name, role, is_active, care_terms_due_at, policy_update_due_at')
       .eq('id', userId)
       .maybeSingle(),
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
@@ -190,6 +191,7 @@ async function readAccessState(userId: string, email: string): Promise<AccessSta
     onboarding,
     signUp,
     careTermsDue: profile !== null && row?.care_terms_due_at != null,
+    policyUpdateDue: profile !== null && row?.policy_update_due_at != null,
     aal: levelResult.data?.currentLevel === 'aal2' ? 'aal2' : 'aal1',
     hasVerifiedFactor: levelResult.data?.nextLevel === 'aal2',
   };

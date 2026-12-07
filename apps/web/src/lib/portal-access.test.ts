@@ -12,6 +12,7 @@ const signedOut: AccessState = {
   onboarding: null,
   signUp: null,
   careTermsDue: false,
+  policyUpdateDue: false,
   aal: 'aal1',
   hasVerifiedFactor: false,
 };
@@ -24,6 +25,7 @@ const tutor: AccessState = {
   onboarding: null,
   signUp: null,
   careTermsDue: false,
+  policyUpdateDue: false,
   aal: 'aal1',
   hasVerifiedFactor: false,
 };
@@ -367,6 +369,68 @@ describe('care terms for a signed-up user promoted to parent (3 Dec 2026)', () =
     expect(decidePortalAccess(needsCode, 'careTerms', '/portal/before-you-continue')).toEqual({
       kind: 'redirect',
       to: '/portal/login/verify?next=%2Fportal%2Fbefore-you-continue',
+    });
+  });
+});
+
+describe('the updated policies: every account accepts them first (7 Dec 2026)', () => {
+  const owing = (state: AccessState): AccessState => ({ ...state, policyUpdateDue: true });
+  const signedUpUser: AccessState = { ...tutor, profile: { fullName: 'User', role: 'user' } };
+
+  it.each([
+    ['a parent', parent, 'parent'],
+    ['a student', student, 'student'],
+    ['a tutor', tutor, 'staff'],
+    ['an admin', adminFull, 'admin'],
+    ['a signed-up user', signedUpUser, 'user'],
+  ] as const)(
+    '%s who owes them sees nothing else, keeping where they were going',
+    (_who, state, area) => {
+      expect(decidePortalAccess(owing(state), area, '/portal/x')).toEqual({
+        kind: 'redirect',
+        to: '/portal/policy-update?next=%2Fportal%2Fx',
+      });
+      expect(decidePortalAccess(owing(state), 'member', '/portal/account')).toEqual({
+        kind: 'redirect',
+        to: '/portal/policy-update?next=%2Fportal%2Faccount',
+      });
+      expect(decidePortalAccess(owing(state), 'policyUpdate', '/portal/policy-update')).toEqual({
+        kind: 'allow',
+      });
+    },
+  );
+
+  it('comes after the two-step code, so an admin signs in fully first', () => {
+    expect(
+      decidePortalAccess(owing(adminNeedsCode), 'policyUpdate', '/portal/policy-update'),
+    ).toEqual({
+      kind: 'redirect',
+      to: '/portal/login/verify?next=%2Fportal%2Fpolicy-update',
+    });
+  });
+
+  it('comes before the care terms and the sign-in page', () => {
+    expect(
+      decidePortalAccess(
+        { ...owing(parent), careTermsDue: true },
+        'careTerms',
+        '/portal/before-you-continue',
+      ),
+    ).toEqual({
+      kind: 'redirect',
+      to: '/portal/policy-update?next=%2Fportal%2Fbefore-you-continue',
+    });
+    expect(decidePortalAccess(owing(student), 'signedOutOnly', '/portal/login')).toEqual({
+      kind: 'redirect',
+      to: '/portal/policy-update?next=%2Fportal%2Flogin',
+    });
+  });
+
+  it('lets an account that owes nothing past, and keeps it off the page', () => {
+    expect(decidePortalAccess(parent, 'parent', '/portal/parent')).toEqual({ kind: 'allow' });
+    expect(decidePortalAccess(parent, 'policyUpdate', '/portal/policy-update')).toEqual({
+      kind: 'redirect',
+      to: homeForRole('parent'),
     });
   });
 });

@@ -43,6 +43,18 @@ export async function acceptCareTerms(agreements: {
   });
 }
 
+/**
+ * Accepts the updated Terms and Privacy Policy. The database clears the debt, stamps the Terms
+ * date and, for a parent or signed-up user, turns on news, recordings, results and videos.
+ */
+export async function acceptPolicyUpdate(): Promise<Result> {
+  return attempt(async () => {
+    const supabase = await getSupabase();
+    const { error } = await supabase.rpc('accept_policy_update');
+    return error ? fail(toErrorKey(error)) : succeed();
+  });
+}
+
 export async function setMyConsents(consents: Consents): Promise<Result> {
   return attempt(async () => {
     const supabase = await getSupabase();

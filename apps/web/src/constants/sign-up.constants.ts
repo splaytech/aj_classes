@@ -75,8 +75,9 @@ export const FINISH_SIGN_UP = {
     between: ', including fees and refunds, and the ',
     privacyLink: 'Privacy Policy',
     after: JOIN_PAGE.parentTerms.afterWithConsents,
+    policiesLink: JOIN_PAGE.parentTerms.policiesLink,
   },
-  // One box agrees to everything, as on the parent setup form (CONSENT_OPT_OUT says how to opt out).
+  // One box agrees to everything, as on the parent setup form (the policies link says how to opt out).
   submit: 'Finish',
   submitting: 'Finishing…',
   codeSent: "For your security, we've emailed you a code. Enter it below, then press Finish again.",

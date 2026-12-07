@@ -12,6 +12,7 @@ export const ROUTES = {
   notFound: '/404',
   sitemap: '/sitemap.xml',
   robots: '/robots.txt',
+  policies: '/policies', // every policy in one place; linked only from the consent boxes, not indexed
   subscribed: '/subscribed', // Kit sends people here after they confirm their subscription
   posts: '/posts', // admin daily posts, public (posts.md)
   deleteAccount: '/delete-account', // how to ask for account deletion (Google Play needs a web page)
@@ -29,6 +30,7 @@ export const PORTAL_ROUTES = {
   invite: '/portal/invite', // invite email link (ADR-0010); must match account-admin/invite-copy.ts INVITE_PATH
   setPassword: '/portal/set-password',
   join: '/portal/join', // setup form after an invite link (invite-onboarding design)
+  policyUpdate: '/portal/policy-update', // everyone accepts the updated policies once
   careTerms: '/portal/before-you-continue', // care terms for a signed-up user promoted to parent
   account: '/portal/account',
   profile: '/portal/profile',
