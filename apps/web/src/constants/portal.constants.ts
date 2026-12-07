@@ -249,25 +249,6 @@ export type ConsentKind = (typeof CONSENT_KINDS)[number];
 export type ConsentSummary = 'notAgreed' | 'termsOnly' | 'termsSomeMedia' | 'termsAndMedia';
 
 export const CONSENT_CHOICES = {
-  /** What each choice is about, shown above its wording in Account → Your choices. */
-  titles: {
-    marketing: 'News and offers by email and SMS',
-    resultsPublicity: 'Sharing my child’s results',
-    videoPublicity: 'Parent testimonial videos',
-    recording: 'Class recordings',
-    leaveAlone: 'Leaving on their own',
-  } satisfies Record<ConsentKind, string>,
-  labels: {
-    marketing: 'Send me news, offers and enrolment updates by email and SMS.',
-    resultsPublicity:
-      'AJ Classes may share my child’s name and their selective school or scholarship result on its website and social media.',
-    videoPublicity:
-      'AJ Classes may publish my parent testimonial video on its website and social media.',
-    // Draft for Saurabh's approval (December 2026, from the school consent forms he shared).
-    recording:
-      'AJ Classes may record online classes and walkthroughs that my child takes part in, for the students in that class to review. Recordings aren’t made public.',
-    leaveAlone: 'My child may leave the centre on their own after class.',
-  } satisfies Record<ConsentKind, string>,
   /** Short names for the admin's view of a parent's choices. */
   short: {
     marketing: 'News by email/SMS',
@@ -354,7 +335,8 @@ export const ACCOUNT_PAGE = {
   heading: 'Your account',
   choices: {
     heading: 'Your choices',
-    intro: 'You can change these at any time. Changes apply as soon as you save them.',
+    intro: 'Optional. You can change this at any time. Changes apply as soon as you save.',
+    media: JOIN_PAGE.media.label,
     save: 'Save choices',
     saving: 'Saving…',
     saved: 'Your choices are saved.',

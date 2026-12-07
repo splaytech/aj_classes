@@ -10,13 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLoaderData, useLocation, useRevalidator } from 'react-router';
 
-import {
-  CodeInput,
-  ConsentChoices,
-  FormAlert,
-  FormStatus,
-  PasswordInput,
-} from '@/components/portal';
+import { CodeInput, MediaChoice, FormAlert, FormStatus, PasswordInput } from '@/components/portal';
 import formStyles from '@/components/portal/PortalForm.module.css';
 import { Button } from '@/components/ui';
 import {
@@ -246,7 +240,7 @@ function ChangePasswordSection() {
   );
 }
 
-/** A parent's choices: change them at any time (invite-onboarding.md, "Consents"). */
+/** A parent's one optional choice (media): change it at any time (invite-onboarding.md, "Consents"). */
 function ChoicesSection() {
   const loaded = useLoaderData<typeof clientLoader>().consents;
   const [values, setValues] = useState<Consents>(loaded.ok ? loaded.data : NO_CONSENTS);
@@ -272,13 +266,18 @@ function ChoicesSection() {
       <h2>{ACCOUNT_PAGE.choices.heading}</h2>
       <p>{ACCOUNT_PAGE.choices.intro}</p>
       <form className={formStyles.form} onSubmit={handleSubmit} noValidate>
-        <ConsentChoices
-          idPrefix={FIELD_IDS.consents}
-          values={values}
+        <MediaChoice
+          id={FIELD_IDS.consents}
+          checked={values.resultsPublicity && values.videoPublicity}
           disabled={saving}
-          onChange={(kind, agreed) => {
+          onChange={(agreed) => {
             setSaved(false);
-            setValues((current) => ({ ...current, [kind]: agreed }));
+            // Results and videos are one box; the other choices are saved as they were.
+            setValues((current) => ({
+              ...current,
+              resultsPublicity: agreed,
+              videoPublicity: agreed,
+            }));
           }}
         />
         <FormAlert message={error} />
