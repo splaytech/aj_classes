@@ -133,6 +133,9 @@ export const PORTAL_ERRORS = {
   // Message M (AC-54): a Google sign-in can't attach to an existing account.
   googleAccountExists:
     'This e-mail already has an AJ Classes account. Sign in with your e-mail and password, use Forgot password, or use the link we e-mailed you.',
+  // Google or Supabase failed in a way we don't recognise (a cancel, an expired try, a setup fault).
+  googleSignInFailed:
+    "Google sign-in didn't finish. Please try again. If it keeps happening, sign in with your e-mail and password, or contact us.",
   googleEmailUnverified:
     "We couldn't get a verified e-mail address from Google. Please sign up with your e-mail instead.",
   finishSignUp: 'To finish signing up, use the link we e-mailed you, or Forgot password.',

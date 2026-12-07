@@ -49,7 +49,12 @@ describe('callbackErrorKey (S3 shapes)', () => {
     expect(key(SHAPES.signupDisabled)).toBe('signUpClosed');
     expect(key(SHAPES.banned)).toBe('notActive'); // AC-32
     expect(key(SHAPES.triggerRefused)).toBe('googleAccountExists'); // AC-54, message M
-    expect(key('?error=anything_else')).toBe('googleAccountExists');
+    expect(key('?error=access_denied&error_description=The+user+denied+access')).toBe(
+      'googleSignInFailed',
+    ); // pressing Cancel at Google
+    expect(key('?error=anything_else')).toBe('googleSignInFailed');
+    expect(key('')).toBe('googleSignInFailed'); // a callback with nothing in it
+    expect(key('?error_description=identity_link_refused')).toBe('googleAccountExists');
   });
 
   it('reads the fragment when the query is missing', () => {
