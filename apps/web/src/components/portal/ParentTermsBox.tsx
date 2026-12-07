@@ -1,9 +1,9 @@
 // A parent's one box: the Terms, including fees and refunds, and the Privacy Policy, including
 // emails and SMS. On the setup form (`withConsents`) it also covers class recordings and sharing
-// results and videos (Saurabh, 7 Dec 2026), with a line on how to opt out of each by e-mail. On
+// results and videos (Saurabh, 7 Dec 2026), with a link to all our policies, which say how to opt out. On
 // "Before you continue" no consents are recorded, so it keeps the shorter wording.
 
-import { CONSENT_OPT_OUT, JOIN_PAGE, LEGAL_LINKS } from '@/constants';
+import { JOIN_PAGE, LEGAL_LINKS, ROUTES } from '@/constants';
 
 import { LegalLink } from './LegalLink';
 import { errorIdFor } from './PortalField';
@@ -45,9 +45,14 @@ export function ParentTermsBox({
           {text.between}
           <LegalLink href={LEGAL_LINKS.privacy}>{text.privacyLink}</LegalLink>
           {withConsents ? text.afterWithConsents : text.after}
+          {withConsents && (
+            <>
+              {' '}
+              <LegalLink href={ROUTES.policies}>{text.policiesLink}</LegalLink>
+            </>
+          )}
         </span>
       </label>
-      {withConsents && <p className={formStyles.hint}>{CONSENT_OPT_OUT}</p>}
       {error && (
         <p id={errorIdFor(id)} className={formStyles.fieldError}>
           {error}

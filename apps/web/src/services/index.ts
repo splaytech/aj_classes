@@ -36,7 +36,12 @@ export {
 export type { FinishSignUpInput, SignUpOptions } from './sign-up.service';
 export { listDeletionRequests, listUsers, setSignUpOpen } from './users.service';
 export { redeemInvite, signInWithInviteHop } from './invites.service';
-export { acceptCareTerms, getMyConsents, setMyConsents } from './consents.service';
+export {
+  acceptCareTerms,
+  acceptPolicyUpdate,
+  getMyConsents,
+  setMyConsents,
+} from './consents.service';
 export {
   getMyNotificationSettings,
   listEmailProblems,

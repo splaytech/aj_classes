@@ -19,6 +19,10 @@ export const SEO = {
     title: 'Delete your account | AJ Classes',
     description: 'How to ask AJ Classes to delete your portal and app account, and what is kept.',
   },
+  policies: {
+    title: 'Our policies | AJ Classes',
+    description: 'The AJ Classes Terms & Conditions and Privacy Policy.',
+  },
   subscribed: {
     title: 'Subscribed | AJ Classes',
     description: 'Thanks for subscribing to the AJ Classes weekly update.',

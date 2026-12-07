@@ -9,7 +9,6 @@ import { useNavigate } from 'react-router';
 import formStyles from './PortalForm.module.css';
 import { Button } from '@/components/ui';
 import {
-  CONSENT_OPT_OUT,
   FINISH_SIGN_UP,
   LEGAL_LINKS,
   PORTAL_ERRORS,
@@ -17,6 +16,7 @@ import {
   PROFILE_LIMITS,
   AUTH_LIMITS,
   PROFILE_VALIDATION,
+  ROUTES,
 } from '@/constants';
 import { checkEmailCode } from '@/lib/portal-validation';
 import { validateFinishSignUp } from '@/lib/sign-up-validation';
@@ -161,10 +161,10 @@ export function FinishSignUpForm({ signUp, onDone }: FinishSignUpFormProps) {
             <LegalLink href={LEGAL_LINKS.terms}>{FINISH_SIGN_UP.terms.termsLink}</LegalLink>
             {FINISH_SIGN_UP.terms.between}
             <LegalLink href={LEGAL_LINKS.privacy}>{FINISH_SIGN_UP.terms.privacyLink}</LegalLink>
-            {FINISH_SIGN_UP.terms.after}
+            {FINISH_SIGN_UP.terms.after}{' '}
+            <LegalLink href={ROUTES.policies}>{FINISH_SIGN_UP.terms.policiesLink}</LegalLink>
           </span>
         </label>
-        <p className={formStyles.hint}>{CONSENT_OPT_OUT}</p>
         {errors.terms && (
           <p id={errorIdFor(FIELD_IDS.terms)} className={formStyles.fieldError}>
             {errors.terms}

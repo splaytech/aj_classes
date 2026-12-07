@@ -40,6 +40,8 @@ export type AccessState = {
   signUp: SignUpInfo | null;
   /** A signed-up user promoted to parent who hasn't agreed to the care terms yet. */
   careTermsDue: boolean;
+  /** The updated policies went out and this account hasn't accepted them yet (any role). */
+  policyUpdateDue: boolean;
   /** aal2 = password and authenticator code; aal1 = password (or email link) only. */
   aal: 'aal1' | 'aal2';
   hasVerifiedFactor: boolean;

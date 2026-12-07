@@ -19,6 +19,7 @@ export default [
   route(ROUTES.resources, 'routes/resources.tsx'),
   route(GUIDE_PAGE, 'routes/resource.tsx'),
   route(AREA_ROUTE, 'routes/area.tsx'),
+  route(ROUTES.policies, 'routes/policies.tsx'),
   route(ROUTES.subscribed, 'routes/subscribed.tsx'),
   route(ROUTES.posts, 'routes/posts.tsx'), // pre-rendered shell; posts load live in the browser (ADR-0001)
   route(ROUTES.careers, 'routes/careers.tsx'),
@@ -38,6 +39,7 @@ export default [
     route(PORTAL_ROUTES.invite, 'routes/portal/invite.tsx'),
     route(PORTAL_ROUTES.setPassword, 'routes/portal/set-password.tsx'),
     route(PORTAL_ROUTES.join, 'routes/portal/join.tsx'),
+    route(PORTAL_ROUTES.policyUpdate, 'routes/portal/policy-update.tsx'),
     route(PORTAL_ROUTES.careTerms, 'routes/portal/care-terms.tsx'),
     route(PORTAL_ROUTES.twoStepSetup, 'routes/portal/two-step-setup.tsx'),
 

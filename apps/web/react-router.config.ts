@@ -22,6 +22,7 @@ export default {
     ...GUIDE_PATHS,
     ...AREA_PATHS,
     ...CENTRE_PATHS,
+    ROUTES.policies,
     ROUTES.subscribed,
     ROUTES.notFound,
     ROUTES.sitemap,

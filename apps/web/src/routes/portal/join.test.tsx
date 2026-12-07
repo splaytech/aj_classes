@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CONSENT_OPT_OUT, JOIN_PAGE, PORTAL_ROUTES, PORTAL_VALIDATION } from '@/constants';
+import { JOIN_PAGE, POLICIES_PAGE, PORTAL_ROUTES, PORTAL_VALIDATION, ROUTES } from '@/constants';
 import type { AppRole } from '@/constants';
 import { completeOnboarding } from '@/services';
 import type { OnboardingInfo } from '@/services';
@@ -44,16 +44,19 @@ beforeEach(() => {
   vi.mocked(completeOnboarding).mockReset().mockResolvedValue({ ok: true, data: undefined });
 });
 
-const PARENT_TERMS = `I agree to the Terms & Conditions, including fees and refunds, and the Privacy Policy${JOIN_PAGE.parentTerms.afterWithConsents}`;
+const PARENT_TERMS = `I agree to the Terms & Conditions, including fees and refunds, and the Privacy Policy${JOIN_PAGE.parentTerms.afterWithConsents} ${JOIN_PAGE.parentTerms.policiesLink}`;
 
 describe('/portal/join: one box for parents, the code of conduct for students (December 2026)', () => {
-  it('a parent sees exactly one box, with how to opt out by e-mail', async () => {
+  it('a parent sees exactly one box, with a link to all our policies', async () => {
     renderFor('parent');
     await screen.findByLabelText(JOIN_PAGE.labels.password);
     const boxes = screen.getAllByRole('checkbox');
     expect(boxes).toHaveLength(1);
     expect(screen.getByRole('checkbox', { name: PARENT_TERMS })).not.toBeChecked();
-    expect(screen.getByText(CONSENT_OPT_OUT)).toBeInTheDocument();
+    expect(screen.queryByText(POLICIES_PAGE.choices)).not.toBeInTheDocument();
+    const all = screen.getByRole('link', { name: JOIN_PAGE.parentTerms.policiesLink });
+    expect(all).toHaveAttribute('href', ROUTES.policies);
+    expect(all).toHaveAttribute('target', '_blank');
     expect(screen.getByRole('link', { name: 'Terms & Conditions' })).toHaveAttribute(
       'target',
       '_blank',

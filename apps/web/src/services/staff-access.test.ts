@@ -47,6 +47,7 @@ function signedInAs(role: AppRole | null, aal: 'aal1' | 'aal2' = 'aal1'): Access
     onboarding: null,
     signUp: null,
     careTermsDue: false,
+    policyUpdateDue: false,
     aal,
     hasVerifiedFactor: aal === 'aal2',
   };

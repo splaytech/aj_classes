@@ -27,6 +27,7 @@ const DEACTIVATED: AccessState = {
   onboarding: null,
   signUp: null,
   careTermsDue: false,
+  policyUpdateDue: false,
   aal: 'aal1',
   hasVerifiedFactor: false,
 };
