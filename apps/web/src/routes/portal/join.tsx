@@ -42,7 +42,6 @@ import {
 } from '@/constants';
 import {
   asksForConduct,
-  asksForMedia,
   asksForPhone,
   asksForYearLevel,
   initialYearLevel,
@@ -65,7 +64,6 @@ const FIELD_IDS = {
   confirm: 'join-confirm-password',
   terms: 'join-terms',
   conduct: 'join-agree-conduct',
-  media: 'join-media',
   code: 'join-code',
 } as const;
 
@@ -111,7 +109,6 @@ function JoinForm({ onboarding }: { onboarding: OnboardingInfo }) {
     confirmation: '',
     acceptsTerms: false,
     acceptsConduct: false,
-    allowsMedia: false,
   });
   const [errors, setErrors] = useState<OnboardingErrors>({});
   const [formError, setFormError] = useState('');
@@ -242,6 +239,7 @@ function JoinForm({ onboarding }: { onboarding: OnboardingInfo }) {
       {role === 'parent' ? (
         <ParentTermsBox
           id={FIELD_IDS.terms}
+          withConsents
           checked={values.acceptsTerms}
           onChange={(agreed) => update('acceptsTerms', agreed)}
           error={errors.terms}
@@ -281,24 +279,6 @@ function JoinForm({ onboarding }: { onboarding: OnboardingInfo }) {
           onChange={(agreed) => update('acceptsConduct', agreed)}
           error={errors.conduct}
         />
-      )}
-
-      {asksForMedia(role) && (
-        <div className={formStyles.field}>
-          <label className={formStyles.consent} htmlFor={FIELD_IDS.media}>
-            <input
-              id={FIELD_IDS.media}
-              type="checkbox"
-              checked={values.allowsMedia}
-              onChange={(event) => update('allowsMedia', event.target.checked)}
-              aria-describedby={`${FIELD_IDS.media}-hint`}
-            />
-            <span>{JOIN_PAGE.media.label}</span>
-          </label>
-          <p id={`${FIELD_IDS.media}-hint`} className={formStyles.hint}>
-            {JOIN_PAGE.media.hint}
-          </p>
-        </div>
       )}
 
       {needsCode && (

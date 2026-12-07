@@ -7,7 +7,7 @@ import { PORTAL_VALIDATION, PROFILE_LIMITS, PROFILE_VALIDATION, YEAR_LEVELS } fr
 import type { AppRole } from '@/constants';
 import type { Agreements, OnboardingInput } from '@/services';
 
-import { NO_CONSENTS, asksForConsents, setupConsents } from './consents';
+import { NO_CONSENTS, setupConsents } from './consents';
 
 import { checkNewPassword, checkPasswordsMatch } from './portal-validation';
 import { isValidAustralianPhone } from './validation';
@@ -21,13 +21,11 @@ export type OnboardingValues = {
   yearLevel: string; // '' until chosen
   password: string;
   confirmation: string;
-  /** The Terms box. For parents it also covers the care terms, news by email and SMS and class
-   * recordings (Saurabh, 3 Dec 2026). */
+  /** The one box. For parents it also covers the care terms, news by email and SMS, class
+   * recordings, and sharing results and videos (Saurabh, 7 Dec 2026). */
   acceptsTerms: boolean;
   /** Students only: the code of conduct box. Required. */
   acceptsConduct: boolean;
-  /** Parents only: the media box. Optional. */
-  allowsMedia: boolean;
 };
 
 export type OnboardingField =
@@ -40,11 +38,6 @@ export const NO_AGREEMENTS: Agreements = { health: false, pickup: false, conduct
 /** Students tick the code of conduct as its own box. */
 export function asksForConduct(role: AppRole): boolean {
   return role === 'student';
-}
-
-/** Parents get the optional media box. */
-export function asksForMedia(role: AppRole): boolean {
-  return asksForConsents(role);
 }
 
 /** Staff give a phone number. */
@@ -109,6 +102,6 @@ export function toOnboardingInput(values: OnboardingValues, role: AppRole): Onbo
       pickup: parent && values.acceptsTerms,
       conduct: asksForConduct(role) && values.acceptsConduct,
     },
-    consents: parent ? setupConsents(values.acceptsTerms, values.allowsMedia) : NO_CONSENTS,
+    consents: parent ? setupConsents(values.acceptsTerms) : NO_CONSENTS,
   };
 }

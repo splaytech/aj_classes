@@ -19,16 +19,15 @@ export function asksForConsents(role: AppRole): boolean {
 }
 
 /**
- * A parent's choices from the two setup boxes (Saurabh, 3 Dec 2026): the required Terms box
- * includes news by email and SMS and class recordings, which the Privacy Policy makes part of the
- * service; the optional media box covers results and testimonial videos. Leaving on their own is
- * only ever set later, in Account → Your choices.
+ * A parent's choices from the one setup box (Saurabh, 7 Dec 2026): ticking it agrees to the Terms,
+ * news by email and SMS, class recordings, and sharing results and testimonial videos. Each can be
+ * opted out of by e-mailing AJ Classes. Leaving on their own is only ever set later, by AJ Classes.
  */
-export function setupConsents(acceptsTerms: boolean, allowsMedia: boolean): Consents {
+export function setupConsents(acceptsTerms: boolean): Consents {
   return {
     marketing: acceptsTerms,
-    resultsPublicity: allowsMedia,
-    videoPublicity: allowsMedia,
+    resultsPublicity: acceptsTerms,
+    videoPublicity: acceptsTerms,
     recording: acceptsTerms,
     leaveAlone: false,
   };
