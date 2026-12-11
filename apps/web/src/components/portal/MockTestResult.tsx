@@ -46,6 +46,7 @@ export function MockTestResult({ test, focusOnShow = false }: MockTestResultProp
             <MockPassChip passed={test.passed} />
           </Stack>
         )}
+        <Standing test={test} />
       </SectionCard>
 
       <SectionCard title={MOCK_RESULT.answersHeading}>
@@ -64,6 +65,30 @@ export function MockTestResult({ test, focusOnShow = false }: MockTestResultProp
         </Stack>
       </SectionCard>
     </Stack>
+  );
+}
+
+/**
+ * The line comparing the taker with others. Nothing at 0%, and nothing on a closed test that never
+ * got enough takers.
+ */
+function Standing({ test }: { test: MockTestView }) {
+  // Answers are held only while a closing date is still ahead.
+  const closed = test.closesAt !== null && !test.answersHeld;
+  const { percentile } = test;
+
+  if (percentile === null) {
+    return closed ? null : (
+      <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
+        {MOCK_RESULT.percentilePending}
+      </Typography>
+    );
+  }
+  if (percentile === 0) return null;
+  return (
+    <Typography sx={{ mt: 1 }}>
+      {closed ? MOCK_RESULT.percentile(percentile) : MOCK_RESULT.percentileSoFar(percentile)}
+    </Typography>
   );
 }
 

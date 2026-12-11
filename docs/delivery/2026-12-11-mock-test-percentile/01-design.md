@@ -1,12 +1,12 @@
-# Mock test percentile: short design (awaiting Saurabh's approval)
+# Mock test percentile: short design (approved by Saurabh as recommended, 11 Dec 2026)
 
 Goal: a taker's mock test result shows where they stand among everyone who took the same test online.
 
-## Decisions to approve (recommendation first)
+## Decisions
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|----------|----------------|
-| 1 | Minimum takers | 10 submitted attempts, yours included. Below that, no percentile and one line saying it appears once enough people have taken the test. |
+| 1 | Minimum takers | 10 submitted attempts, yours included. Below that, no percentile and, while the test is still open, one line saying it appears once enough people have taken the test. |
 | 2 | What the number means and ties | "You scored higher than X% of the others who took this test." X = others with a lower score / all others, rounded down. A tie is not "higher". At X = 0 the line is not shown. |
 | 3 | Updates | Worked out on every read. While the test is open: "so far". After the closing date: final wording. A test with no closing date always says "so far". |
 | 4 | Which attempts count | Every submitted attempt on that test: students, parents, signed-up users. One per account (already enforced). |
@@ -34,7 +34,7 @@ Goal: a taker's mock test result shows where they stand among everyone who took 
 - Deleting an account removes its attempts, so a final percentile can still move slightly.
 - With live updates, a taker can see their number move when someone else submits. It names nobody.
 
-## Build after approval
+## Build
 
 1. pgTAP tests: below and at the minimum, ties, X = 0, own attempt only, no other data in the reply.
 2. Migration, then web: type, mapper, `MOCK_RESULT` wording, `MockTestResult`, tests.

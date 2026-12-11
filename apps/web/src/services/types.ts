@@ -690,6 +690,8 @@ export type MockTestView = {
   passMark: number | null;
   percentage: number | null;
   passed: boolean | null;
+  /** Percentage of the other takers who scored lower; null until enough people have submitted. */
+  percentile: number | null;
   tags: MockTags;
   needsCode: boolean;
   /** Needs a code this person hasn't used yet: no Start until they enter one. */
