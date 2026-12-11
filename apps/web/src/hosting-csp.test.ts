@@ -134,6 +134,7 @@ describe('public CSP (ADR-0005)', () => {
       '/terms',
       '/delete-account',
       '/careers',
+      '/fees',
       '/posts',
       '/programmes/vce',
       '/nope',

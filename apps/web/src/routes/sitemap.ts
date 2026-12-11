@@ -15,6 +15,7 @@ const ALWAYS_LISTED = [
   ROUTES.terms,
   ROUTES.deleteAccount,
   ROUTES.careers,
+  ROUTES.fees,
 ];
 
 /** /posts reads live from Supabase, so a build that can't read it leaves it out (AC-1.11). */

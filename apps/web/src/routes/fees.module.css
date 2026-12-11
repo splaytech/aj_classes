@@ -1,0 +1,174 @@
+.hero {
+  --color-focus: var(--color-focus-inverse);
+
+  padding: var(--space-12) 0;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 auto var(--space-2);
+  color: var(--color-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  color: var(--color-text-inverse);
+}
+
+.intro {
+  margin-inline: auto;
+  font-size: var(--font-size-lg);
+}
+
+.proof {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  max-width: 44rem;
+  margin: var(--space-8) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) var(--space-2);
+  border: 1px solid var(--color-border-inverse);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-inverse);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+.proof strong {
+  color: var(--color-secondary);
+  font-size: var(--font-size-h2);
+}
+
+.centred {
+  text-align: center;
+}
+
+/* Every year stays visible: a grid on phones, one row where it fits. */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.year {
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-emphasis);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+.year:hover {
+  border-color: var(--color-primary);
+}
+
+.year[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.smallPrint {
+  margin: var(--space-8) auto 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.included {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.included li {
+  padding: var(--space-6);
+  border-top: 4px solid var(--color-secondary);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+
+.included p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.support {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--color-auth-stage);
+}
+
+.support h2,
+.support p {
+  margin: 0;
+}
+
+/* Blue on the pale yellow stage is below AA, so the link is navy there. */
+.support a {
+  color: var(--color-text-emphasis);
+  font-weight: var(--font-weight-bold);
+}
+
+.closing {
+  text-align: center;
+}
+
+.closing p {
+  margin-inline: auto;
+}
+
+/* Phones: a shorter top and an even grid of years, so the prices are reached sooner. */
+@media (max-width: 599px) {
+  .hero {
+    padding: var(--space-8) 0;
+  }
+
+  .intro {
+    font-size: var(--font-size-body);
+  }
+
+  .proof {
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .picker {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .year {
+    padding: 0;
+  }
+}

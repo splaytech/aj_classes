@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   A11Y,
   APP_CONFIG,
+  FEES,
   BUSINESS_ADDRESS,
   FOOTER,
   FOOTER_PORTAL,
@@ -107,6 +108,7 @@ describe('footer legal row (we-are-hiring)', () => {
   function expectedOrder(hasNews: boolean): string[] {
     return [
       ...(hasNews ? [FOOTER.newsLink] : []),
+      FEES.navLabel,
       FOOTER.faqLink,
       RESOURCES.footerLink,
       NAV.careersLink.label,

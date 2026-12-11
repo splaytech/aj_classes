@@ -23,6 +23,7 @@ export default [
   route(ROUTES.subscribed, 'routes/subscribed.tsx'),
   route(ROUTES.posts, 'routes/posts.tsx'), // pre-rendered shell; posts load live in the browser (ADR-0001)
   route(ROUTES.careers, 'routes/careers.tsx'),
+  route(ROUTES.fees, 'routes/fees.tsx'),
   route(ROUTES.sitemap, 'routes/sitemap.ts'),
   route(ROUTES.robots, 'routes/robots.ts'),
 

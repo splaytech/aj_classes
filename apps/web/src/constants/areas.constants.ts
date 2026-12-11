@@ -119,7 +119,7 @@ export const AREA_PAGE = {
   howHeading: 'How our classes work',
   howPoints: [
     'Small groups of up to 10 students in person',
-    'Two one-hour classes a week',
+    'Two 1.5-hour classes a week',
     'The same small-group format online',
     'Qualified teachers, each with a Working with Children Check',
   ],
@@ -170,7 +170,7 @@ export const CENTRES: readonly Centre[] = [
       'Looking for tutoring in Truganina? We teach small groups of students from Year 2 to Year 12 here: selective entry exam and interview coaching, NAPLAN, ICAS, Maths, Science, English and VCE, with live online classes as well.',
     localHeading: 'Classes in Truganina',
     localParagraphs: [
-      'Our Truganina classes are small groups of up to 10 students, with two one-hour classes a week. Every class is live and led by a qualified teacher who holds a Working with Children Check.',
+      'Our Truganina classes are small groups of up to 10 students, with two 1.5-hour classes a week. Every class is live and led by a qualified teacher who holds a Working with Children Check.',
       'Truganina borders Tarneit, Hoppers Crossing, Williams Landing and Derrimut, and shares postcode 3029 with Tarneit and Hoppers Crossing, so families in those suburbs are close by. We also teach in neighbouring Williams Landing.',
       'Westbourne Grammar School has a campus in Truganina. If your child is aiming for a scholarship there or at another private school, our parent guide explains how scholarship rounds work.',
     ],
@@ -225,7 +225,7 @@ export const CENTRES: readonly Centre[] = [
       'AJ Classes teaches small groups in Williams Landing, taking students from NAPLAN in Year 2 through the selective entry exam and its interviews to VCE. Join a class in person, or learn live online from home.',
     localHeading: 'Classes in Williams Landing',
     localParagraphs: [
-      'In Williams Landing we teach small groups of up to 10 students, twice a week for an hour. Our teachers are qualified, and each holds a current Working with Children Check.',
+      'In Williams Landing we teach small groups of up to 10 students, twice a week for 1.5 hours. Our teachers are qualified, and each holds a current Working with Children Check.',
       'Williams Landing (postcode 3027) borders Truganina, Point Cook, Hoppers Crossing and Laverton, and has its own railway station. Families in those suburbs can choose our Williams Landing classes or our Truganina classes just to the north.',
       'Suzanne Cory High School in Werribee is one of Victoria’s four selective entry high schools. Our selective entry programme prepares students for the exam, and our parent guide explains how the exam and places work.',
     ],
@@ -287,7 +287,7 @@ export const CENTRES: readonly Centre[] = [
       'In Craigieburn, our small groups prepare students for NAPLAN, ICAS, the selective entry exam and its interviews, and VCE, with Maths, Science and English tutoring from Year 5. Classes are in person in Craigieburn or live online.',
     localHeading: 'Classes in Craigieburn',
     localParagraphs: [
-      'Craigieburn is where we teach in Melbourne’s north. Classes are small groups of up to 10 students, two one-hour classes a week, each led by a qualified teacher with a Working with Children Check.',
+      'Craigieburn is where we teach in Melbourne’s north. Classes are small groups of up to 10 students, two 1.5-hour classes a week, each led by a qualified teacher with a Working with Children Check.',
       'Craigieburn (postcode 3064, City of Hume) is surrounded by Roxburgh Park, Greenvale, Mickleham, Wollert and Donnybrook. Students from those suburbs can join our Craigieburn classes, or learn online in the same small-group format.',
       'Getting ready for NAPLAN? Our plain-English guide for parents explains what the tests cover and how to prepare without stress, and our NAPLAN classes start in Year 2.',
     ],
