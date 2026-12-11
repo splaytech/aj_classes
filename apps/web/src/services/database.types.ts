@@ -684,6 +684,7 @@ export type Database = {
           status: string;
           stream: string | null;
           subject: string | null;
+          time_limit_minutes: number | null;
           title: string;
           updated_at: string;
           year_levels: number[];
@@ -703,6 +704,7 @@ export type Database = {
           status?: string;
           stream?: string | null;
           subject?: string | null;
+          time_limit_minutes?: number | null;
           title: string;
           updated_at?: string;
           year_levels?: number[];
@@ -721,6 +723,7 @@ export type Database = {
           status?: string;
           stream?: string | null;
           subject?: string | null;
+          time_limit_minutes?: number | null;
           title?: string;
           updated_at?: string;
           year_levels?: number[];
@@ -1132,6 +1135,7 @@ export type Database = {
           used_by_name: string;
         }[];
       };
+      mock_test_cover: { Args: { target: string }; Returns: Json };
       mock_test_open: { Args: { target: string }; Returns: Json };
       mock_test_results: {
         Args: { target: string };

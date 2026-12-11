@@ -79,9 +79,12 @@ export const takeMockTestSelectors = {
     page.getByRole('heading', { level: 2, name: `Question ${position} of ${total}` }),
   option: (page: Page, name: RegExp) => page.getByRole('radio', { name }),
   nextButton: (page: Page) => page.getByRole('button', { name: 'Next', exact: true }),
-  submitButton: (page: Page) => page.getByRole('button', { name: 'Submit', exact: true }),
+  // The bar's Submit; the last question's page has a second one at the bottom.
+  submitButton: (page: Page) => page.getByRole('button', { name: 'Submit', exact: true }).first(),
   confirmSubmitButton: (page: Page) =>
-    page.getByRole('dialog').getByRole('button', { name: 'Submit', exact: true }),
+    page
+      .getByRole('dialog', { name: 'Submit this mock test?' })
+      .getByRole('button', { name: 'Submit', exact: true }),
   score: (page: Page, score: number, total: number) => page.getByText(`${score} of ${total} marks`),
   filter: (page: Page, label: 'Stream' | 'Subject' | 'Year level') =>
     page.getByRole('region', { name: 'Filter mock tests' }).getByRole('combobox', { name: label }),

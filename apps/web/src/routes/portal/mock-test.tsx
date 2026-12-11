@@ -7,9 +7,8 @@
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { useState } from 'react';
-import { useLoaderData, useLocation, useRevalidator } from 'react-router';
+import { Link, useLoaderData, useLocation, useRevalidator } from 'react-router';
 import type { ClientLoaderFunctionArgs } from 'react-router';
 
 import {
@@ -17,20 +16,21 @@ import {
   MockCodeForm,
   MockLockedChip,
   MockTagLine,
+  MockTestCover,
   MockTakeStatusChip,
   MockTestResult,
   MockTestsErrorBoundary,
   MockTestTakeForm,
+  MockTour,
   NotFoundPanel,
   PageHeader,
-  SectionCard,
 } from '@/components/portal';
 import { MOCK_TAKE_PAGE, PORTAL_SEO, mockTestsPath } from '@/constants';
 import { mockTestAreaFromPath } from '@/lib/mock-tests';
 import { buildPortalMeta } from '@/lib/seo';
 import { usePortalAction } from '@/lib/use-portal-action';
-import { getMyMockTest, startMockTest } from '@/services';
-import type { MockTestView } from '@/services';
+import { getMockCover, getMyMockTest, startMockTest } from '@/services';
+import type { MockCover, MockTestView } from '@/services';
 
 export function meta() {
   return buildPortalMeta(PORTAL_SEO.mockTest);
@@ -38,7 +38,10 @@ export function meta() {
 
 // The layout refuses staff and signed-out visitors; the service sends no request for them (BUG-2).
 export async function clientLoader({ params }: ClientLoaderFunctionArgs) {
-  return getMyMockTest(params.testId ?? '');
+  const testId = params.testId ?? '';
+  const [loaded, cover] = await Promise.all([getMyMockTest(testId), getMockCover(testId)]);
+  // The cover only adds the timer and two figures: without it the test still works.
+  return loaded.ok ? { ...loaded, cover: cover.ok ? cover.data : null } : loaded;
 }
 
 export function ErrorBoundary() {
@@ -69,27 +72,47 @@ export default function MockTestPage() {
 
   return (
     <>
-      <PageHeader
-        title={test.title}
-        back={{ to: mockTestsPath(area), label: MOCK_TAKE_PAGE.back }}
-        meta={
-          <>
-            <MockTakeStatusChip status={test.status} />
-            {test.locked && <MockLockedChip />}
-            <MockTagLine tags={test.tags} />
-          </>
-        }
-      />
-      {test.status === 'not_started' && <Intro test={test} onStarted={showNewView} />}
+      {test.status === 'not_started' ? (
+        // The cover carries the title, so the page header would only repeat it.
+        <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap', alignItems: 'center', mb: 2 }}>
+          <Link to={mockTestsPath(area)}>{MOCK_TAKE_PAGE.back}</Link>
+          <MockTakeStatusChip status={test.status} />
+          {test.locked && <MockLockedChip />}
+          <MockTagLine tags={test.tags} />
+        </Stack>
+      ) : (
+        <PageHeader
+          title={test.title}
+          back={{ to: mockTestsPath(area), label: MOCK_TAKE_PAGE.back }}
+          meta={
+            <>
+              <MockTakeStatusChip status={test.status} />
+              {test.locked && <MockLockedChip />}
+              <MockTagLine tags={test.tags} />
+            </>
+          }
+        />
+      )}
+      {test.status === 'not_started' && (
+        <Intro test={test} cover={loaded.cover} onStarted={showNewView} />
+      )}
       {test.status === 'in_progress' && (
-        <MockTestTakeForm test={test} onSubmitted={showNewView} focusOnShow={focusNewView} />
+        <MockTestTakeForm
+          test={test}
+          secondsLeft={loaded.cover?.secondsLeft ?? null}
+          exitTo={mockTestsPath(area)}
+          onSubmitted={showNewView}
+          focusOnShow={focusNewView}
+        />
       )}
       {test.status === 'submitted' && <MockTestResult test={test} focusOnShow={focusNewView} />}
     </>
   );
 }
 
-function Intro({ test, onStarted }: { test: MockTestView; onStarted: () => void }) {
+type IntroProps = { test: MockTestView; cover: MockCover | null; onStarted: () => void };
+
+function Intro({ test, cover, onStarted }: IntroProps) {
   const action = usePortalAction();
   const revalidator = useRevalidator();
 
@@ -99,35 +122,21 @@ function Intro({ test, onStarted }: { test: MockTestView; onStarted: () => void 
 
   return (
     <Stack spacing={4}>
-      <SectionCard title={MOCK_TAKE_PAGE.instructionsHeading}>
-        <Stack spacing={2}>
-          {/* Plain text only: React escapes it; line breaks are kept. */}
-          <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-            {test.instructions || MOCK_TAKE_PAGE.noInstructions}
-          </Typography>
-          <Typography color="textSecondary">
-            {MOCK_TAKE_PAGE.questions(test.questionCount)}
-          </Typography>
-          <Typography color="textSecondary">
-            {MOCK_TAKE_PAGE.totalMarks(test.totalMarks)}
-          </Typography>
-          {test.passMark !== null && (
-            <Typography color="textSecondary">{MOCK_TAKE_PAGE.passMark(test.passMark)}</Typography>
-          )}
-        </Stack>
-      </SectionCard>
-      {test.locked ? (
-        <MockCodeForm testId={test.id} onUnlocked={() => void revalidator.revalidate()} />
-      ) : (
-        <>
-          {action.error && <Alert severity="error">{action.error}</Alert>}
-          <Stack direction="row">
-            <Button variant="contained" size="large" disabled={action.busy} onClick={start}>
-              {action.busy ? MOCK_TAKE_PAGE.starting : MOCK_TAKE_PAGE.start}
-            </Button>
-          </Stack>
-        </>
-      )}
+      <MockTestCover test={test} cover={cover}>
+        <MockTour />
+        {test.locked ? (
+          <MockCodeForm testId={test.id} onUnlocked={() => void revalidator.revalidate()} />
+        ) : (
+          <>
+            {action.error && <Alert severity="error">{action.error}</Alert>}
+            <Stack direction="row">
+              <Button variant="contained" size="large" disabled={action.busy} onClick={start}>
+                {action.busy ? MOCK_TAKE_PAGE.starting : MOCK_TAKE_PAGE.start}
+              </Button>
+            </Stack>
+          </>
+        )}
+      </MockTestCover>
     </Stack>
   );
 }

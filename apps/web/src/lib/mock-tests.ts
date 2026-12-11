@@ -30,7 +30,9 @@ import type {
 /** A released test with no closing time never closes; from its closing time on it is closed. */
 export type MockClosingState = 'never' | 'open' | 'closed';
 
-export type MockTestErrors = Partial<Record<'title' | 'instructions' | 'passMark', string>>;
+export type MockTestErrors = Partial<
+  Record<'title' | 'instructions' | 'passMark' | 'timeLimit', string>
+>;
 
 export type MockQuestionErrors = Partial<
   Record<'prompt' | 'options' | 'correctOption' | 'explanation' | 'marks', string>
@@ -43,6 +45,45 @@ export type MockQuestionErrors = Partial<
 export function wholeNumberFromText(text: string): number {
   const trimmed = text.trim();
   return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
+}
+
+/** Blank is fine (no timer); otherwise whole minutes in the database's range. */
+export function validateTimeLimitText(text: string): string | undefined {
+  const trimmed = text.trim();
+  if (trimmed === '') return undefined;
+  const value = wholeNumberFromText(trimmed);
+  const inRange = value >= MOCK_TEST_LIMITS.timeLimitMin && value <= MOCK_TEST_LIMITS.timeLimitMax;
+  return Number.isInteger(value) && inRange ? undefined : MOCK_VALIDATION.timeLimit;
+}
+
+/** "34:07", counting down. */
+export function clockText(totalSeconds: number): string {
+  const seconds = Math.max(0, totalSeconds);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+export type PromptBlock = { kind: 'text'; text: string } | { kind: 'cells'; rows: string[][] };
+
+/**
+ * Lines written as "| 4 | 9 | ? |" are boxes: one line is a number series, several are a table.
+ * Anything else stays plain text.
+ */
+export function promptBlocks(prompt: string): PromptBlock[] {
+  const blocks: PromptBlock[] = [];
+  for (const line of prompt.split('\n')) {
+    const row = /^\s*\|(.+)\|\s*$/.exec(line)?.[1];
+    const last = blocks.at(-1);
+    if (row !== undefined) {
+      const cells = row.split('|').map((cell) => cell.trim());
+      if (last?.kind === 'cells') last.rows.push(cells);
+      else blocks.push({ kind: 'cells', rows: [cells] });
+    } else if (last?.kind === 'text') {
+      last.text += `\n${line}`;
+    } else {
+      blocks.push({ kind: 'text', text: line });
+    }
+  }
+  return blocks;
 }
 
 /** A blank pass mark is fine (no pass mark); otherwise a whole number in the database's range. */
@@ -61,7 +102,10 @@ export function passMarkFromText(text: string): number | null {
 }
 
 export function validateMockTest(
-  input: Pick<MockTestInput, 'title' | 'instructions'> & { passMarkText: string },
+  input: Pick<MockTestInput, 'title' | 'instructions'> & {
+    passMarkText: string;
+    timeLimitText?: string;
+  },
 ): MockTestErrors {
   const errors: MockTestErrors = {};
   const title = input.title.trim();
@@ -73,6 +117,8 @@ export function validateMockTest(
   }
   const passMarkError = validatePassMarkText(input.passMarkText);
   if (passMarkError) errors.passMark = passMarkError;
+  const timeLimitError = validateTimeLimitText(input.timeLimitText ?? '');
+  if (timeLimitError) errors.timeLimit = timeLimitError;
   return errors;
 }
 

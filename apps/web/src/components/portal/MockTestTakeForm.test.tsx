@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
+import { MOCK_PAPER, MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
 import { saveMockAnswer, submitMockTest } from '@/services';
 import type { MockTestView } from '@/services';
 import { setupUser } from '@/test/user';
@@ -57,79 +57,91 @@ const TEST: MockTestView = {
   ],
 };
 
+function nextButton() {
+  return screen.getByRole('button', { name: MOCK_TAKE_PAGE.next });
+}
+
 function renderForm(test = TEST) {
   const onSubmitted = vi.fn();
   render(<MockTestTakeForm test={test} onSubmitted={onSubmitted} />);
   return onSubmitted;
 }
 
-function nextButton() {
-  return screen.getByRole('button', { name: MOCK_TAKE_PAGE.next });
-}
-
 beforeEach(() => {
+  localStorage.clear();
   vi.mocked(saveMockAnswer).mockReset();
   vi.mocked(submitMockTest).mockReset();
 });
 
-describe('MockTestTakeForm marks (AC 10, 12)', () => {
-  it('says "1 mark" or "N marks" under the question heading, and nothing about a score', async () => {
-    const user = setupUser();
-    const questions = [
-      { ...TEST.questions[0]!, marks: 1 },
-      { ...TEST.questions[1]!, marks: 3 },
-    ];
-    renderForm({ ...TEST, questions });
-
-    expect(screen.getByText('1 mark')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.next }));
-    expect(screen.getByText('3 marks')).toBeInTheDocument();
-    expect(screen.queryByText(/of \d+ marks/)).toBeNull();
-    expect(screen.queryByText(/Pass|Not yet/)).toBeNull();
-  });
-});
-
 describe('MockTestTakeForm', () => {
-  it('shows one question at a time, numbered by order, as a labelled radio group (AC 43)', async () => {
+  it('shows one question per page, numbered by order, as a labelled radio group', async () => {
     const user = setupUser();
     renderForm();
 
-    expect(screen.getByRole('heading', { name: MOCK_TAKE_PAGE.questionOf(1, 3) })).toBeVisible();
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(1);
     const group = screen.getByRole('radiogroup', { name: 'First?' });
     expect(within(group).getAllByRole('radio')).toHaveLength(2);
-    expect(screen.queryByText('Second?')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: MOCK_TAKE_PAGE.previous })).toBeDisabled();
+    expect(screen.queryByRole('timer')).toBeNull();
 
     await user.click(nextButton());
     // The second question has stored position 3, but it is the second on screen.
-    expect(screen.getByRole('heading', { name: MOCK_TAKE_PAGE.questionOf(2, 3) })).toBeVisible();
-  });
-
-  it('lets people move Next and Previous without answering (AC 29)', async () => {
-    const user = setupUser();
-    renderForm();
-
-    await user.click(nextButton());
-    await user.click(nextButton());
-    expect(screen.getByRole('radiogroup', { name: 'Third?' })).toBeVisible();
-    expect(nextButton()).toBeDisabled(); // nothing after the last question
+    expect(screen.getByRole('heading', { name: MOCK_TAKE_PAGE.questionOf(2, 3) })).toHaveFocus();
+    expect(screen.queryByText('First?')).toBeNull();
     await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.previous }));
-    expect(screen.getByRole('radiogroup', { name: 'Second?' })).toBeVisible();
+    expect(screen.getByRole('radiogroup', { name: 'First?' })).toBeVisible();
   });
 
-  it('keeps focus on a button when Next or Previous reaches an end (BUG-4)', async () => {
+  it('jumps to a question from the grid, which says which are answered', async () => {
     const user = setupUser();
     renderForm();
-    const previous = () => screen.getByRole('button', { name: MOCK_TAKE_PAGE.previous });
 
-    await user.click(nextButton());
-    await user.click(nextButton()); // the last question: Next is now disabled
-    expect(nextButton()).toBeDisabled();
-    expect(previous()).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: MOCK_PAPER.showGrid }));
+    expect(screen.getByRole('button', { name: MOCK_PAPER.jump(2, true) })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: MOCK_PAPER.jump(3, false) }));
 
-    await user.click(previous());
-    await user.click(previous()); // the first question: Previous is now disabled
-    expect(previous()).toBeDisabled();
-    expect(nextButton()).toHaveFocus();
+    expect(screen.getByRole('radiogroup', { name: 'Third?' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: MOCK_TAKE_PAGE.next })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: MOCK_PAPER.gridLabel })).toBeNull();
+  });
+
+  it('marks a question for review, shows it in the index and keeps it after a reload', async () => {
+    const user = setupUser();
+    const first = render(<MockTestTakeForm test={TEST} onSubmitted={vi.fn()} />);
+
+    await user.click(screen.getByRole('button', { name: MOCK_PAPER.mark }));
+    expect(screen.getByRole('button', { name: MOCK_PAPER.marked })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    first.unmount();
+    renderForm();
+
+    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
+    const dialog = await screen.findByRole('dialog', { name: MOCK_TAKE_PAGE.confirmSubmitTitle });
+    expect(within(dialog).getByText(MOCK_PAPER.legendReview(1))).toBeInTheDocument();
+    expect(within(dialog).getByText(MOCK_PAPER.legendPending(2))).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: MOCK_PAPER.jump(1, false, true) }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: MOCK_TAKE_PAGE.confirmSubmitTitle })).toBeNull(),
+    );
+  });
+
+  it('shows the time left', () => {
+    render(<MockTestTakeForm test={TEST} secondsLeft={125} onSubmitted={vi.fn()} />);
+    expect(screen.getByRole('timer')).toHaveTextContent('2:05');
+  });
+
+  it('submits the saved answers by itself when the time is up', async () => {
+    vi.mocked(submitMockTest).mockResolvedValue({
+      ok: true,
+      data: { score: 1, total: 3, percentage: 33, passed: null },
+    });
+    const onSubmitted = vi.fn();
+    render(<MockTestTakeForm test={TEST} secondsLeft={0} onSubmitted={onSubmitted} />);
+
+    await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
+    expect(submitMockTest).toHaveBeenCalledWith('t1');
   });
 
   it('wraps a long unbroken option and prompt so they cannot widen the page (BUG-5)', () => {
@@ -139,9 +151,7 @@ describe('MockTestTakeForm', () => {
       questions: [{ ...TEST.questions[0]!, prompt: long, options: [long, 'No'] }],
     });
 
-    expect(screen.getByText(long, { selector: 'legend' })).toHaveStyle({
-      overflowWrap: 'anywhere',
-    });
+    expect(screen.getByText(long, { selector: 'div' })).toHaveStyle({ overflowWrap: 'anywhere' });
     expect(screen.getByText(long, { selector: 'span' })).toHaveStyle({ overflowWrap: 'anywhere' });
   });
 
@@ -208,7 +218,9 @@ describe('MockTestTakeForm', () => {
     expect(screen.getByRole('radio', { name: /Yes/ })).toBeChecked();
     expect(screen.getByText(MOCK_TAKE_PAGE.answered(1, 2))).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
+    await user.click(
+      screen.getAllByRole('button', { name: MOCK_TAKE_PAGE.submit })[0] as HTMLElement,
+    );
     const dialog = await screen.findByRole('dialog', { name: MOCK_TAKE_PAGE.confirmSubmitTitle });
     expect(dialog).toHaveTextContent(MOCK_TAKE_PAGE.confirmSubmitText(1));
   });
@@ -227,7 +239,9 @@ describe('MockTestTakeForm', () => {
     const user = setupUser();
     renderForm();
 
-    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
+    await user.click(
+      screen.getAllByRole('button', { name: MOCK_TAKE_PAGE.submit })[0] as HTMLElement,
+    );
 
     const dialog = await screen.findByRole('dialog', { name: MOCK_TAKE_PAGE.confirmSubmitTitle });
     expect(dialog).toHaveTextContent(MOCK_TAKE_PAGE.confirmSubmitText(2));
@@ -243,8 +257,10 @@ describe('MockTestTakeForm', () => {
     const user = setupUser();
     const onSubmitted = renderForm();
 
-    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
-    const dialog = await screen.findByRole('dialog');
+    await user.click(
+      screen.getAllByRole('button', { name: MOCK_TAKE_PAGE.submit })[0] as HTMLElement,
+    );
+    const dialog = await screen.findByRole('dialog', { name: MOCK_TAKE_PAGE.confirmSubmitTitle });
     await user.click(within(dialog).getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
 
     await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
@@ -256,8 +272,10 @@ describe('MockTestTakeForm', () => {
     const user = setupUser();
     const onSubmitted = renderForm();
 
-    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
-    const dialog = await screen.findByRole('dialog');
+    await user.click(
+      screen.getAllByRole('button', { name: MOCK_TAKE_PAGE.submit })[0] as HTMLElement,
+    );
+    const dialog = await screen.findByRole('dialog', { name: MOCK_TAKE_PAGE.confirmSubmitTitle });
     await user.click(within(dialog).getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
 
     expect(await screen.findByText(PORTAL_ERRORS.mockNotStarted)).toBeInTheDocument();
@@ -276,10 +294,14 @@ describe('MockTestTakeForm, nothing answered (L-6, docs/delivery/2026-12-03-mock
     const user = setupUser();
     renderForm(BLANK);
 
-    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
+    await user.click(
+      screen.getAllByRole('button', { name: MOCK_TAKE_PAGE.submit })[0] as HTMLElement,
+    );
 
     expect(await screen.findByText(PORTAL_ERRORS.mockNoAnswers)).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('dialog', { name: MOCK_TAKE_PAGE.confirmSubmitTitle }),
+    ).not.toBeInTheDocument();
     expect(submitMockTest).not.toHaveBeenCalled();
   });
 
@@ -288,11 +310,17 @@ describe('MockTestTakeForm, nothing answered (L-6, docs/delivery/2026-12-03-mock
     const user = setupUser();
     renderForm(BLANK);
 
-    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
+    await user.click(
+      screen.getAllByRole('button', { name: MOCK_TAKE_PAGE.submit })[0] as HTMLElement,
+    );
     await user.click(screen.getAllByRole('radio')[0] as HTMLElement);
 
     expect(screen.queryByText(PORTAL_ERRORS.mockNoAnswers)).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.click(
+      screen.getAllByRole('button', { name: MOCK_TAKE_PAGE.submit })[0] as HTMLElement,
+    );
+    expect(
+      await screen.findByRole('dialog', { name: MOCK_TAKE_PAGE.confirmSubmitTitle }),
+    ).toBeInTheDocument();
   });
 });
