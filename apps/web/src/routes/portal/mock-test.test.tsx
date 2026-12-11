@@ -21,6 +21,7 @@ import { setupUser } from '@/test/user';
 import MockTestPage, * as mockTestRoute from './mock-test';
 
 vi.mock('@/services', () => ({
+  getMockCover: vi.fn(),
   redeemMockCode: vi.fn(),
   startMockTest: vi.fn(),
   saveMockAnswer: vi.fn(),
@@ -166,11 +167,12 @@ describe('mock test page, not started', () => {
     await waitFor(() => expect(heading).toHaveFocus());
   });
 
-  it('does not move focus when the page first opens in progress (skip link first)', async () => {
+  it('keeps focus in the full screen test when the page first opens in progress', async () => {
     renderTest([{ ok: true, data: IN_PROGRESS }]);
 
     await screen.findByRole('radiogroup', { name: 'First?' });
-    expect(document.body).toHaveFocus();
+    // The test is its own full screen: focus stays inside it, not on a particular control.
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
   });
 
   it('moves focus to the result heading after a confirmed Submit (BUG-4)', async () => {
@@ -184,8 +186,10 @@ describe('mock test page, not started', () => {
       { ok: true, data: SUBMITTED },
     ]);
 
-    await user.click(await screen.findByRole('button', { name: MOCK_TAKE_PAGE.submit }));
-    const dialog = await screen.findByRole('dialog');
+    await user.click(
+      (await screen.findAllByRole('button', { name: MOCK_TAKE_PAGE.submit }))[0] as HTMLElement,
+    );
+    const dialog = await screen.findByRole('dialog', { name: MOCK_TAKE_PAGE.confirmSubmitTitle });
     await user.click(within(dialog).getByRole('button', { name: MOCK_TAKE_PAGE.submit }));
 
     const heading = await screen.findByRole('heading', { name: MOCK_RESULT.heading });

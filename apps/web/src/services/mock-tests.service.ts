@@ -29,6 +29,7 @@ import { getSupabase } from './supabase.client';
 import type {
   ErrorKey,
   MockCode,
+  MockCover,
   MockQuestionInput,
   MockResult,
   MockTags,
@@ -94,7 +95,7 @@ export async function getMockTestForEdit(testId: string): Promise<Result<MockTes
     const test = await supabase
       .from('mock_tests')
       .select(
-        'id, title, instructions, status, closes_at, pass_mark, needs_code, subject, stream, year_levels, any_year',
+        'id, title, instructions, status, closes_at, pass_mark, time_limit_minutes, needs_code, subject, stream, year_levels, any_year',
       )
       .eq('id', testId)
       .maybeSingle();
@@ -116,6 +117,7 @@ export async function getMockTestForEdit(testId: string): Promise<Result<MockTes
       status: test.data.status as MockTestStatus,
       closesAt: test.data.closes_at,
       passMark: test.data.pass_mark,
+      timeLimitMinutes: test.data.time_limit_minutes,
       tags: toMockTags(test.data),
       needsCode: test.data.needs_code,
       questions: await withFigureUrls(
@@ -135,6 +137,7 @@ export async function createMockTest(input: MockTestInput): Promise<Result<{ id:
         title: input.title.trim(),
         instructions: input.instructions.trim(),
         pass_mark: input.passMark,
+        time_limit_minutes: input.timeLimitMinutes,
         needs_code: input.needsCode,
         ...toMockTagColumns(input.tags),
       })
@@ -154,6 +157,7 @@ export async function updateMockTest(testId: string, input: MockTestInput): Prom
         title: input.title.trim(),
         instructions: input.instructions.trim(),
         pass_mark: input.passMark,
+        time_limit_minutes: input.timeLimitMinutes,
         needs_code: input.needsCode,
         ...toMockTagColumns(input.tags),
       })
@@ -426,6 +430,27 @@ export async function getMyMockTest(testId: string): Promise<Result<MockTestView
     if (error) return fail(toErrorKey(error));
     const view = toMockTestView(data as unknown as MockOpenJson);
     return succeed({ ...view, questions: await withFigureUrls(supabase, view.questions) });
+  });
+}
+
+export async function getMockCover(testId: string): Promise<Result<MockCover>> {
+  return attempt(async () => {
+    const supabase = await getTakerClient();
+    if (!supabase) return fail('notAllowed'); // the layout shows the refusal; no request goes out
+    const { data, error } = await supabase.rpc('mock_test_cover', { target: testId });
+    if (error) return fail(toErrorKey(error));
+    const cover = data as {
+      time_limit_minutes: number | null;
+      seconds_left: number | null;
+      figure_questions: number;
+      option_count: number | null;
+    };
+    return succeed({
+      timeLimitMinutes: cover.time_limit_minutes,
+      secondsLeft: cover.seconds_left,
+      figureQuestions: cover.figure_questions,
+      optionCount: cover.option_count,
+    });
   });
 }
 

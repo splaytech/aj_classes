@@ -1,52 +1,54 @@
-// Taking a mock test (design §4.4): one question per screen, the options as a labelled radio
-// group, Previous and Next that never wait for an answer, autosave as each option is chosen, and
-// Submit with a confirmation that counts the questions left blank. Submit needs at least one answer
-// (L-6, docs/delivery/2026-12-03-mock-test-codes): the database refuses a blank submit, and this
-// form says so before asking. Nothing here ever holds an answer key: the data has none until the
-// person has submitted.
+// Taking a mock test on its own full screen: one question per page, a top bar with the countdown,
+// the answered count and a grid to jump to any question, and Previous and Next at the bottom.
+// Autosave as each option is chosen; Submit confirms and counts the blanks, and needs at least one
+// answer (L-6, docs/delivery/2026-12-03-mock-test-codes). When the time runs out the saved answers
+// are submitted. Nothing here ever holds an answer key: the data has none until after submit.
 
-import CheckIcon from '@mui/icons-material/Check';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import FormLabel from '@mui/material/FormLabel';
-import Paper from '@mui/material/Paper';
-import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
-import Stack from '@mui/material/Stack';
+import Dialog from '@mui/material/Dialog';
+import LinearProgress from '@mui/material/LinearProgress';
 import Typography from '@mui/material/Typography';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { Ref } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { MOCK_FIGURE, MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
+import { Link } from 'react-router';
+
+import { MOCK_PAPER, MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
 import { unansweredCount } from '@/lib/mock-tests';
-import { optionLetter } from '@/lib/questions';
 import { useAnswerAutosave } from '@/lib/use-answer-autosave';
-import type { SaveState } from '@/lib/use-answer-autosave';
+import { useCountdown } from '@/lib/use-countdown';
+import { useReviewMarks } from '@/lib/use-review-marks';
 import { usePortalAction } from '@/lib/use-portal-action';
 import { saveMockAnswer, submitMockTest } from '@/services';
 import type { AnswerChange, MockTakeQuestion, MockTestView, Result } from '@/services';
 
-import { ConfirmDialog } from './ConfirmDialog';
-import { MockFigure } from './MockFigure';
+import { MockPaperBar } from './MockPaperBar';
+import { MockQuestionCard } from './MockQuestionCard';
+import { MockQuestionIndex } from './MockQuestionIndex';
+import { MockSubmitDialog } from './MockSubmitDialog';
 
 // Only a chosen option is ever saved; a written answer does not exist in a mock test.
 const NOT_AN_OPTION: Result = { ok: false, error: 'invalidInput' };
 
 type MockTestTakeFormProps = {
   test: MockTestView;
+  /** Seconds left when the page loaded; null when the test has no time limit. */
+  secondsLeft?: number | null;
   /** Called once the submit worked, so the page can load the result. */
   onSubmitted: () => void;
-  /** Move focus to the question heading when the form appears (right after Start). */
+  /** Move focus to the question when the form appears (right after Start). */
   focusOnShow?: boolean;
+  /** Where Exit goes; answers are already saved. */
+  exitTo?: string;
 };
 
 export function MockTestTakeForm({
   test,
+  secondsLeft = null,
   onSubmitted,
   focusOnShow = false,
+  exitTo,
 }: MockTestTakeFormProps) {
   const [answers, setAnswers] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(test.questions.map((question) => [question.id, question.selectedOption])),
@@ -56,25 +58,22 @@ export function MockTestTakeForm({
   const [saved, setSaved] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(test.questions.map((question) => [question.id, question.selectedOption])),
   );
-  const [index, setIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [needsAnswer, setNeedsAnswer] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
+  const { marks, toggleMark } = useReviewMarks(test.id);
   const submitAction = usePortalAction();
-  const questionHeadingRef = useRef<HTMLHeadingElement>(null);
-  const previousRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  // Reaching the first or last question disables the button just pressed; focus goes to the other
-  // one once it is enabled (after the render), so it never falls to the page body.
-  const focusAfterMove = useRef<'previous' | 'next' | null>(null);
+  const [index, setIndex] = useState(0);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // Focus follows a move to another question, so a screen reader hears where it is.
+  const focusQuestion = useRef(false);
+  const timeLeft = useCountdown(secondsLeft);
+  const timeUp = timeLeft === 0;
+  const autoSubmitted = useRef(false);
 
   useEffect(() => {
-    if (focusOnShow) questionHeadingRef.current?.focus();
-  }, [focusOnShow]);
-
-  useEffect(() => {
-    const target = focusAfterMove.current === 'previous' ? previousRef : nextRef;
-    if (focusAfterMove.current) target.current?.focus();
-    focusAfterMove.current = null;
+    if (focusQuestion.current) headingRef.current?.focus();
+    focusQuestion.current = false;
   }, [index]);
 
   const save = useCallback(
@@ -91,17 +90,36 @@ export function MockTestTakeForm({
 
   const total = test.questions.length;
   const unanswered = unansweredCount(test.questions, saved);
+  const anySaved = unanswered < total;
   const question = test.questions[index] as MockTakeQuestion;
+  const last = index === total - 1;
 
-  function chooseOption(option: number) {
+  // Runs once, when the time is up: the ref stops a second submit.
+  useEffect(() => {
+    if (!timeUp || !anySaved || autoSubmitted.current) return;
+    autoSubmitted.current = true;
+    setConfirming(false);
+    void submit();
+    // Not on every `submit` change: only the time running out may trigger it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeUp, anySaved]);
+
+  function chooseOption(questionId: string, option: number) {
     setNeedsAnswer(false);
-    setAnswers((current) => ({ ...current, [question.id]: option }));
-    autosave.saveOption(question.id, option);
+    setAnswers((current) => ({ ...current, [questionId]: option }));
+    autosave.saveOption(questionId, option);
   }
 
+  const entries = test.questions.map(({ id }) => ({
+    id,
+    answered: saved[id] != null,
+    marked: marks.has(id),
+  }));
+
   function goTo(newIndex: number) {
-    if (newIndex === 0) focusAfterMove.current = 'next';
-    if (newIndex === test.questions.length - 1) focusAfterMove.current = 'previous';
+    setShowGrid(false);
+    setConfirming(false);
+    focusQuestion.current = true;
     setIndex(newIndex);
   }
 
@@ -121,203 +139,168 @@ export function MockTestTakeForm({
   }
 
   return (
-    <Stack spacing={3}>
-      <Typography variant="body2" sx={{ fontWeight: 700 }} role="status">
-        {MOCK_TAKE_PAGE.answered(total - unanswered, total)}
-      </Typography>
-
-      {autosave.lastError && (
-        <Alert severity="error">
-          {autosave.lastError === 'network'
-            ? MOCK_TAKE_PAGE.saveFailed
-            : PORTAL_ERRORS[autosave.lastError]}
-        </Alert>
-      )}
-
-      <TakeQuestion
-        key={question.id}
-        number={index + 1}
-        total={total}
-        question={question}
-        selected={answers[question.id] ?? null}
-        saveState={autosave.states[question.id]}
-        onOption={chooseOption}
-        headingRef={questionHeadingRef}
-      />
-
-      <Stack direction="row" spacing={2}>
-        <Button
-          ref={previousRef}
-          variant="outlined"
-          disabled={index === 0}
-          onClick={() => goTo(index - 1)}
+    <Dialog
+      fullScreen
+      open
+      aria-label={test.title}
+      // After Start the question takes focus; otherwise the dialog itself does.
+      slotProps={{
+        transition: {
+          onEntered: () => {
+            if (focusOnShow) headingRef.current?.focus();
+          },
+        },
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          bgcolor: 'var(--color-bg-subtle)',
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 2,
+            px: 2,
+            py: 1,
+            bgcolor: 'var(--color-bg-inverse)',
+            color: 'var(--color-text-inverse)',
+          }}
         >
-          {MOCK_TAKE_PAGE.previous}
-        </Button>
-        <Button
-          ref={nextRef}
-          variant="outlined"
-          disabled={index === total - 1}
-          onClick={() => goTo(index + 1)}
-        >
-          {MOCK_TAKE_PAGE.next}
-        </Button>
-      </Stack>
+          <Typography sx={{ fontWeight: 700, minWidth: 0, overflowWrap: 'anywhere' }}>
+            {test.title}
+          </Typography>
+          {exitTo && (
+            <Button component={Link} to={exitTo} title={MOCK_PAPER.exitHint} color="inherit">
+              {MOCK_PAPER.exit}
+            </Button>
+          )}
+        </Box>
+        <Box sx={{ width: '100%', maxWidth: 900, mx: 'auto', px: 1.5, pt: 1.5 }}>
+          <MockPaperBar
+            timeLeft={timeLeft}
+            answered={total - unanswered}
+            total={total}
+            gridOpen={showGrid}
+            onToggleGrid={() => setShowGrid((open) => !open)}
+            submitting={submitAction.busy}
+            onSubmit={askToSubmit}
+          >
+            {showGrid && (
+              <Box sx={{ mt: 1.5 }}>
+                <MockQuestionIndex entries={entries} onJump={goTo} />
+              </Box>
+            )}
+          </MockPaperBar>
+          <LinearProgress
+            variant="determinate"
+            value={total ? ((total - unanswered) / total) * 100 : 0}
+            aria-label={MOCK_PAPER.progress}
+            sx={{ mt: 1, height: 6, borderRadius: 3 }}
+          />
+        </Box>
 
-      {needsAnswer && <Alert severity="error">{PORTAL_ERRORS.mockNoAnswers}</Alert>}
-      {submitAction.error && <Alert severity="error">{submitAction.error}</Alert>}
-      <Box>
-        <Button variant="contained" size="large" disabled={submitAction.busy} onClick={askToSubmit}>
-          {submitAction.busy ? MOCK_TAKE_PAGE.submitting : MOCK_TAKE_PAGE.submit}
-        </Button>
+        {/* Keyed by question, so each one opens at its top. */}
+        <Box key={question.id} sx={{ flexGrow: 1, overflowY: 'auto', px: 1.5, py: 2 }}>
+          <Box sx={{ maxWidth: 876, mx: 'auto', display: 'grid', gap: 2 }}>
+            <Box aria-live="polite">
+              {timeLeft !== null && MOCK_PAPER.warnings[timeLeft] && (
+                <Alert severity="warning">{MOCK_PAPER.warnings[timeLeft]}</Alert>
+              )}
+            </Box>
+            {timeUp && (
+              <Alert severity="warning">
+                {anySaved ? MOCK_PAPER.timeUpSubmitting : MOCK_PAPER.timeUpNothing}
+              </Alert>
+            )}
+            {autosave.lastError && (
+              <Alert severity="error">
+                {autosave.lastError === 'network'
+                  ? MOCK_TAKE_PAGE.saveFailed
+                  : PORTAL_ERRORS[autosave.lastError]}
+              </Alert>
+            )}
+            {needsAnswer && <Alert severity="error">{PORTAL_ERRORS.mockNoAnswers}</Alert>}
+            {submitAction.error && <Alert severity="error">{submitAction.error}</Alert>}
+            <MockQuestionCard
+              headingRef={headingRef}
+              number={index + 1}
+              total={total}
+              question={question}
+              selected={answers[question.id] ?? null}
+              saveState={autosave.states[question.id]}
+              disabled={timeUp}
+              marked={marks.has(question.id)}
+              onToggleMark={() => toggleMark(question.id)}
+              onOption={(option) => chooseOption(question.id, option)}
+            />
+            {last && (
+              <Typography sx={{ textAlign: 'center' }} color="textSecondary">
+                {MOCK_PAPER.endOfTest}
+              </Typography>
+            )}
+          </Box>
+        </Box>
+
+        <Box
+          sx={{
+            borderTop: '3px solid var(--color-secondary)',
+            bgcolor: 'background.paper',
+            p: 1.5,
+          }}
+        >
+          <Box
+            sx={{
+              maxWidth: 876,
+              mx: 'auto',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 2,
+            }}
+          >
+            <Button
+              variant="outlined"
+              size="large"
+              disabled={index === 0}
+              onClick={() => goTo(index - 1)}
+            >
+              {MOCK_TAKE_PAGE.previous}
+            </Button>
+            <Typography sx={{ fontWeight: 700 }}>
+              {MOCK_TAKE_PAGE.questionOf(index + 1, total)}
+            </Typography>
+            {last ? (
+              <Button
+                variant="contained"
+                size="large"
+                disabled={submitAction.busy}
+                onClick={askToSubmit}
+              >
+                {submitAction.busy ? MOCK_TAKE_PAGE.submitting : MOCK_TAKE_PAGE.submit}
+              </Button>
+            ) : (
+              <Button variant="contained" size="large" onClick={() => goTo(index + 1)}>
+                {MOCK_TAKE_PAGE.next}
+              </Button>
+            )}
+          </Box>
+        </Box>
       </Box>
 
-      <ConfirmDialog
+      <MockSubmitDialog
         open={confirming}
-        title={MOCK_TAKE_PAGE.confirmSubmitTitle}
-        text={MOCK_TAKE_PAGE.confirmSubmitText(unanswered)}
-        confirmLabel={MOCK_TAKE_PAGE.submit}
+        entries={entries}
         busy={submitAction.busy}
+        onJump={goTo}
         onConfirm={submit}
         onClose={() => setConfirming(false)}
       />
-    </Stack>
-  );
-}
-
-type TakeQuestionProps = {
-  number: number;
-  total: number;
-  question: MockTakeQuestion;
-  selected: number | null;
-  saveState: SaveState | undefined;
-  onOption: (option: number) => void;
-  headingRef: Ref<HTMLHeadingElement>;
-};
-
-function TakeQuestion({
-  number,
-  total,
-  question,
-  selected,
-  saveState,
-  onOption,
-  headingRef,
-}: TakeQuestionProps) {
-  const headingId = useId();
-  const legendId = useId();
-
-  return (
-    <Paper
-      variant="outlined"
-      component="section"
-      aria-labelledby={headingId}
-      sx={{ p: { xs: 3, sm: 4 } }}
-    >
-      <Stack spacing={3}>
-        <Stack
-          direction="row"
-          spacing={2}
-          sx={{ justifyContent: 'space-between', alignItems: 'center' }}
-        >
-          <Typography
-            id={headingId}
-            ref={headingRef}
-            tabIndex={-1}
-            component="h2"
-            sx={{ fontWeight: 700 }}
-          >
-            {MOCK_TAKE_PAGE.questionOf(number, total)}
-          </Typography>
-          <SaveStatus state={saveState} />
-        </Stack>
-        <Typography variant="body2" color="textSecondary">
-          {MOCK_TAKE_PAGE.marks(question.marks)}
-        </Typography>
-
-        <FormControl component="fieldset">
-          {/* Plain text only: React escapes it; line breaks are kept. */}
-          <FormLabel
-            component="legend"
-            id={legendId}
-            sx={{
-              whiteSpace: 'pre-line',
-              overflowWrap: 'anywhere',
-              fontSize: '1.125rem',
-              color: 'text.primary',
-              mb: 2,
-            }}
-          >
-            {question.prompt}
-          </FormLabel>
-          {question.figure && (
-            <Box sx={{ mb: 2 }}>
-              <MockFigure url={question.figure.url} alt={MOCK_FIGURE.alt(number)} />
-            </Box>
-          )}
-          <RadioGroup
-            aria-labelledby={legendId}
-            value={selected === null ? '' : String(selected)}
-            onChange={(event) => onOption(Number(event.target.value))}
-          >
-            <Stack spacing={1.5}>
-              {question.options.map((option, optionIndex) => {
-                const chosen = selected === optionIndex;
-                return (
-                  <FormControlLabel
-                    key={optionLetter(optionIndex)}
-                    value={String(optionIndex)}
-                    control={<Radio />}
-                    label={
-                      <Stack direction="row" spacing={1} sx={{ minWidth: 0 }}>
-                        <Typography component="span" sx={{ fontWeight: 700 }}>
-                          {optionLetter(optionIndex)}
-                        </Typography>
-                        <Typography component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                          {option}
-                        </Typography>
-                      </Stack>
-                    }
-                    sx={{
-                      m: 0,
-                      px: 2,
-                      py: 1,
-                      minHeight: 48,
-                      border: 1,
-                      borderRadius: 2,
-                      borderColor: chosen ? 'primary.main' : 'divider',
-                      bgcolor: chosen ? 'action.selected' : 'transparent',
-                    }}
-                  />
-                );
-              })}
-            </Stack>
-          </RadioGroup>
-        </FormControl>
-      </Stack>
-    </Paper>
-  );
-}
-
-/** "Saving…" while a save is on its way, then "Saved" (announced politely to screen readers). */
-function SaveStatus({ state }: { state: SaveState | undefined }) {
-  if (!state) return null;
-  if (state === 'error') {
-    return (
-      <Typography variant="caption" color="error" role="status">
-        {MOCK_TAKE_PAGE.notSaved}
-      </Typography>
-    );
-  }
-  return (
-    <Typography
-      variant="caption"
-      color="textSecondary"
-      role="status"
-      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
-    >
-      {state === 'saved' && <CheckIcon fontSize="inherit" />}
-      {state === 'saving' ? MOCK_TAKE_PAGE.saving : MOCK_TAKE_PAGE.saved}
-    </Typography>
+    </Dialog>
   );
 }

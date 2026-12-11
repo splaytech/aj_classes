@@ -15,6 +15,7 @@ import { optionLetter } from '@/lib/questions';
 import type { MockTakeQuestion, MockTestView } from '@/services';
 
 import { MockFigure } from './MockFigure';
+import { MockPrompt } from './MockPrompt';
 import { SectionCard } from './Panels';
 import { MockPassChip } from './MockTestStatusChips';
 
@@ -113,10 +114,7 @@ function ResultQuestion({ number, question, answersHeld }: ResultQuestionProps) 
         <Typography component="h3" sx={{ fontWeight: 700 }}>
           {MOCK_RESULT.question(number)}
         </Typography>
-        {/* Plain text only: React escapes it; line breaks are kept. */}
-        <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-          {question.prompt}
-        </Typography>
+        <MockPrompt text={question.prompt} />
         {question.figure && <MockFigure url={question.figure.url} alt={MOCK_FIGURE.alt(number)} />}
         {typeof question.marksEarned === 'number' && (
           <Typography variant="body2" color="textSecondary">

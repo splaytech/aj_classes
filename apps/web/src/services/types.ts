@@ -595,6 +595,8 @@ export type MockTestInput = {
   instructions: string;
   /** A whole percentage from 1 to 100; null means no pass mark. */
   passMark: number | null;
+  /** Whole minutes from 1 to 240; null means no timer. */
+  timeLimitMinutes: number | null;
   tags: MockTags;
   /** Takers need a code to start it. Frozen once released. */
   needsCode: boolean;
@@ -636,6 +638,7 @@ export type MockTestDraftView = {
   status: MockTestStatus;
   closesAt: string | null;
   passMark: number | null;
+  timeLimitMinutes: number | null;
   tags: MockTags;
   needsCode: boolean;
   questions: MockAdminQuestion[];
@@ -676,6 +679,15 @@ export type MockTakeQuestion = {
   /** Only once submitted and no longer held. */
   marksEarned?: number;
   figure?: MockFigureRef;
+};
+
+/** What the cover page and the countdown need (mock_test_cover). */
+export type MockCover = {
+  timeLimitMinutes: number | null;
+  /** Null before Start, after Submit, or with no time limit. */
+  secondsLeft: number | null;
+  figureQuestions: number;
+  optionCount: number | null;
 };
 
 export type MockTestView = {

@@ -41,6 +41,7 @@
   --color-focus-inverse: #93c5fd;
   --color-error: #b91c1c;
   --color-success: #15803d;
+  --color-review: #f59e0b; /* amber: a mock test question marked for review, navy text on it */
   --color-warning: #b45309; /* amber: "due soon", "invite expired" (5:1 on white, WCAG AA) */
 
   /* Soft tints mixed from the colours above (ui-polish.md §2). Repeated in the dark block,

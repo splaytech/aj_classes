@@ -112,7 +112,7 @@ export const FEES = {
     {
       year: 8,
       options: [
-        excellence(42, 840, 'Academic Excellence (and Terms 3 and 4)'),
+        excellence(42, 840),
         selective(
           45,
           900,
@@ -124,10 +124,7 @@ export const FEES = {
     },
     {
       year: 9,
-      options: [
-        excellence(45, 900, 'Academic Excellence (and Terms 3 and 4)'),
-        selective(47, 940, 'Selective Entry preparation', TEST_PREP),
-      ],
+      options: [excellence(45, 900), selective(47, 940, 'Selective Entry preparation', TEST_PREP)],
       science: { perClass: 48, total: 480 },
     },
     {

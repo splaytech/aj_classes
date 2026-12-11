@@ -9,7 +9,7 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
-import { MOCK_SCORING, MOCK_TEST_DIALOG, MOCK_TEST_LIMITS } from '@/constants';
+import { MOCK_PAPER, MOCK_SCORING, MOCK_TEST_DIALOG, MOCK_TEST_LIMITS } from '@/constants';
 import {
   EMPTY_MOCK_TAGS,
   hasMockErrors,
@@ -33,6 +33,7 @@ type MockTestDialogProps = {
     instructions: string;
     tags: MockTags;
     passMark: number | null;
+    timeLimitMinutes: number | null;
     needsCode: boolean;
   } | null;
   /** The id of the mock test that was created or changed. */
@@ -44,13 +45,14 @@ export function MockTestDialog({ open, existing, onSaved, onClose }: MockTestDia
   const [title, setTitle] = useState(existing?.title ?? '');
   const [instructions, setInstructions] = useState(existing?.instructions ?? '');
   const [passMarkText, setPassMarkText] = useState(existing?.passMark?.toString() ?? '');
+  const [timeLimitText, setTimeLimitText] = useState(existing?.timeLimitMinutes?.toString() ?? '');
   const [tags, setTags] = useState<MockTags>(existing?.tags ?? EMPTY_MOCK_TAGS);
   const [needsCode, setNeedsCode] = useState(existing?.needsCode ?? true);
   const [errors, setErrors] = useState<MockTestErrors>({});
   const action = usePortalAction();
 
   async function handleSubmit() {
-    const found = validateMockTest({ title, instructions, passMarkText });
+    const found = validateMockTest({ title, instructions, passMarkText, timeLimitText });
     setErrors(found);
     if (hasMockErrors(found)) return;
     const input = {
@@ -58,6 +60,8 @@ export function MockTestDialog({ open, existing, onSaved, onClose }: MockTestDia
       instructions,
       tags,
       passMark: passMarkFromText(passMarkText),
+      // Blank or a checked whole number, read the same way as the pass mark.
+      timeLimitMinutes: passMarkFromText(timeLimitText),
       needsCode,
     };
 
@@ -119,6 +123,22 @@ export function MockTestDialog({ open, existing, onSaved, onClose }: MockTestDia
           },
         }}
         sx={{ maxWidth: 240 }}
+      />
+      <TextField
+        label={MOCK_PAPER.timeLimitLabel}
+        type="number"
+        value={timeLimitText}
+        onChange={(event) => setTimeLimitText(event.target.value)}
+        error={Boolean(errors.timeLimit)}
+        helperText={errors.timeLimit || MOCK_PAPER.timeLimitHint}
+        slotProps={{
+          htmlInput: {
+            min: MOCK_TEST_LIMITS.timeLimitMin,
+            max: MOCK_TEST_LIMITS.timeLimitMax,
+            step: 1,
+          },
+        }}
+        sx={{ maxWidth: 320 }}
       />
       <MockTagFields value={tags} errors={{}} canClear disabled={action.busy} onChange={setTags} />
       <Box>

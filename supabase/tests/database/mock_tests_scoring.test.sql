@@ -195,13 +195,13 @@ reset role;
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_tests'
              and privilege_type = 'UPDATE'),
-  array['any_year','instructions','needs_code','pass_mark','stream','subject','title','year_levels'],
-  'case 1 (AC 7): authenticated may update on mock_tests exactly the old columns plus pass_mark (and needs_code, 20261204100000)');
+  array['any_year','instructions','needs_code','pass_mark','stream','subject','time_limit_minutes','title','year_levels'],
+  'case 1 (AC 7): authenticated may update on mock_tests exactly the old columns plus pass_mark (needs_code 20261204100000, time limit 20261212100000)');
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_tests'
              and privilege_type = 'INSERT'),
-  array['any_year','instructions','needs_code','pass_mark','stream','subject','title','year_levels'],
-  'case 1 (AC 7): authenticated may insert on mock_tests exactly the old columns plus pass_mark (and needs_code, 20261204100000)');
+  array['any_year','instructions','needs_code','pass_mark','stream','subject','time_limit_minutes','title','year_levels'],
+  'case 1 (AC 7): authenticated may insert on mock_tests exactly the old columns plus pass_mark (needs_code 20261204100000, time limit 20261212100000)');
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_test_questions'
              and privilege_type = 'UPDATE'),

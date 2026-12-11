@@ -152,6 +152,7 @@ const ERROR_KEYS_BY_OWN_KEY: Record<string, ErrorKey> = {
   // Mock test codes (20261204100000)
   mock_locked: 'mockLocked',
   mock_no_answers: 'mockNoAnswers',
+  mock_time_up: 'mockTimeUp',
   mock_no_code_needed: 'mockNoCodeNeeded',
   mock_closed: 'mockClosed',
   mock_code_used: 'mockCodeUsed',
