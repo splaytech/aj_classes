@@ -22,6 +22,7 @@ const TEST: MockTestView = {
   tags: { subject: 'maths', stream: 'naplan', yearLevels: [], anyYear: true },
   needsCode: false,
   locked: false,
+  percentile: null,
   closesAt: null,
   answersHeld: false,
   questions: [
@@ -156,5 +157,31 @@ describe('MockTestResult', () => {
       screen.getByText(MOCK_RESULT.line(MOCK_RESULT.yourAnswer, MOCK_RESULT.noAnswer)),
     ).toBeInTheDocument();
     expect(screen.getAllByText(new RegExp(`^${MOCK_RESULT.explanation}:`))).toHaveLength(1);
+  });
+
+  const CLOSED = '2020-01-01T09:00:00.000Z';
+  const OPEN = '2999-01-01T09:00:00.000Z';
+
+  it.each([
+    ['a closed test', CLOSED, false, MOCK_RESULT.percentile(70)],
+    ['an open test', OPEN, true, MOCK_RESULT.percentileSoFar(70)],
+    ['a test with no closing date', null, false, MOCK_RESULT.percentileSoFar(70)],
+  ])('says where the taker stands on %s', (_name, closesAt, answersHeld, line) => {
+    render(<MockTestResult test={{ ...TEST, percentile: 70, closesAt, answersHeld }} />);
+    expect(screen.getByText(line)).toBeInTheDocument();
+    expect(screen.queryByText(MOCK_RESULT.percentilePending)).toBeNull();
+  });
+
+  it('says the comparison is still to come while too few people have taken an open test', () => {
+    render(<MockTestResult test={TEST} />);
+    expect(screen.getByText(MOCK_RESULT.percentilePending)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['nobody scored lower', { percentile: 0 }],
+    ['a closed test never got enough takers', { closesAt: CLOSED }],
+  ])('shows no comparison line when %s', (_name, change) => {
+    render(<MockTestResult test={{ ...TEST, ...change }} />);
+    expect(screen.queryByText(/higher than|How you compare/)).toBeNull();
   });
 });

@@ -75,6 +75,7 @@ export type MockOpenJson = {
   total: number | null;
   percentage: number | null;
   passed: boolean | null;
+  percentile: number | null;
   needs_code: boolean;
   locked: boolean;
   closes_at: string | null;
@@ -216,6 +217,8 @@ export function toMockTestView(json: MockOpenJson): MockTestView {
     passMark: json.pass_mark,
     percentage: json.percentage,
     passed: json.passed,
+    // Missing until the percentile migration is applied.
+    percentile: json.percentile ?? null,
     tags: toMockTags(json.tags),
     needsCode: json.needs_code,
     locked: json.locked,

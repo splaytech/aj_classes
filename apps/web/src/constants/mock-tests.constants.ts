@@ -326,6 +326,14 @@ export const MOCK_RESULT = {
   score: (score: number, total: number, percentage: number) =>
     `${MOCK_SCORING.outOf(score, total)} (${percentage}%)`,
   questionMarks: MOCK_SCORING.outOf,
+  // Where the taker stands (docs/delivery/2026-12-11-mock-test-percentile). "So far" until the
+  // test's closing date has passed.
+  percentile: (percentile: number) =>
+    `You scored higher than ${percentile}% of the others who took this test.`,
+  percentileSoFar: (percentile: number) =>
+    `So far, you have scored higher than ${percentile}% of the others who took this test.`,
+  percentilePending:
+    'How you compare with others will show here once enough people have taken this test.',
   answersHeading: 'Your answers',
   question: (position: number) => `Question ${position}`,
   yourAnswer: 'Your answer',
