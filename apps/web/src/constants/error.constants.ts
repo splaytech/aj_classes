@@ -99,6 +99,7 @@ export const PORTAL_ERRORS = {
   mockTagYears: MOCK_VALIDATION.tagYears,
   // Mock test codes (docs/delivery/2026-12-03-mock-test-codes)
   mockLocked: 'This mock test needs a code. Enter your code to unlock it.',
+  mockTimeUp: 'Time is up, so this answer wasn’t saved.',
   mockNoAnswers: 'Answer at least one question before you submit.',
   mockNoCodeNeeded:
     'This mock test doesn’t need a code. Turn on “Needs a code” in Edit details first.',

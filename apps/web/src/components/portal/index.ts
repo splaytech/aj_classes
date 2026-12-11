@@ -23,6 +23,7 @@ export { MockResultsTable } from './MockResultsTable';
 export { MockTagFields } from './MockTagFields';
 export { MockTagLine } from './MockTagLine';
 export { MockTagsDialog } from './MockTagsDialog';
+export { MockTestCover } from './MockTestCover';
 export { MockTestDialog } from './MockTestDialog';
 export { MockTestFilters } from './MockTestFilters';
 export {
@@ -36,6 +37,7 @@ export { MockTestResult } from './MockTestResult';
 export { MockTestsErrorBoundary } from './MockTestsErrorBoundary';
 export { MockTestsLinkCard } from './MockTestsLinkCard';
 export { MockTestTakeForm } from './MockTestTakeForm';
+export { MockTour } from './MockTour';
 export { PageHeader } from './PageHeader';
 export { ParentInviteDialog } from './ParentInviteDialog';
 export { LoadError, NotFoundPanel, SectionCard } from './Panels';

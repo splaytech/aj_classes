@@ -24,6 +24,9 @@ export const MOCK_TEST_LIMITS = {
   // Pass mark, a whole percentage. The migration checks the same 1 to 100 (scoring parity test).
   passMarkMin: 1,
   passMarkMax: 100,
+  // Optional time limit. The migration checks the same 1 to 240.
+  timeLimitMin: 1,
+  timeLimitMax: 240,
   // Codes made in one go. The migration checks the same 1 to 200.
   codesPerGoMin: 1,
   codesPerGoMax: 200,
@@ -294,6 +297,90 @@ export const MOCK_TESTS_LIST = {
   enterCode: 'Enter code',
 } as const;
 
+/** The look of the printed paper: cover tiles, the countdown and the question grid. */
+export const MOCK_PAPER = {
+  brand: 'AJ Classes · Every student can rise.',
+  questionsTile: 'questions',
+  minutesTile: 'minutes',
+  optionsTile: 'options each',
+  diagramTile: 'diagram questions',
+  beforeHeading: 'Before you begin',
+  timeLeft: (clock: string) => `Time left ${clock}`,
+  timeUp: 'Time is up.',
+  timeUpSubmitting: 'Time is up. Submitting your answers…',
+  timeUpNothing: 'Time is up and no answers were saved, so there is nothing to submit.',
+  warnings: { 300: '5 minutes left.', 60: '1 minute left.' } as Record<number, string>,
+  showGrid: 'All questions',
+  hideGrid: 'Hide questions',
+  gridLabel: 'Jump to a question',
+  jump: (position: number, answered: boolean, marked = false) =>
+    `Question ${position}, ${answered ? 'answered' : 'not answered'}${marked ? ', marked for review' : ''}`,
+  mark: 'Mark for review',
+  marked: 'Marked for review',
+  legendAnswered: (count: number) => `Answered: ${count}`,
+  legendPending: (count: number) => `Not answered: ${count}`,
+  legendReview: (count: number) => `For review: ${count}`,
+  keepWorking: 'Keep working',
+  reviewHint: 'Choose a number to go back to that question.',
+  endOfTest: 'Last question. If you have time left, check your answers with “All questions”.',
+  exit: 'Exit',
+  exitHint: 'Your answers are saved. The clock keeps running.',
+  progress: 'Questions answered',
+  timeLimitLabel: 'Time limit in minutes (optional)',
+  timeLimitHint: 'Leave empty for no timer. The test submits itself when time runs out.',
+  timeLimitLine: (minutes: number) => `Time limit: ${minutes} minutes`,
+} as const;
+
+/** The practice tour of the test screen, opened from the cover so it uses no test time. */
+export const MOCK_TOUR = {
+  invite:
+    'New to online mock tests? Try the screen first. It takes a minute and uses no test time.',
+  open: 'Take the guided tour',
+  title: 'How to take a mock test',
+  close: 'End tour',
+  back: 'Back',
+  next: 'Next',
+  finish: 'I’m ready',
+  stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
+  sampleClock: '35:00',
+  samplePrompt: 'Practice question: what comes next?\n| 2 | 4 | 6 | ? |',
+  sampleOptions: ['7', '8', '10', '12'],
+  steps: [
+    {
+      spot: 'timer',
+      title: 'Watch the clock',
+      text: 'It starts when you press Start. You get a warning at 5 minutes and at 1 minute. When time runs out, your answers are sent in for you.',
+    },
+    {
+      spot: 'question',
+      title: 'Pick one answer',
+      text: 'Tap A, B, C or D. Try it now: this one is only practice. A gold question number means there is a diagram. You can change an answer until you submit.',
+    },
+    {
+      spot: 'answered',
+      title: 'Saved as you go',
+      text: 'Every answer is saved straight away. This shows how many you have answered.',
+    },
+    {
+      spot: 'grid',
+      title: 'Skip and come back',
+      text: 'Each question has its own page: use Next and Previous. Stuck? Move on. “All questions” shows which are still empty and takes you to any of them.',
+    },
+    {
+      spot: 'review',
+      title: 'Not sure? Mark it',
+      text: 'Press “Mark for review”. The question turns amber in the list, so you remember to come back before you submit.',
+    },
+    {
+      spot: 'submit',
+      title: 'Submit when you finish',
+      text: 'First you see every question: answered, not answered and marked for review. A wrong answer costs nothing, so guess rather than leave a gap.',
+    },
+  ],
+} as const;
+
+export type MockTourSpot = (typeof MOCK_TOUR.steps)[number]['spot'];
+
 export const MOCK_TAKE_PAGE = {
   back: '← All mock tests',
   instructionsHeading: 'Instructions',
@@ -399,6 +486,7 @@ export const MOCK_VALIDATION = {
   tagYears: 'Please choose one or more years, or Any year.',
   tagKeep: 'A tag that is set can’t be cleared on a released mock test. Choose another value.',
   marks: QUESTION_VALIDATION.marksRange,
+  timeLimit: `Please enter a whole number of minutes from ${MOCK_TEST_LIMITS.timeLimitMin} to ${MOCK_TEST_LIMITS.timeLimitMax}, or leave it empty.`,
   passMark: `Please enter a whole number from ${MOCK_TEST_LIMITS.passMarkMin} to ${MOCK_TEST_LIMITS.passMarkMax}, or leave the pass mark empty.`,
 } as const;
 

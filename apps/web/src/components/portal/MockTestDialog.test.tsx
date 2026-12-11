@@ -41,6 +41,7 @@ describe('MockTestDialog tags', () => {
       instructions: '',
       tags: EMPTY_MOCK_TAGS,
       passMark: null,
+      timeLimitMinutes: null,
       needsCode: true,
     });
   });
@@ -61,6 +62,7 @@ describe('MockTestDialog tags', () => {
       instructions: '',
       tags: { subject: 'maths', stream: 'naplan', yearLevels: [5], anyYear: false },
       passMark: null,
+      timeLimitMinutes: null,
       needsCode: true,
     });
   });
@@ -77,6 +79,7 @@ describe('MockTestDialog tags', () => {
           instructions: '',
           tags,
           passMark: null,
+          timeLimitMinutes: null,
           needsCode: true,
         }}
         onSaved={vi.fn()}
@@ -99,6 +102,7 @@ describe('MockTestDialog tags', () => {
       instructions: '',
       tags: { ...tags, subject: null },
       passMark: null,
+      timeLimitMinutes: null,
       needsCode: true,
     });
   });
@@ -145,6 +149,7 @@ describe('MockTestDialog pass mark (AC 6, 7)', () => {
           instructions: '',
           tags: EMPTY_MOCK_TAGS,
           passMark: 50,
+          timeLimitMinutes: null,
           needsCode: true,
         }}
         onSaved={vi.fn()}
@@ -186,6 +191,7 @@ describe('MockTestDialog, Needs a code (docs/delivery/2026-12-03-mock-test-codes
           instructions: '',
           tags: EMPTY_MOCK_TAGS,
           passMark: null,
+          timeLimitMinutes: null,
           needsCode: false,
         }}
         onSaved={vi.fn()}
