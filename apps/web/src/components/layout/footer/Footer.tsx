@@ -6,6 +6,7 @@ import {
   A11Y,
   APP_CONFIG,
   BUSINESS,
+  FEES,
   FOOTER,
   FOOTER_PORTAL,
   NAV,
@@ -94,6 +95,7 @@ export function Footer() {
           <span>{FOOTER.copyright(currentYear)}</span>
           <span className={styles.legal}>
             {hasNews && <a href={ROUTES.posts}>{FOOTER.newsLink}</a>}
+            <a href={ROUTES.fees}>{FEES.navLabel}</a>
             <a href={sectionLink(SECTION_IDS.faq)}>{FOOTER.faqLink}</a>
             <a href={ROUTES.resources}>{RESOURCES.footerLink}</a>
             <a href={NAV.careersLink.href}>{NAV.careersLink.label}</a>

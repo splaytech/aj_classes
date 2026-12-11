@@ -16,6 +16,7 @@ export default {
     ROUTES.terms,
     ROUTES.deleteAccount,
     ROUTES.careers,
+    ROUTES.fees,
     ...PROGRAMME_PATHS, // includes VCE
     ROUTES.resources,
     ROUTES.posts, // shell only; posts load live in the browser (ADR-0001)

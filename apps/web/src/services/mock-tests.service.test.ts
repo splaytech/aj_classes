@@ -788,6 +788,16 @@ describe('getMyMockTest', () => {
     expect(result.ok && result.data.score).toBe(1);
   });
 
+  it('carries the percentile, and reads a reply without one as not yet known', async () => {
+    reply({ ...base, status: 'submitted', percentile: 70, questions: [] });
+    const result = await getMyMockTest('t1');
+    expect(result.ok && result.data.percentile).toBe(70);
+
+    reply({ ...base, status: 'submitted', questions: [] });
+    const older = await getMyMockTest('t1');
+    expect(older.ok && older.data.percentile).toBeNull();
+  });
+
   it('says when the answers are held until the closing date', async () => {
     reply({
       ...base,

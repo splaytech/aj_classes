@@ -1,0 +1,141 @@
+.panel {
+  max-width: 52rem;
+  margin: var(--space-8) auto 0;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+/* A year with one class: keep the card a card, not a banner. */
+.card:only-child {
+  justify-self: center;
+  width: min(100%, 26rem);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.featured {
+  border: 2px solid var(--color-secondary);
+}
+
+/* Gold pill with navy text, sitting on the card's top edge (F1.4). */
+.badge {
+  position: absolute;
+  top: 0;
+  left: var(--space-6);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  transform: translateY(-50%);
+  border-radius: var(--radius-full);
+  background: var(--color-secondary);
+  color: var(--color-text-emphasis);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+}
+
+.yearTag {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Two lines' room, so prices line up across the cards. */
+.name {
+  min-height: 2.4em;
+}
+
+.price {
+  margin: 0;
+  color: var(--color-text-emphasis);
+  font-size: calc(var(--font-size-h1) * 1.25);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.note {
+  margin: var(--space-1) 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.perClass {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-text-emphasis);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.points {
+  flex: 1;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.points li {
+  position: relative;
+  padding: var(--space-2) 0 var(--space-2) var(--space-6);
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.points li::before {
+  content: '✓' / '';
+  position: absolute;
+  left: 0;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.science {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding: var(--space-6);
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.science h3,
+.science p {
+  margin: 0;
+}
+
+.sciencePrice {
+  display: flex;
+  flex-direction: column;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.sciencePrice strong {
+  color: var(--color-text-emphasis);
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-tight);
+}

@@ -16,6 +16,11 @@ export function Faq() {
           <details key={item.question} className={styles.item}>
             <summary className={styles.question}>{item.question}</summary>
             <p className={styles.answer}>{item.answer}</p>
+            {'link' in item && item.link && (
+              <p className={styles.answer}>
+                <a href={item.link.href}>{item.link.label}</a>
+              </p>
+            )}
           </details>
         ))}
       </div>

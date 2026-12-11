@@ -41,6 +41,9 @@ describe('Privacy Policy content', () => {
     expect(portal?.text).toContain(
       'If you take a mock test, we keep your answers and score until your account is deleted, and AJ Classes admins can see your name and score.',
     );
+    expect(portal?.text).toContain(
+      'We compare your mock test score with the scores of others who took the same test, and show you only your own standing. No one is shown another person’s name or score.',
+    );
   });
 
   it('says parents and guardians can sign up, and what a signed-up account gets (open sign-up AC-43)', () => {
@@ -168,7 +171,7 @@ describe('Privacy Policy content', () => {
       'never show a school uniform or crest, a home suburb or a location tag',
     );
     expect(media).toContain('You keep the copyright in a video or photo you make');
-    expect(media).toContain('Google and Meta, in the United States');
+    expect(media).toContain('TikTok in Singapore');
     expect(media).toContain('at least every 2 years');
     const safe = text('Keeping published content safe');
     expect(safe).toContain('We don’t tag students');
