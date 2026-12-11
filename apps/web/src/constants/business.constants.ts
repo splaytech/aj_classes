@@ -45,17 +45,19 @@ export function whatsappChatUrl(): string | null {
   return `https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent(WHATSAPP_GREETING)}`;
 }
 
-export type SocialPlatform = 'instagram' | 'facebook' | 'youtube' | 'whatsapp';
+export type SocialPlatform = 'instagram' | 'facebook' | 'youtube' | 'tiktok' | 'whatsapp';
 
 export type SocialLink = {
   platform: SocialPlatform;
   url: string | null;
 };
 
-// A platform with no URL is not shown. Facebook added 22 Oct 2026; Instagram and YouTube 30 Oct.
+// A platform with no URL is not shown. Facebook added 22 Oct 2026; Instagram and YouTube 30 Oct,
+// TikTok 11 Dec.
 export const SOCIAL_LINKS: SocialLink[] = [
   { platform: 'instagram', url: 'https://www.instagram.com/aj_classes_au/' },
   { platform: 'facebook', url: 'https://www.facebook.com/profile.php?id=61595519166933' },
   { platform: 'youtube', url: 'https://www.youtube.com/@ajclassesau' },
+  { platform: 'tiktok', url: 'https://www.tiktok.com/@aj_classes_au' },
   { platform: 'whatsapp', url: whatsappChatUrl() },
 ];

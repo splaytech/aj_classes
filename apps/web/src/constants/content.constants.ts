@@ -356,6 +356,7 @@ export const SOCIAL_LABELS: Record<SocialPlatform, string> = {
   instagram: 'Instagram',
   facebook: 'Facebook',
   youtube: 'YouTube',
+  tiktok: 'TikTok',
   whatsapp: 'WhatsApp',
 };
 
