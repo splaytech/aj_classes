@@ -80,9 +80,10 @@ const SHARE_CHOICES = [
   'My parent testimonial video on the AJ Classes website',
   'My parent testimonial video on YouTube',
   'My parent testimonial video on Instagram and Facebook',
+  'My parent testimonial video on TikTok',
   'Photo of my child',
   'My child’s name with their school offer or scholarship',
-  'Paid ads on Facebook, Instagram or YouTube',
+  'Paid ads on Facebook, Instagram, YouTube or TikTok',
   'Printed brochures and flyers',
 ];
 
@@ -95,7 +96,7 @@ const DECLARATION_TEXT =
   'by Anthropic, in the United States) may see the transcript and still frames to help edit it. ' +
   'AJ Classes will show me the final version if I ask, and will ask me again before using it ' +
   'in a different way. If my child says no, AJ Classes will not publish it, even with this ' +
-  'form. YouTube, Instagram and Facebook are run by ' +
+  'form. YouTube, Instagram, Facebook and TikTok are run by ' +
   'overseas companies under their own privacy terms. I can change or withdraw this consent ' +
   'at any time by emailing ' + CONFIG.CONTACT_EMAIL + ': within ' + CONFIG.UNPUBLISH_BUSINESS_DAYS +
   ' business days AJ Classes will unpublish the item from its website and social media accounts ' +

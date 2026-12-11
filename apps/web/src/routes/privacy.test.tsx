@@ -168,7 +168,7 @@ describe('Privacy Policy content', () => {
       'never show a school uniform or crest, a home suburb or a location tag',
     );
     expect(media).toContain('You keep the copyright in a video or photo you make');
-    expect(media).toContain('Google and Meta, in the United States');
+    expect(media).toContain('TikTok in Singapore');
     expect(media).toContain('at least every 2 years');
     const safe = text('Keeping published content safe');
     expect(safe).toContain('We don’t tag students');
