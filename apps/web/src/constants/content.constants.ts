@@ -83,7 +83,7 @@ export const WHY_US = {
     },
     {
       title: 'Small groups, real attention',
-      text: 'Two 1-hour classes a week in small groups (up to 10 students in person), so every student is seen, heard and challenged.',
+      text: 'Two 1.5-hour classes a week in small groups (up to 10 students in person), so every student is seen, heard and challenged.',
     },
     {
       title: 'Aligned to the Victorian Curriculum',
@@ -254,7 +254,7 @@ export const FAQ = {
     {
       question: 'How big are the groups?',
       answer:
-        'In-person groups have up to 10 students, so everyone gets attention; online group sizes vary. Classes are live and teacher-led, and run for 1 hour, twice a week.',
+        'In-person groups have up to 10 students, so everyone gets attention; online group sizes vary. Classes are live and teacher-led, and run for 1.5 hours, twice a week.',
     },
     {
       question: 'How do I enrol?',
@@ -264,7 +264,8 @@ export const FAQ = {
     {
       question: 'How much are the fees?',
       answer:
-        "We'll explain fees on our first call. We believe every child should learn, so please ask us about fee support.",
+        'Our fees depend on year level and class, and are listed on our fees page. We believe every child should learn, so please ask us about fee support.',
+      link: { href: ROUTES.fees, label: 'See our fees' },
     },
     {
       question: 'Are your teachers checked and qualified?',
