@@ -21,6 +21,7 @@ import type { MockTakeQuestion } from '@/services';
 
 import { MockFigure } from './MockFigure';
 import { MockPrompt } from './MockPrompt';
+import { SIDE_BY_SIDE } from './passage-layout';
 import { tourRing } from './tour-ring';
 
 type MockQuestionCardProps = {
@@ -31,6 +32,8 @@ type MockQuestionCardProps = {
   selected: number | null;
   saveState: SaveState | undefined;
   disabled: boolean;
+  /** Next to a reading text on a laptop, where the column is narrow. */
+  besideText?: boolean;
   marked: boolean;
   onToggleMark: () => void;
   /** The guided tour rings the review button. */
@@ -46,6 +49,7 @@ export function MockQuestionCard({
   selected,
   saveState,
   disabled,
+  besideText = false,
   marked,
   onToggleMark,
   ringMark = false,
@@ -101,6 +105,7 @@ export function MockQuestionCard({
       >
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', ...tourRing(ringMark) }}>
           <Button
+            size="small"
             variant={marked ? 'contained' : 'outlined'}
             aria-pressed={marked}
             startIcon={marked ? <FlagIcon /> : <OutlinedFlagIcon />}
@@ -128,7 +133,12 @@ export function MockQuestionCard({
           aria-labelledby={promptId}
           value={selected === null ? '' : String(selected)}
           onChange={(event) => onOption(Number(event.target.value))}
-          sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1 }}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+            gap: 1,
+            ...(besideText && { [SIDE_BY_SIDE]: { gridTemplateColumns: '1fr' } }),
+          }}
         >
           {question.options.map((option, optionIndex) => {
             const chosen = selected === optionIndex;

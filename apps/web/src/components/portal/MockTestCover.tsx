@@ -25,6 +25,7 @@ export function MockTestCover({ test, cover, children }: MockTestCoverProps) {
     { label: MOCK_PAPER.minutesTile, value: cover?.timeLimitMinutes },
     { label: MOCK_PAPER.optionsTile, value: cover?.optionCount },
     { label: MOCK_PAPER.diagramTile, value: cover?.figureQuestions },
+    { label: MOCK_PAPER.textTile, value: cover?.textCount },
   ].filter((tile) => Boolean(tile.value));
 
   return (

@@ -21,6 +21,7 @@ import { formatDateTime } from '@/lib/format';
 import { classYearLabel, subjectLabel } from '@/lib/labels';
 import type {
   MockCode,
+  MockPassage,
   MockQuestionInput,
   MockTags,
   MockTestInput,
@@ -54,6 +55,28 @@ export function validateTimeLimitText(text: string): string | undefined {
   const value = wholeNumberFromText(trimmed);
   const inRange = value >= MOCK_TEST_LIMITS.timeLimitMin && value <= MOCK_TEST_LIMITS.timeLimitMax;
   return Number.isInteger(value) && inRange ? undefined : MOCK_VALIDATION.timeLimit;
+}
+
+/** One screen of a test: a free-standing question, or a reading text with all its questions. */
+export type TestPage<Question> = {
+  passage: MockPassage | null;
+  /** Each question with its place in the whole test (0 based), which is its number on screen. */
+  items: { question: Question; index: number }[];
+};
+
+/** Splits a test into screens. Neighbouring questions about the same text share one. */
+export function testPages<Question extends { id: string }>(
+  questions: Question[],
+  passages: MockPassage[],
+): TestPage<Question>[] {
+  const pages: TestPage<Question>[] = [];
+  questions.forEach((question, index) => {
+    const passage = passages.find((text) => text.questionIds.includes(question.id)) ?? null;
+    const last = pages.at(-1);
+    if (passage && last?.passage?.id === passage.id) last.items.push({ question, index });
+    else pages.push({ passage, items: [{ question, index }] });
+  });
+  return pages;
 }
 
 /** "34:07", counting down. */

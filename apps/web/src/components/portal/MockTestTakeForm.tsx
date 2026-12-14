@@ -1,4 +1,5 @@
-// Taking a mock test on its own full screen: one question per page, a top bar with the countdown,
+// Taking a mock test on its own full screen: one question per page (a reading text shares its page
+// with all its questions), a top bar with the countdown,
 // the answered count and a grid to jump to any question, and Previous and Next at the bottom.
 // Autosave as each option is chosen; Submit confirms and counts the blanks, and needs at least one
 // answer (L-6, docs/delivery/2026-12-03-mock-test-codes). When the time runs out the saved answers
@@ -15,24 +16,28 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { MOCK_PAPER, MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
-import { unansweredCount } from '@/lib/mock-tests';
+import { testPages, unansweredCount } from '@/lib/mock-tests';
 import { useAnswerAutosave } from '@/lib/use-answer-autosave';
 import { useCountdown } from '@/lib/use-countdown';
 import { useReviewMarks } from '@/lib/use-review-marks';
 import { usePortalAction } from '@/lib/use-portal-action';
 import { saveMockAnswer, submitMockTest } from '@/services';
-import type { AnswerChange, MockTakeQuestion, MockTestView, Result } from '@/services';
+import type { AnswerChange, MockPassage, MockTestView, Result } from '@/services';
 
 import { MockPaperBar } from './MockPaperBar';
+import { MockPassageText } from './MockPassageText';
 import { MockQuestionCard } from './MockQuestionCard';
 import { MockQuestionIndex } from './MockQuestionIndex';
 import { MockSubmitDialog } from './MockSubmitDialog';
+import { SIDE_BY_SIDE } from './passage-layout';
 
 // Only a chosen option is ever saved; a written answer does not exist in a mock test.
 const NOT_AN_OPTION: Result = { ok: false, error: 'invalidInput' };
 
 type MockTestTakeFormProps = {
   test: MockTestView;
+  /** The reading texts, each naming its questions. */
+  passages?: MockPassage[];
   /** Seconds left when the page loaded; null when the test has no time limit. */
   secondsLeft?: number | null;
   /** Called once the submit worked, so the page can load the result. */
@@ -45,6 +50,7 @@ type MockTestTakeFormProps = {
 
 export function MockTestTakeForm({
   test,
+  passages = [],
   secondsLeft = null,
   onSubmitted,
   focusOnShow = false,
@@ -63,18 +69,19 @@ export function MockTestTakeForm({
   const [showGrid, setShowGrid] = useState(false);
   const { marks, toggleMark } = useReviewMarks(test.id);
   const submitAction = usePortalAction();
-  const [index, setIndex] = useState(0);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [pageIndex, setPageIndex] = useState(0);
+  const headings = useRef(new Map<string, HTMLHeadingElement>());
   // Focus follows a move to another question, so a screen reader hears where it is.
-  const focusQuestion = useRef(false);
+  const [focusRequest, setFocusRequest] = useState<{ id: string; scroll: boolean } | null>(null);
   const timeLeft = useCountdown(secondsLeft);
   const timeUp = timeLeft === 0;
   const autoSubmitted = useRef(false);
 
   useEffect(() => {
-    if (focusQuestion.current) headingRef.current?.focus();
-    focusQuestion.current = false;
-  }, [index]);
+    if (!focusRequest) return;
+    // Turning the page opens at its top (the text comes first); only a jump scrolls to a question.
+    headings.current.get(focusRequest.id)?.focus({ preventScroll: !focusRequest.scroll });
+  }, [focusRequest]);
 
   const save = useCallback(
     async (questionId: string, change: AnswerChange): Promise<Result> => {
@@ -91,8 +98,12 @@ export function MockTestTakeForm({
   const total = test.questions.length;
   const unanswered = unansweredCount(test.questions, saved);
   const anySaved = unanswered < total;
-  const question = test.questions[index] as MockTakeQuestion;
-  const last = index === total - 1;
+  const pages = testPages(test.questions, passages);
+  const page = pages[pageIndex] as (typeof pages)[number];
+  const first = page.items[0] as (typeof page.items)[number];
+  const firstNumber = first.index + 1;
+  const lastNumber = firstNumber + page.items.length - 1;
+  const last = pageIndex === pages.length - 1;
 
   // Runs once, when the time is up: the ref stops a second submit.
   useEffect(() => {
@@ -116,11 +127,21 @@ export function MockTestTakeForm({
     marked: marks.has(id),
   }));
 
-  function goTo(newIndex: number) {
+  function goToPage(newPage: number, questionId?: string) {
     setShowGrid(false);
     setConfirming(false);
-    focusQuestion.current = true;
-    setIndex(newIndex);
+    setPageIndex(newPage);
+    const target = questionId ?? pages[newPage]?.items[0]?.question.id;
+    if (target) setFocusRequest({ id: target, scroll: questionId !== undefined });
+  }
+
+  /** Goes to a question by its place in the whole test (0 based). */
+  function goTo(questionIndex: number) {
+    const questionId = test.questions[questionIndex]?.id;
+    const found = pages.findIndex((entry) =>
+      entry.items.some((item) => item.index === questionIndex),
+    );
+    if (questionId && found >= 0) goToPage(found, questionId);
   }
 
   function askToSubmit() {
@@ -147,7 +168,8 @@ export function MockTestTakeForm({
       slotProps={{
         transition: {
           onEntered: () => {
-            if (focusOnShow) headingRef.current?.focus();
+            if (focusOnShow)
+              headings.current.get(first.question.id)?.focus({ preventScroll: true });
           },
         },
       }}
@@ -181,7 +203,16 @@ export function MockTestTakeForm({
             </Button>
           )}
         </Box>
-        <Box sx={{ width: '100%', maxWidth: 900, mx: 'auto', px: 1.5, pt: 1.5 }}>
+        <Box
+          sx={{
+            width: '100%',
+            maxWidth: 900,
+            ...(page.passage && { [SIDE_BY_SIDE]: { maxWidth: 1320 } }),
+            mx: 'auto',
+            px: 1.5,
+            pt: 1.5,
+          }}
+        >
           <MockPaperBar
             timeLeft={timeLeft}
             answered={total - unanswered}
@@ -205,9 +236,8 @@ export function MockTestTakeForm({
           />
         </Box>
 
-        {/* Keyed by question, so each one opens at its top. */}
-        <Box key={question.id} sx={{ flexGrow: 1, overflowY: 'auto', px: 1.5, py: 2 }}>
-          <Box sx={{ maxWidth: 876, mx: 'auto', display: 'grid', gap: 2 }}>
+        <Box sx={{ width: '100%', maxWidth: 900, mx: 'auto', px: 1.5 }}>
+          <Box sx={{ display: 'grid', gap: 1, pt: 1 }}>
             <Box aria-live="polite">
               {timeLeft !== null && MOCK_PAPER.warnings[timeLeft] && (
                 <Alert severity="warning">{MOCK_PAPER.warnings[timeLeft]}</Alert>
@@ -227,23 +257,100 @@ export function MockTestTakeForm({
             )}
             {needsAnswer && <Alert severity="error">{PORTAL_ERRORS.mockNoAnswers}</Alert>}
             {submitAction.error && <Alert severity="error">{submitAction.error}</Alert>}
-            <MockQuestionCard
-              headingRef={headingRef}
-              number={index + 1}
-              total={total}
-              question={question}
-              selected={answers[question.id] ?? null}
-              saveState={autosave.states[question.id]}
-              disabled={timeUp}
-              marked={marks.has(question.id)}
-              onToggleMark={() => toggleMark(question.id)}
-              onOption={(option) => chooseOption(question.id, option)}
-            />
-            {last && (
-              <Typography sx={{ textAlign: 'center' }} color="textSecondary">
-                {MOCK_PAPER.endOfTest}
-              </Typography>
+          </Box>
+        </Box>
+
+        {/* Keyed by page, so each one opens at its top. */}
+        <Box
+          key={first.question.id}
+          sx={{
+            flexGrow: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            px: 1.5,
+            py: 1.5,
+            // Side by side, the two halves scroll instead of the screen.
+            ...(page.passage && {
+              [SIDE_BY_SIDE]: { overflow: 'hidden', display: 'flex', flexDirection: 'column' },
+            }),
+          }}
+        >
+          {/* A reading text and its questions: one section, or two halves on a laptop. */}
+          <Box
+            sx={{
+              width: '100%',
+              maxWidth: 876,
+              mx: 'auto',
+              display: 'grid',
+              gap: 2,
+              ...(page.passage && {
+                bgcolor: 'var(--color-surface)',
+                border: '1.5px solid var(--color-bg-inverse)',
+                borderRadius: 3,
+                p: { xs: 1, sm: 2 },
+                [SIDE_BY_SIDE]: {
+                  flex: 1,
+                  minHeight: 0,
+                  maxWidth: 1296,
+                  gridTemplateColumns: '1fr 1fr',
+                  gridTemplateRows: 'minmax(0, 1fr)',
+                  bgcolor: 'transparent',
+                  border: 0,
+                  p: 0,
+                },
+              }),
+            }}
+          >
+            {page.passage && (
+              <Box
+                sx={{
+                  [SIDE_BY_SIDE]: {
+                    overflowY: 'auto',
+                    bgcolor: 'var(--color-surface)',
+                    border: '1.5px solid var(--color-bg-inverse)',
+                    borderRadius: 3,
+                    p: 1,
+                  },
+                }}
+              >
+                <MockPassageText passage={page.passage} first={firstNumber} last={lastNumber} />
+              </Box>
             )}
+            <Box
+              sx={{
+                display: 'grid',
+                gap: 2,
+                alignContent: 'start',
+                // Cards keep their own height, or a fixed-height column squashes them.
+                gridAutoRows: 'max-content',
+                ...(page.passage && { [SIDE_BY_SIDE]: { overflowY: 'auto', minHeight: 0 } }),
+              }}
+            >
+              {page.items.map(({ question, index }) => (
+                <MockQuestionCard
+                  key={question.id}
+                  headingRef={(node) => {
+                    if (node) headings.current.set(question.id, node);
+                    else headings.current.delete(question.id);
+                  }}
+                  besideText={page.passage !== null}
+                  number={index + 1}
+                  total={total}
+                  question={question}
+                  selected={answers[question.id] ?? null}
+                  saveState={autosave.states[question.id]}
+                  disabled={timeUp}
+                  marked={marks.has(question.id)}
+                  onToggleMark={() => toggleMark(question.id)}
+                  onOption={(option) => chooseOption(question.id, option)}
+                />
+              ))}
+              {last && (
+                <Typography sx={{ textAlign: 'center' }} color="textSecondary">
+                  {MOCK_PAPER.endOfTest}
+                </Typography>
+              )}
+            </Box>
           </Box>
         </Box>
 
@@ -267,13 +374,15 @@ export function MockTestTakeForm({
             <Button
               variant="outlined"
               size="large"
-              disabled={index === 0}
-              onClick={() => goTo(index - 1)}
+              disabled={pageIndex === 0}
+              onClick={() => goToPage(pageIndex - 1)}
             >
               {MOCK_TAKE_PAGE.previous}
             </Button>
             <Typography sx={{ fontWeight: 700 }}>
-              {MOCK_TAKE_PAGE.questionOf(index + 1, total)}
+              {page.items.length === 1
+                ? MOCK_TAKE_PAGE.questionOf(firstNumber, total)
+                : MOCK_PAPER.questionRange(firstNumber, lastNumber, total)}
             </Typography>
             {last ? (
               <Button
@@ -285,7 +394,7 @@ export function MockTestTakeForm({
                 {submitAction.busy ? MOCK_TAKE_PAGE.submitting : MOCK_TAKE_PAGE.submit}
               </Button>
             ) : (
-              <Button variant="contained" size="large" onClick={() => goTo(index + 1)}>
+              <Button variant="contained" size="large" onClick={() => goToPage(pageIndex + 1)}>
                 {MOCK_TAKE_PAGE.next}
               </Button>
             )}

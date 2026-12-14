@@ -22,6 +22,7 @@ import MockTestPage, * as mockTestRoute from './mock-test';
 
 vi.mock('@/services', () => ({
   getMockCover: vi.fn(),
+  getMockPassages: vi.fn().mockResolvedValue({ ok: true, data: [] }),
   redeemMockCode: vi.fn(),
   startMockTest: vi.fn(),
   saveMockAnswer: vi.fn(),
