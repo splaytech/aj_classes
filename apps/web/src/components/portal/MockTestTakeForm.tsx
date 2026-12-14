@@ -29,6 +29,7 @@ import { MockPassageText } from './MockPassageText';
 import { MockQuestionCard } from './MockQuestionCard';
 import { MockQuestionIndex } from './MockQuestionIndex';
 import { MockSubmitDialog } from './MockSubmitDialog';
+import { SIDE_BY_SIDE } from './passage-layout';
 
 // Only a chosen option is ever saved; a written answer does not exist in a mock test.
 const NOT_AN_OPTION: Result = { ok: false, error: 'invalidInput' };
@@ -202,7 +203,16 @@ export function MockTestTakeForm({
             </Button>
           )}
         </Box>
-        <Box sx={{ width: '100%', maxWidth: 900, mx: 'auto', px: 1.5, pt: 1.5 }}>
+        <Box
+          sx={{
+            width: '100%',
+            maxWidth: 900,
+            ...(page.passage && { [SIDE_BY_SIDE]: { maxWidth: 1320 } }),
+            mx: 'auto',
+            px: 1.5,
+            pt: 1.5,
+          }}
+        >
           <MockPaperBar
             timeLeft={timeLeft}
             answered={total - unanswered}
@@ -250,14 +260,25 @@ export function MockTestTakeForm({
           </Box>
         </Box>
 
-        {/* Keyed by page, so each one opens at its top. One scroll for the whole screen. */}
+        {/* Keyed by page, so each one opens at its top. */}
         <Box
           key={first.question.id}
-          sx={{ flexGrow: 1, minHeight: 0, overflowY: 'auto', px: 1.5, py: 1.5 }}
+          sx={{
+            flexGrow: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            px: 1.5,
+            py: 1.5,
+            // Side by side, the two halves scroll instead of the screen.
+            ...(page.passage && {
+              [SIDE_BY_SIDE]: { overflow: 'hidden', display: 'flex', flexDirection: 'column' },
+            }),
+          }}
         >
-          {/* A reading text and its questions read as one section, like the printed paper. */}
+          {/* A reading text and its questions: one section, or two halves on a laptop. */}
           <Box
             sx={{
+              width: '100%',
               maxWidth: 876,
               mx: 'auto',
               display: 'grid',
@@ -267,35 +288,69 @@ export function MockTestTakeForm({
                 border: '1.5px solid var(--color-bg-inverse)',
                 borderRadius: 3,
                 p: { xs: 1, sm: 2 },
+                [SIDE_BY_SIDE]: {
+                  flex: 1,
+                  minHeight: 0,
+                  maxWidth: 1296,
+                  gridTemplateColumns: '1fr 1fr',
+                  gridTemplateRows: 'minmax(0, 1fr)',
+                  bgcolor: 'transparent',
+                  border: 0,
+                  p: 0,
+                },
               }),
             }}
           >
             {page.passage && (
-              <MockPassageText passage={page.passage} first={firstNumber} last={lastNumber} />
-            )}
-            {page.items.map(({ question, index }) => (
-              <MockQuestionCard
-                key={question.id}
-                headingRef={(node) => {
-                  if (node) headings.current.set(question.id, node);
-                  else headings.current.delete(question.id);
+              <Box
+                sx={{
+                  [SIDE_BY_SIDE]: {
+                    overflowY: 'auto',
+                    bgcolor: 'var(--color-surface)',
+                    border: '1.5px solid var(--color-bg-inverse)',
+                    borderRadius: 3,
+                    p: 1,
+                  },
                 }}
-                number={index + 1}
-                total={total}
-                question={question}
-                selected={answers[question.id] ?? null}
-                saveState={autosave.states[question.id]}
-                disabled={timeUp}
-                marked={marks.has(question.id)}
-                onToggleMark={() => toggleMark(question.id)}
-                onOption={(option) => chooseOption(question.id, option)}
-              />
-            ))}
-            {last && (
-              <Typography sx={{ textAlign: 'center' }} color="textSecondary">
-                {MOCK_PAPER.endOfTest}
-              </Typography>
+              >
+                <MockPassageText passage={page.passage} first={firstNumber} last={lastNumber} />
+              </Box>
             )}
+            <Box
+              sx={{
+                display: 'grid',
+                gap: 2,
+                alignContent: 'start',
+                // Cards keep their own height, or a fixed-height column squashes them.
+                gridAutoRows: 'max-content',
+                ...(page.passage && { [SIDE_BY_SIDE]: { overflowY: 'auto', minHeight: 0 } }),
+              }}
+            >
+              {page.items.map(({ question, index }) => (
+                <MockQuestionCard
+                  key={question.id}
+                  headingRef={(node) => {
+                    if (node) headings.current.set(question.id, node);
+                    else headings.current.delete(question.id);
+                  }}
+                  besideText={page.passage !== null}
+                  number={index + 1}
+                  total={total}
+                  question={question}
+                  selected={answers[question.id] ?? null}
+                  saveState={autosave.states[question.id]}
+                  disabled={timeUp}
+                  marked={marks.has(question.id)}
+                  onToggleMark={() => toggleMark(question.id)}
+                  onOption={(option) => chooseOption(question.id, option)}
+                />
+              ))}
+              {last && (
+                <Typography sx={{ textAlign: 'center' }} color="textSecondary">
+                  {MOCK_PAPER.endOfTest}
+                </Typography>
+              )}
+            </Box>
           </Box>
         </Box>
 
