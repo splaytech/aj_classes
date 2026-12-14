@@ -29,7 +29,7 @@ import { MOCK_TAKE_PAGE, PORTAL_SEO, mockTestsPath } from '@/constants';
 import { mockTestAreaFromPath } from '@/lib/mock-tests';
 import { buildPortalMeta } from '@/lib/seo';
 import { usePortalAction } from '@/lib/use-portal-action';
-import { getMockCover, getMyMockTest, startMockTest } from '@/services';
+import { getMockCover, getMockPassages, getMyMockTest, startMockTest } from '@/services';
 import type { MockCover, MockTestView } from '@/services';
 
 export function meta() {
@@ -40,8 +40,13 @@ export function meta() {
 export async function clientLoader({ params }: ClientLoaderFunctionArgs) {
   const testId = params.testId ?? '';
   const [loaded, cover] = await Promise.all([getMyMockTest(testId), getMockCover(testId)]);
-  // The cover only adds the timer and two figures: without it the test still works.
-  return loaded.ok ? { ...loaded, cover: cover.ok ? cover.data : null } : loaded;
+  if (!loaded.ok) return loaded;
+  // Texts belong to the questions, so they exist only once the test is started.
+  const passages = loaded.data.status === 'not_started' ? null : await getMockPassages(testId);
+  // Never show questions without their text: say the page couldn't load, with a retry.
+  if (passages && !passages.ok) return passages;
+  // The cover only adds the timer and a few figures: without it the test still works.
+  return { ...loaded, cover: cover.ok ? cover.data : null, passages: passages?.data ?? [] };
 }
 
 export function ErrorBoundary() {
@@ -99,13 +104,16 @@ export default function MockTestPage() {
       {test.status === 'in_progress' && (
         <MockTestTakeForm
           test={test}
+          passages={loaded.passages}
           secondsLeft={loaded.cover?.secondsLeft ?? null}
           exitTo={mockTestsPath(area)}
           onSubmitted={showNewView}
           focusOnShow={focusNewView}
         />
       )}
-      {test.status === 'submitted' && <MockTestResult test={test} focusOnShow={focusNewView} />}
+      {test.status === 'submitted' && (
+        <MockTestResult test={test} passages={loaded.passages} focusOnShow={focusNewView} />
+      )}
     </>
   );
 }

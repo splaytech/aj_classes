@@ -688,6 +688,19 @@ export type MockCover = {
   secondsLeft: number | null;
   figureQuestions: number;
   optionCount: number | null;
+  /** Reading texts in the test; 0 for a test with only free-standing questions. */
+  textCount: number;
+};
+
+/** A reading text and the questions it belongs to. */
+export type MockPassage = {
+  id: string;
+  kind: 'prose' | 'poem' | 'play';
+  title: string;
+  byline: string;
+  body: string;
+  source: string;
+  questionIds: string[];
 };
 
 export type MockTestView = {

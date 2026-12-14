@@ -205,12 +205,12 @@ select is((select array_agg(column_name::text order by column_name) from informa
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_test_questions'
              and privilege_type = 'UPDATE'),
-  array['correct_option','explanation','figure_path','marks','options','prompt'],
+  array['correct_option','explanation','figure_path','marks','options','passage_id','prompt'],
   'case 1 (AC 7): authenticated may update on mock_test_questions exactly the old columns plus marks (and figure_path, 20261206100000)');
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_test_questions'
              and privilege_type = 'INSERT'),
-  array['correct_option','explanation','figure_path','marks','options','prompt','test_id'],
+  array['correct_option','explanation','figure_path','marks','options','passage_id','prompt','test_id'],
   'case 1 (AC 7): authenticated may insert on mock_test_questions exactly the old columns plus marks (and figure_path, 20261206100000)');
 
 -- ===========================================================================

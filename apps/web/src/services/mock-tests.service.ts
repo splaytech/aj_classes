@@ -30,6 +30,7 @@ import type {
   ErrorKey,
   MockCode,
   MockCover,
+  MockPassage,
   MockQuestionInput,
   MockResult,
   MockTags,
@@ -439,6 +440,7 @@ export async function getMockCover(testId: string): Promise<Result<MockCover>> {
     if (!supabase) return fail('notAllowed'); // the layout shows the refusal; no request goes out
     const { data, error } = await supabase.rpc('mock_test_cover', { target: testId });
     if (error) return fail(toErrorKey(error));
+    const texts = await supabase.rpc('mock_test_text_count', { target: testId });
     const cover = data as {
       time_limit_minutes: number | null;
       seconds_left: number | null;
@@ -450,7 +452,25 @@ export async function getMockCover(testId: string): Promise<Result<MockCover>> {
       secondsLeft: cover.seconds_left,
       figureQuestions: cover.figure_questions,
       optionCount: cover.option_count,
+      textCount: texts.error ? 0 : (texts.data as number),
     });
+  });
+}
+
+/** The reading texts of a test the caller has started. */
+export async function getMockPassages(testId: string): Promise<Result<MockPassage[]>> {
+  return attempt(async () => {
+    const supabase = await getTakerClient();
+    if (!supabase) return fail('notAllowed'); // the layout shows the refusal; no request goes out
+    const { data, error } = await supabase.rpc('mock_test_passages', { target: testId });
+    if (error) return fail(toErrorKey(error));
+    type Row = Omit<MockPassage, 'questionIds'> & { question_ids: string[] | null };
+    return succeed(
+      (data as unknown as Row[]).map(({ question_ids, ...passage }) => ({
+        ...passage,
+        questionIds: question_ids ?? [],
+      })),
+    );
   });
 }
 

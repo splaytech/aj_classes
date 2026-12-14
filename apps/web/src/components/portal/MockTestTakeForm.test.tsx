@@ -127,6 +127,31 @@ describe('MockTestTakeForm', () => {
     );
   });
 
+  it('puts a reading text and all its questions on one screen', async () => {
+    const user = setupUser();
+    const passage = {
+      id: 'p1',
+      kind: 'prose' as const,
+      title: 'The Text',
+      byline: 'by someone',
+      body: 'A paragraph.',
+      source: '',
+      questionIds: ['q1', 'q2'],
+    };
+    render(<MockTestTakeForm test={TEST} passages={[passage]} onSubmitted={vi.fn()} />);
+
+    expect(
+      screen.getByRole('article', { name: MOCK_PAPER.textLabel('The Text') }),
+    ).toHaveTextContent('A paragraph.');
+    expect(screen.getByRole('radiogroup', { name: 'First?' })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'Second?' })).toBeInTheDocument();
+    expect(screen.getByText(MOCK_PAPER.questionRange(1, 2, 3))).toBeInTheDocument();
+
+    await user.click(nextButton());
+    expect(screen.queryByRole('article')).toBeNull();
+    expect(screen.getByRole('radiogroup', { name: 'Third?' })).toBeInTheDocument();
+  });
+
   it('shows the time left', () => {
     render(<MockTestTakeForm test={TEST} secondsLeft={125} onSubmitted={vi.fn()} />);
     expect(screen.getByRole('timer')).toHaveTextContent('2:05');

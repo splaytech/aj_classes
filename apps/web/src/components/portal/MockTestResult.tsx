@@ -8,24 +8,26 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useEffect, useRef } from 'react';
 
-import { MOCK_FIGURE, MOCK_RESULT } from '@/constants';
+import { MOCK_FIGURE, MOCK_PAPER, MOCK_RESULT } from '@/constants';
 import { formatDateTime } from '@/lib/format';
-import { mockScoreText } from '@/lib/mock-tests';
+import { mockScoreText, testPages } from '@/lib/mock-tests';
 import { optionLetter } from '@/lib/questions';
-import type { MockTakeQuestion, MockTestView } from '@/services';
+import type { MockPassage, MockTakeQuestion, MockTestView } from '@/services';
 
 import { MockFigure } from './MockFigure';
+import { MockPassageText } from './MockPassageText';
 import { MockPrompt } from './MockPrompt';
 import { SectionCard } from './Panels';
 import { MockPassChip } from './MockTestStatusChips';
 
 type MockTestResultProps = {
   test: MockTestView;
+  passages?: MockPassage[];
   /** Move focus to the result heading when it appears (right after Submit). */
   focusOnShow?: boolean;
 };
 
-export function MockTestResult({ test, focusOnShow = false }: MockTestResultProps) {
+export function MockTestResult({ test, passages = [], focusOnShow = false }: MockTestResultProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (focusOnShow) headingRef.current?.focus();
@@ -55,13 +57,28 @@ export function MockTestResult({ test, focusOnShow = false }: MockTestResultProp
           {test.answersHeld && test.closesAt && (
             <Alert severity="info">{MOCK_RESULT.answersHeld(formatDateTime(test.closesAt))}</Alert>
           )}
-          {test.questions.map((question, index) => (
-            <ResultQuestion
-              key={question.id}
-              number={index + 1}
-              question={question}
-              answersHeld={test.answersHeld}
-            />
+          {testPages(test.questions, passages).map(({ passage, items }) => (
+            <Stack spacing={3} key={items[0]?.question.id}>
+              {passage && (
+                // Closed by default: the answers are what people came to see.
+                <details>
+                  <summary>{MOCK_PAPER.textLabel(passage.title)}</summary>
+                  <MockPassageText
+                    passage={passage}
+                    first={(items[0]?.index ?? 0) + 1}
+                    last={(items.at(-1)?.index ?? 0) + 1}
+                  />
+                </details>
+              )}
+              {items.map(({ question, index }) => (
+                <ResultQuestion
+                  key={question.id}
+                  number={index + 1}
+                  question={question}
+                  answersHeld={test.answersHeld}
+                />
+              ))}
+            </Stack>
           ))}
         </Stack>
       </SectionCard>

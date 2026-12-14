@@ -101,6 +101,7 @@ export function MockQuestionCard({
       >
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', ...tourRing(ringMark) }}>
           <Button
+            size="small"
             variant={marked ? 'contained' : 'outlined'}
             aria-pressed={marked}
             startIcon={marked ? <FlagIcon /> : <OutlinedFlagIcon />}
@@ -128,7 +129,11 @@ export function MockQuestionCard({
           aria-labelledby={promptId}
           value={selected === null ? '' : String(selected)}
           onChange={(event) => onOption(Number(event.target.value))}
-          sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1 }}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+            gap: 1,
+          }}
         >
           {question.options.map((option, optionIndex) => {
             const chosen = selected === optionIndex;
