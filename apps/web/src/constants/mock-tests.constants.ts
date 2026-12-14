@@ -304,6 +304,12 @@ export const MOCK_PAPER = {
   minutesTile: 'minutes',
   optionsTile: 'options each',
   diagramTile: 'diagram questions',
+  textTile: 'reading texts',
+  speaker: (name: string) => `${name}: `,
+  textLabel: (title: string) => `Text: ${title}`,
+  textFor: (first: number, last: number) => `Questions ${first}–${last} are about this text.`,
+  questionRange: (first: number, last: number, total: number) =>
+    `Questions ${first}–${last} of ${total}`,
   beforeHeading: 'Before you begin',
   timeLeft: (clock: string) => `Time left ${clock}`,
   timeUp: 'Time is up.',
@@ -364,7 +370,7 @@ export const MOCK_TOUR = {
     {
       spot: 'grid',
       title: 'Skip and come back',
-      text: 'Each question has its own page: use Next and Previous. Stuck? Move on. “All questions” shows which are still empty and takes you to any of them.',
+      text: 'Use Next and Previous to move on. Questions about a reading text share one page with it. Stuck? Move on. “All questions” shows which are still empty and takes you to any of them.',
     },
     {
       spot: 'review',

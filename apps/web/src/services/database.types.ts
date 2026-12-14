@@ -618,6 +618,48 @@ export type Database = {
           },
         ];
       };
+      mock_test_passages: {
+        Row: {
+          body: string;
+          byline: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          source: string;
+          test_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          byline?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          source?: string;
+          test_id: string;
+          title: string;
+        };
+        Update: {
+          body?: string;
+          byline?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          source?: string;
+          test_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'mock_test_passages_test_id_fkey';
+            columns: ['test_id'];
+            isOneToOne: false;
+            referencedRelation: 'mock_tests';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       mock_test_questions: {
         Row: {
           correct_option: number;
@@ -627,6 +669,7 @@ export type Database = {
           id: string;
           marks: number;
           options: string[];
+          passage_id: string | null;
           position: number;
           prompt: string;
           test_id: string;
@@ -641,6 +684,7 @@ export type Database = {
           id?: string;
           marks?: number;
           options: string[];
+          passage_id?: string | null;
           position?: number;
           prompt: string;
           test_id: string;
@@ -654,12 +698,20 @@ export type Database = {
           id?: string;
           marks?: number;
           options?: string[];
+          passage_id?: string | null;
           position?: number;
           prompt?: string;
           test_id?: string;
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'mock_test_questions_passage';
+            columns: ['passage_id', 'test_id'];
+            isOneToOne: false;
+            referencedRelation: 'mock_test_passages';
+            referencedColumns: ['id', 'test_id'];
+          },
           {
             foreignKeyName: 'mock_test_questions_test_id_fkey';
             columns: ['test_id'];
@@ -1137,6 +1189,7 @@ export type Database = {
       };
       mock_test_cover: { Args: { target: string }; Returns: Json };
       mock_test_open: { Args: { target: string }; Returns: Json };
+      mock_test_passages: { Args: { target: string }; Returns: Json };
       mock_test_results: {
         Args: { target: string };
         Returns: {
@@ -1151,6 +1204,7 @@ export type Database = {
           total_rows: number;
         }[];
       };
+      mock_test_text_count: { Args: { target: string }; Returns: number };
       mock_tests_admin_list: {
         Args: Record<PropertyKey, never>;
         Returns: {
