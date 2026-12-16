@@ -1,0 +1,528 @@
+title: AJ Classes | Selective Entry Exam Tutoring in Melbourne
+meta theme-color: #2563eb
+meta description: Selective entry exam and interview coaching, NAPLAN, ICAS and VCE tutoring in Williams Landing, Truganina and Craigieburn, or online across Australia.
+meta og:type: website
+meta og:site_name: AJ Classes
+meta og:locale: en_AU
+meta og:title: AJ Classes | Selective Entry Exam Tutoring in Melbourne
+meta og:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta og:url: https://ajclasses.com.au/
+meta og:image: https://ajclasses.com.au/og-image.png
+meta og:image:width: 1200
+meta og:image:height: 630
+meta og:image:alt: AJ Classes: Selective Entry Exam Tutoring
+meta twitter:card: summary_large_image
+meta twitter:title: AJ Classes | Selective Entry Exam Tutoring in Melbourne
+meta twitter:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta twitter:image: https://ajclasses.com.au/og-image.png
+canonical: https://ajclasses.com.au/
+structured data:
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "EducationalOrganization",
+        "LocalBusiness"
+      ],
+      "@id": "https://ajclasses.com.au/#organization",
+      "name": "AJ Classes",
+      "url": "https://ajclasses.com.au/",
+      "logo": "https://ajclasses.com.au/logo-512.png",
+      "image": "https://ajclasses.com.au/og-image.png",
+      "description": "Expert coaching for the Victorian selective entry high school exam and interview.",
+      "email": "hello@ajclasses.com.au",
+      "telephone": "+61 469 800 685",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "4 Patchouli St",
+        "addressLocality": "Truganina",
+        "postalCode": "3029",
+        "addressRegion": "VIC",
+        "addressCountry": "AU"
+      },
+      "areaServed": [
+        {
+          "@type": "Place",
+          "name": "Williams Landing VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Truganina VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Craigieburn VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Tarneit VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Hoppers Crossing VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Point Cook VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Werribee VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Wyndham Vale VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Melton VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Aintree VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Roxburgh Park VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Greenvale VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Wollert VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Epping VIC"
+        },
+        {
+          "@type": "City",
+          "name": "Melbourne"
+        },
+        {
+          "@type": "Country",
+          "name": "Australia"
+        }
+      ],
+      "knowsAbout": [
+        "Victorian Selective Entry High School Exam",
+        "Selective school exam preparation",
+        "Selective school interview preparation",
+        "NAPLAN",
+        "ICAS",
+        "VCE subject selection counselling",
+        "SEAL program preparation",
+        "Private school scholarship preparation",
+        "John Monash Science School entry",
+        "UCAT preparation",
+        "GAMSAT preparation",
+        "Mathematics",
+        "Science",
+        "English"
+      ],
+      "hasMap": "https://maps.google.com/?cid=4403928284462268400",
+      "sameAs": [
+        "https://www.instagram.com/aj_classes_au/",
+        "https://www.facebook.com/profile.php?id=61595519166933",
+        "https://www.youtube.com/@ajclassesau",
+        "https://www.tiktok.com/@aj_classes_au",
+        "https://maps.google.com/?cid=4403928284462268400"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "url": "https://ajclasses.com.au/",
+      "name": "AJ Classes",
+      "inLanguage": "en-AU",
+      "publisher": {
+        "@id": "https://ajclasses.com.au/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the Victorian selective entry exam?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Victoria's selective entry high schools offer places for Year 9 through a statewide entrance exam that students sit in Year 8. The exam tests skills such as reading, writing, mathematics and reasoning. We cover every section: reading comprehension, creative and persuasive writing, mathematics, and verbal and quantitative reasoning. Places are highly competitive, so early, structured preparation makes a real difference."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which year levels does AJ Classes teach?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "NAPLAN preparation starts in Year 2, and Maths, Science and English tutoring runs from Year 5 to Year 10. Selective entry exam preparation runs from Year 6, and interview coaching from Year 8. We also offer SEAL and scholarship preparation, VCE subject-selection counselling, and UCAT and GAMSAT preparation (classes start January 2027)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you help with choosing VCE subjects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. We run counselling sessions with students and their parents together, giving complete guidance on choosing VCE subjects that suit the student's strengths, interests and future goals."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are classes online or in person?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Both. We run small in-person classes in Williams Landing, Truganina and Craigieburn, and live online classes for students anywhere in Australia."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How big are the groups?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In-person groups have up to 10 students, so everyone gets attention; online group sizes vary. Classes are live and teacher-led, and run for 1.5 hours, twice a week."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I enrol?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Register your interest using the form on this page. We'll get back to you within 3 business days to book an initial assessment, explain fees, and share term dates and the timetable. Our 2027 batch starts on 12 October 2026. Joining mid-term is considered case by case."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much are the fees?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Our fees depend on year level and class, and are listed on our fees page. We believe every child should learn, so please ask us about fee support."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are your teachers checked and qualified?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. All our teachers are qualified, with more than 20 years of combined teaching experience, and each holds a current Working with Children Check."
+          }
+        }
+      ]
+    }
+  ]
+}
+--- page ---
+Skip to main content
+[aria-label] AJ Classes home
+[alt] AJ Classes logo
+AJ
+Classes
+Open menu
+[aria-label] Main navigation
+Programmes
+Selective Entry Exam
+Interviews
+SEAL and Scholarships
+NAPLAN
+ICAS
+Maths, Science and English
+VCE Tutoring
+VCE Subject Selection
+UCAT and GAMSAT
+New
+Our Approach
+About
+Contact
+We're hiring
+[aria-label] Sign in to the AJ Classes portal (staff, students and parents)
+Sign in
+Register Interest
+🔥
+Enrolling now for 2027:
+Register interest →
+AJ Classes: Selective Entry Exam & Interview Coaching
+Small-group coaching in Maths, Science and English for Years 5–10, plus NAPLAN preparation from Year 2. In person in Williams Landing, Truganina and Craigieburn, or online anywhere in Australia.
+Register Interest
+Ask a Question
+10 selective school offers in 2026
+20+ years of teaching experience
+Small groups, twice a week
+[aria-label] AJ Classes highlights
+[aria-label] Slide 1 of 4
+Our 2026 results
+10 selective high school offers
+5 John Monash Science School offers
+3 private school scholarships
+20+ years of teaching experience
+Join the 2027 batch →
+[aria-label] Slide 2 of 4
+Selective Entry 2027
+Ready for next year's selective entry exam?
+Reading, writing, maths and reasoning
+Timed practice under exam conditions
+Mock interviews with written feedback
+Register interest →
+[aria-label] Slide 3 of 4
+Strong foundations
+Start early, stay ahead
+NAPLAN preparation from Year 2
+Maths, Science and English tutoring
+Small groups, twice a week
+Book an assessment →
+[aria-label] Slide 4 of 4
+New for 2027
+UCAT and GAMSAT preparation
+Enrolments are open now
+Classes start in January 2027
+Register now to secure a place
+Register interest →
+[aria-label] Pause slideshow
+❚❚
+[aria-label] Previous slide
+←
+[aria-label] Go to slide 1
+[aria-label] Go to slide 2
+[aria-label] Go to slide 3
+[aria-label] Go to slide 4
+[aria-label] Next slide
+→
+Why AJ Classes
+Exam and interview ready
+We cover every part of selective entry, from reading, writing, maths and reasoning to mock interviews with written feedback.
+Small groups, real attention
+Two 1.5-hour classes a week in small groups (up to 10 students in person), so every student is seen, heard and challenged.
+Aligned to the Victorian Curriculum
+Our Maths, Science and English lessons follow what is taught in Victorian schools, so classes support schoolwork as well as exams.
+A plan for every student
+An initial assessment shows where your child stands, then we set personalised targets for the term.
+Qualified, checked teachers
+Qualified teachers with more than 20 years of combined teaching experience, each holding a Working with Children Check.
+Learning for everyone
+We believe every child should learn. Ask us about fee support.
+Our 2026 results
+10
+Selective high school offers for Year 9
+Melbourne High School
+4
+Suzanne Cory High School
+4
+The Mac.Robertson Girls' High School
+1
+Nossal High School
+1
+[aria-label] How we prepare for the selective entry exam
+How we prepare
+5
+John Monash Science School offers
+Year 10
+3
+Year 11
+2
+Victoria's specialist senior secondary school for science, maths and technology, with entry from Year 10.
+[aria-label] How we prepare for entry exams
+How we prepare
+3
+Private school scholarships
+Scholarships are usually awarded after the school's own scholarship exam, often followed by an interview.
+Practice in the style and timing of each school’s scholarship exam
+Mock interviews with written feedback
+[aria-label] How we prepare for scholarships
+How we prepare
+Our students also exceeded expectations in NAPLAN and improved significantly in ICAS.
+Hear from our families
+Parents tell their own story, in their own words.
+[alt]
+“We have seen a lot of improvement”
+Maths, English and science
+(watch on YouTube, opens in a new tab)
+[alt]
+“A very positive experience”
+Confidence and commitment
+(watch on YouTube, opens in a new tab)
+[alt]
+“It gives us great joy”
+Selective school admission
+(watch on YouTube, opens in a new tab)
+[alt]
+“We are very thankful”
+John Monash Science School offer
+(watch on YouTube, opens in a new tab)
+See all videos
+Watch on our YouTube channel
+Programmes
+Small-group classes and coaching from Year 2 through to university entry.
+Years 6–10
+Selective entry exam preparation
+Reading and writing
+Maths and reasoning
+Timed practice tests
+[aria-label] Learn more about Selective entry exam preparation
+Learn more →
+Years 8–10
+Selective school and scholarship interviews
+Mock interviews with feedback
+Help with applications
+Selective and private schools
+[aria-label] Learn more about Selective school and scholarship interviews
+Learn more →
+Accelerated pathways
+SEAL and scholarship preparation
+SEAL entry tests
+Scholarship exams
+Practice in real test style
+[aria-label] Learn more about SEAL and scholarship preparation
+Learn more →
+Years 2–9
+NAPLAN preparation
+Starts in Year 2
+All four tested areas
+Online test practice
+[aria-label] Learn more about NAPLAN preparation
+Learn more →
+Years 5–10
+ICAS preparation
+ICAS competition preparation
+Problem solving skills
+Strong improvement in 2026
+[aria-label] Learn more about ICAS preparation
+Learn more →
+Years 5–10
+Maths, Science and English tutoring
+Term-by-term tutoring
+Strong foundations
+Ahead at school
+[aria-label] Learn more about Maths, Science and English tutoring
+Learn more →
+Years 11–12
+VCE tutoring
+Maths, Science and Business
+Units 1–4, qualified teachers
+SACs and exam technique
+[aria-label] Learn more about VCE tutoring
+Learn more →
+Students + parents
+VCE subject-selection counselling
+Students and parents together
+Choosing the right subjects
+Pathways and prerequisites
+[aria-label] Learn more about VCE subject-selection counselling
+Learn more →
+Medicine and health
+New
+UCAT and GAMSAT preparation
+Medicine and health entry tests
+Enrolments open now
+Classes start January 2027
+[aria-label] Learn more about UCAT and GAMSAT preparation
+Learn more →
+Read our parent guide to the selective entry exam
+Read our parent guide to NAPLAN
+Read our parent guide to school scholarships
+Our Approach
+At AJ Classes, we believe every student can rise with the right guidance at the right time. We teach in small groups, so each student gets real attention while learning alongside motivated peers.
+Selective entry isn't only about the exam. We build strong foundations in Maths, Science and English, sharpen exam technique under timed conditions, and prepare students to speak with confidence at interview.
+Parents are part of the journey too. We keep you informed about your child's progress and next steps.
+Step 1 of 4
+Assess
+We start by knowing your child.
+A first assessment pinpoints exactly where your child stands — their strengths, gaps and goals.
+Step 2 of 4
+Plan
+We build a plan that fits.
+We place your child in the right small group and set clear, personal targets for the term.
+Step 3 of 4
+Practise
+We turn practice into confidence.
+Twice-weekly classes build real skill, and timed practice builds exam confidence.
+Step 4 of 4
+Review
+We keep you in the loop.
+You get regular feedback and progress updates, and focused interview preparation when it counts.
+About Us
+AJ Classes started with a simple belief: every child can learn and rise, whatever their background. From our classrooms in Williams Landing, Truganina and Craigieburn, and online for families across Australia, we prepare students for Victoria's selective entry high schools, from the exam through to the interview, and support them from their first NAPLAN to choosing VCE subjects and beyond. We keep our groups small and our standards high, and we offer fee support so that more motivated students can learn with us.
+Our team
+Our qualified teachers bring more than 20 years of combined teaching experience in Maths, Science and English, and in preparing students for selective entry exams and interviews.
+[aria-label] Working with Children Check held: about the check on vic.gov.au (opens in a new tab)
+Working with Children Check held
+Ready to see what your child can achieve?
+Register your interest and we'll contact you to book an initial assessment. No obligation, just a clear picture of where your child stands today.
+Register Interest
+Frequently Asked Questions
+What is the Victorian selective entry exam?
+Victoria's selective entry high schools offer places for Year 9 through a statewide entrance exam that students sit in Year 8. The exam tests skills such as reading, writing, mathematics and reasoning. We cover every section: reading comprehension, creative and persuasive writing, mathematics, and verbal and quantitative reasoning. Places are highly competitive, so early, structured preparation makes a real difference.
+Which year levels does AJ Classes teach?
+NAPLAN preparation starts in Year 2, and Maths, Science and English tutoring runs from Year 5 to Year 10. Selective entry exam preparation runs from Year 6, and interview coaching from Year 8. We also offer SEAL and scholarship preparation, VCE subject-selection counselling, and UCAT and GAMSAT preparation (classes start January 2027).
+Do you help with choosing VCE subjects?
+Yes. We run counselling sessions with students and their parents together, giving complete guidance on choosing VCE subjects that suit the student's strengths, interests and future goals.
+Are classes online or in person?
+Both. We run small in-person classes in Williams Landing, Truganina and Craigieburn, and live online classes for students anywhere in Australia.
+How big are the groups?
+In-person groups have up to 10 students, so everyone gets attention; online group sizes vary. Classes are live and teacher-led, and run for 1.5 hours, twice a week.
+How do I enrol?
+Register your interest using the form on this page. We'll get back to you within 3 business days to book an initial assessment, explain fees, and share term dates and the timetable. Our 2027 batch starts on 12 October 2026. Joining mid-term is considered case by case.
+How much are the fees?
+Our fees depend on year level and class, and are listed on our fees page. We believe every child should learn, so please ask us about fee support.
+See our fees
+Are your teachers checked and qualified?
+Yes. All our teachers are qualified, with more than 20 years of combined teaching experience, and each holds a current Working with Children Check.
+Register your interest
+Leave your name and email, and we'll be in touch within 3 business days. There's no obligation.
+Your name
+Email
+Phone
+(optional)
+How can we help?
+(optional)
+Email me about AJ Classes updates and enrolment openings.
+By submitting, you confirm you’ve read our
+Privacy Policy
+.
+Register interest
+Contact details
+Email
+hello@ajclasses.com.au
+Phone
++61 469 800 685
+Address
+4 Patchouli St, Truganina VIC 3029
+Classes
+Williams Landing, Truganina and Craigieburn VIC · Online across Australia
+Response time
+Within 3 business days
+[alt] AJ Classes logo
+AJ
+Classes
+Every student can rise.
+Stay in the loop
+A weekly update for parents and guardians: news, events, enrolments and study tips.
+Parent or guardian email
+By subscribing, you agree to receive AJ Classes updates by email. We'll email you a link to confirm. Unsubscribe any time.
+Subscribe
+Contact
+hello@ajclasses.com.au
++61 469 800 685
+4 Patchouli St, Truganina VIC 3029
+Williams Landing, Truganina and Craigieburn VIC · Online across Australia
+Follow AJ Classes
+[aria-label] AJ Classes on social media
+Instagram
+Facebook
+YouTube
+TikTok
+WhatsApp
+[aria-label] Tutoring areas
+Tutoring near you
+Melbourne's West
+Melbourne's North
+© <year> AJ Classes. All rights reserved.
+Fees
+Videos
+FAQ
+Parent guides
+We're hiring
+Privacy Policy
+Sign in
+We work to keep this website accurate, but details such as class times and fees can change. Please check with us before you decide.
+[aria-label] Chat with AJ Classes on WhatsApp (opens WhatsApp)
+Chat on WhatsApp
