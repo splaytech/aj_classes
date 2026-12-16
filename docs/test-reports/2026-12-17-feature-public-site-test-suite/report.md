@@ -27,7 +27,7 @@ Severity: High, Medium, Low. No High findings.
 
 | # | Severity | Finding | Status |
 | --- | --- | --- | --- |
-| 1 | Medium | The FAQ says "Our 2027 batch starts on 12 October 2026", which is now past. It is also in the home page's structured data, which Google reads. | **Needs Saurabh** (wording) |
+| 1 | Medium | The FAQ said "Our 2027 batch starts on 12 October 2026", which had passed; it is also in the home page's structured data. It now gives the two batches AJ confirmed, 4 and 11 January 2027 (the year is our reading). | Fixed |
 | 2 | Medium | Video links' spoken names did not include all the words on the card, so voice control could not open them (WCAG 2.5.3). | Fixed |
 | 3 | Medium | The fourth "Our Approach" step sentence was below 4.5:1 contrast. It now uses the darker brand blue. | Fixed |
 | 4 | Low | Button wording varies: "Register Interest", "Register interest", "Register your interest". | **Needs Saurabh** |

@@ -189,7 +189,7 @@ structured data:
           "name": "How do I enrol?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Register your interest using the form on this page. We'll get back to you within 3 business days to book an initial assessment, explain fees, and share term dates and the timetable. Our 2027 batch starts on 12 October 2026. Joining mid-term is considered case by case."
+            "text": "Register your interest using the form on this page. We'll get back to you within 3 business days to book an initial assessment, explain fees, and share term dates and the timetable. We have two 2027 batches, starting on 4 January 2027 and 11 January 2027. Joining mid-term is considered case by case."
           }
         },
         {
@@ -460,7 +460,7 @@ Both. We run small in-person classes in Williams Landing, Truganina and Craigieb
 How big are the groups?
 In-person groups have up to 10 students, so everyone gets attention; online group sizes vary. Classes are live and teacher-led, and run for 1.5 hours, twice a week.
 How do I enrol?
-Register your interest using the form on this page. We'll get back to you within 3 business days to book an initial assessment, explain fees, and share term dates and the timetable. Our 2027 batch starts on 12 October 2026. Joining mid-term is considered case by case.
+Register your interest using the form on this page. We'll get back to you within 3 business days to book an initial assessment, explain fees, and share term dates and the timetable. We have two 2027 batches, starting on 4 January 2027 and 11 January 2027. Joining mid-term is considered case by case.
 How much are the fees?
 Our fees depend on year level and class, and are listed on our fees page. We believe every child should learn, so please ask us about fee support.
 See our fees

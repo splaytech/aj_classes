@@ -259,7 +259,7 @@ export const FAQ = {
     {
       question: 'How do I enrol?',
       answer:
-        "Register your interest using the form on this page. We'll get back to you within 3 business days to book an initial assessment, explain fees, and share term dates and the timetable. Our 2027 batch starts on 12 October 2026. Joining mid-term is considered case by case.",
+        "Register your interest using the form on this page. We'll get back to you within 3 business days to book an initial assessment, explain fees, and share term dates and the timetable. We have two 2027 batches, starting on 4 January 2027 and 11 January 2027. Joining mid-term is considered case by case.",
     },
     {
       question: 'How much are the fees?',
