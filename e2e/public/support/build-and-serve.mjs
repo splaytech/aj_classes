@@ -10,6 +10,9 @@ const port = process.argv[2];
 
 const env = {
   ...process.env,
+  // Inside a container "localhost" can mean ::1 to one half of the pre-render and 127.0.0.1 to
+  // the other, which fails the build.
+  NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --dns-result-order=ipv4first`.trim(),
   VITE_APP_ENV: 'production',
   VITE_SITE_URL: 'https://ajclasses.com.au',
   // Placeholders that switch on the same public features production has (portal link, enquiry

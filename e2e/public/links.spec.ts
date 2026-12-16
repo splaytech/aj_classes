@@ -1,6 +1,9 @@
 // Every link: each internal page, anchor and file a page points to must exist, and the home
 // page's buttons must land where they say. Outside sites are checked by external.spec.ts.
 
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { collectLinks, type PageLinks } from './support/links.js';
 import { ALL_PAGES, INDEXED_PAGES, MISSING_PAGE, SITE_URL, WIDTHS } from './support/site.js';
 import { expect, openPage, test } from './support/test.js';
@@ -43,6 +46,16 @@ test('email and phone links are well formed', async ({ page }) => {
     for (const href of links) if (/^(mailto|tel):/.test(href)) found.add(href.split('?')[0]!);
   }
   expect([...found].sort()).toEqual(['mailto:hello@ajclasses.com.au', 'tel:+61469800685']);
+});
+
+test('every page the build made is one this suite checks', () => {
+  const build = fileURLToPath(new URL('../../apps/web/build/client', import.meta.url));
+  const built = readdirSync(build, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file === 'index.html' || file.endsWith('/index.html'))
+    .map((file) => `/${file.replace(/\/?index\.html$/, '')}`)
+    // The 404 page is checked through MISSING_PAGE.
+    .filter((path) => path !== '/404');
+  expect(built.sort()).toEqual(ALL_PAGES.filter((path) => path !== MISSING_PAGE).sort());
 });
 
 test('the sitemap lists exactly the pages this suite checks', async ({ request }) => {

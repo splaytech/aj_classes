@@ -66,6 +66,8 @@ export const test = base.extend<{ services: FakeServices }>({
 /** Opens a page and waits until it has stopped changing. */
 export async function openPage(page: Page, path: string): Promise<void> {
   await page.goto(path, { waitUntil: 'networkidle' });
+  // The news is read after the page arrives, and "network idle" can come before it is shown.
+  await expect(page.getByText(/^Loading/)).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
 }
 

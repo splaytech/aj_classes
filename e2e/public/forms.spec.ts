@@ -60,6 +60,7 @@ test('the newsletter form refuses a bad address and accepts a good one', async (
   const form = page.locator('footer form');
   await form.getByRole('textbox').fill('nope');
   await form.getByRole('button').click();
+  await expect(form.getByRole('alert')).toBeVisible();
   expect(services.subscriptions).toEqual([]);
   await form.getByRole('textbox').fill('parent@example.test');
   await form.getByRole('button').click();
