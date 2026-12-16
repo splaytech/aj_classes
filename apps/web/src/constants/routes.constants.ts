@@ -15,6 +15,7 @@ export const ROUTES = {
   policies: '/policies', // every policy in one place; linked only from the consent boxes, not indexed
   subscribed: '/subscribed', // Kit sends people here after they confirm their subscription
   fees: '/fees', // public fee table (fees.constants.ts)
+  videos: '/videos', // gallery of our YouTube videos (videos.constants.ts)
   posts: '/posts', // admin daily posts, public (posts.md)
   deleteAccount: '/delete-account', // how to ask for account deletion (Google Play needs a web page)
   careers: '/careers', // "We're hiring" page (we-are-hiring 01)

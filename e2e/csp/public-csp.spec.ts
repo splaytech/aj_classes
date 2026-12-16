@@ -30,6 +30,7 @@ const PAGES = [
   '/delete-account',
   '/careers',
   '/fees',
+  '/videos',
   '/posts',
   '/subscribed',
   '/nope',
