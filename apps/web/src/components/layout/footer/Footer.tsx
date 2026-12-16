@@ -19,6 +19,7 @@ import {
   AREAS,
   AREA_PAGE,
   TAGLINE,
+  VIDEOS,
   sectionLink,
   areaPath,
 } from '@/constants';
@@ -96,6 +97,7 @@ export function Footer() {
           <span className={styles.legal}>
             {hasNews && <a href={ROUTES.posts}>{FOOTER.newsLink}</a>}
             <a href={ROUTES.fees}>{FEES.navLabel}</a>
+            <a href={ROUTES.videos}>{VIDEOS.footerLabel}</a>
             <a href={sectionLink(SECTION_IDS.faq)}>{FOOTER.faqLink}</a>
             <a href={ROUTES.resources}>{RESOURCES.footerLink}</a>
             <a href={NAV.careersLink.href}>{NAV.careersLink.label}</a>

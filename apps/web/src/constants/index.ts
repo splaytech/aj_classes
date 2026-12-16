@@ -21,4 +21,5 @@ export * from './seo.constants';
 export * from './policy.constants';
 export * from './sign-up.constants';
 export * from './subjects.constants';
+export * from './videos.constants';
 export * from './areas.constants';
