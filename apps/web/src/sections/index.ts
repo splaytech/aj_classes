@@ -8,4 +8,5 @@ export { Faq } from './faq/Faq';
 export { Hero } from './hero/Hero';
 export { Programmes } from './programmes/Programmes';
 export { Results } from './results/Results';
+export { Videos } from './videos/Videos';
 export { WhyUs } from './why-us/WhyUs';

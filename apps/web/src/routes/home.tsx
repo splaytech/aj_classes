@@ -12,6 +12,7 @@ import {
   Hero,
   Programmes,
   Results,
+  Videos,
   WhyUs,
 } from '@/sections';
 import { buildHomeJsonLd, buildPageMeta } from '@/lib/seo';
@@ -26,6 +27,7 @@ export default function HomePage() {
       <Hero />
       <WhyUs />
       <Results />
+      <Videos />
       <Programmes />
       <Approach />
       <About />
