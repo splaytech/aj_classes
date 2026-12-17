@@ -1,0 +1,120 @@
+/* Grows from nothing so the page eases down instead of jumping when the bar arrives. */
+.grow {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grow {
+    animation: grow 400ms ease-out;
+  }
+}
+
+@keyframes grow {
+  from {
+    grid-template-rows: 0fr;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+.bar {
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  border-bottom: 4px solid var(--color-secondary);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  text-align: center;
+}
+
+.heading {
+  font-size: var(--font-size-h3);
+  line-height: 1.2;
+}
+
+.detail {
+  font-size: var(--font-size-body);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-6);
+  border: 2px solid var(--color-secondary);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+/* Gold with navy text: well above 4.5:1. */
+.primary {
+  background: var(--color-secondary);
+  color: var(--color-bg-inverse);
+}
+
+.secondary {
+  color: var(--color-text-inverse);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 3px solid var(--color-focus-inverse);
+  outline-offset: 2px;
+}
+
+@media (width <= 30rem) {
+  .actions {
+    width: 100%;
+  }
+
+  .primary,
+  .secondary {
+    flex: 1;
+  }
+}
+
+/* The fee line: small, on its own row under the text and buttons. */
+.fee {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.fee a {
+  color: var(--color-text-inverse);
+  text-decoration: underline;
+}
+
+.fee a:focus-visible {
+  outline: 2px solid var(--color-focus-inverse);
+  outline-offset: 2px;
+}

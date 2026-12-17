@@ -102,6 +102,7 @@ select unnest(array[
   'mock_exam_codes(uuid)', 'mock_exam_make_codes(uuid,integer)', 'mock_exam_move_component(uuid,integer)',
   'mock_exam_open(uuid)', 'mock_exam_release(uuid)', 'mock_exam_split_weights(uuid)', 'mock_exam_withdraw(uuid)',
   'mock_exams_admin_list()', 'mock_exams_for_me()', 'mock_redeem_exam_code(uuid,text)',
+  'mock_exam_public_notice()',
   'mock_exam_admin_results(uuid)', 'mock_exam_leaderboard(uuid,uuid)', 'mock_exam_result(uuid)',
   'parent_mock_result(uuid,uuid)', 'parent_mock_results(uuid)',
   'mock_component_save_text(uuid,uuid,text)', 'mock_marking_answers(uuid)', 'mock_marking_queue()',
