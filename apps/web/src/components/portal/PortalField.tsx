@@ -72,9 +72,9 @@ type TextInputProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  type?: 'text' | 'email' | 'tel';
+  type?: 'text' | 'email' | 'tel' | 'date';
   /** Which on-screen keyboard phones show, e.g. the phone keypad. */
-  inputMode?: 'tel';
+  inputMode?: 'tel' | 'decimal';
   autoComplete?: string;
   placeholder?: string;
   error?: string;

@@ -538,6 +538,80 @@ export type Database = {
           },
         ];
       };
+      families: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+        };
+        Relationships: [];
+      };
+      family_payments: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          created_by: string | null;
+          family_id: string | null;
+          id: string;
+          invoice_ref: string;
+          note: string;
+          paid_on: string;
+          payer_name: string;
+          reference: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          created_by?: string | null;
+          family_id?: string | null;
+          id?: string;
+          invoice_ref?: string;
+          note?: string;
+          paid_on: string;
+          payer_name: string;
+          reference?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          created_by?: string | null;
+          family_id?: string | null;
+          id?: string;
+          invoice_ref?: string;
+          note?: string;
+          paid_on?: string;
+          payer_name?: string;
+          reference?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'family_payments_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'family_payments_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       mock_exams: {
         Row: {
           any_year: boolean;
@@ -1121,6 +1195,7 @@ export type Database = {
           consent_recorded_by: string | null;
           consent_source: string | null;
           created_at: string;
+          family_id: string;
           full_name: string;
           id: string;
           is_active: boolean;
@@ -1134,6 +1209,7 @@ export type Database = {
           consent_recorded_by?: string | null;
           consent_source?: string | null;
           created_at?: string;
+          family_id?: string;
           full_name: string;
           id?: string;
           is_active?: boolean;
@@ -1146,6 +1222,7 @@ export type Database = {
           consent_recorded_by?: string | null;
           consent_source?: string | null;
           created_at?: string;
+          family_id?: string;
           full_name?: string;
           id?: string;
           is_active?: boolean;
@@ -1159,6 +1236,13 @@ export type Database = {
             columns: ['consent_recorded_by'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'students_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
             referencedColumns: ['id'];
           },
           {
@@ -1180,6 +1264,8 @@ export type Database = {
         Returns: undefined;
       };
       accept_policy_update: { Args: Record<PropertyKey, never>; Returns: undefined };
+      admin_assign_payment: { Args: { family_code: string; payment: string }; Returns: undefined };
+      admin_delete_payment: { Args: { payment: string }; Returns: undefined };
       admin_email_problems: {
         Args: { max_rows?: number };
         Returns: {
@@ -1255,12 +1341,24 @@ export type Database = {
       };
       admin_promote_user: { Args: { target: string; target_student: string }; Returns: undefined };
       admin_record_consent: { Args: { target_student: string }; Returns: undefined };
+      admin_record_payment: {
+        Args: {
+          amount_cents: number;
+          invoice_ref: string;
+          note: string;
+          paid: string;
+          payer: string;
+          reference: string;
+        };
+        Returns: Json;
+      };
       admin_set_active: { Args: { active: boolean; target: string }; Returns: undefined };
       admin_set_role: {
         Args: { new_role: Database['public']['Enums']['app_role']; target: string };
         Returns: undefined;
       };
       admin_set_sign_up_open: { Args: { is_open: boolean }; Returns: undefined };
+      admin_set_student_family: { Args: { family_code: string; student: string }; Returns: string };
       admin_unlink_parent: {
         Args: { target_parent: string; target_student: string };
         Returns: undefined;

@@ -475,6 +475,8 @@ export type StudentFamily = StudentSummary & {
   account: FamilyAccount | null;
   parents: FamilyAccount[];
   classes: { id: string; name: string }[];
+  /** The code families put in a payment description, and who shares it. */
+  familyCode: FamilyCode;
 };
 
 /**
@@ -552,6 +554,35 @@ export type FamilyAssignmentView = Pick<
 export type ChildAccountStatus = 'none' | 'invited' | 'active' | 'deactivated';
 
 /** A parent's linked child (FP1). */
+// --- Family codes and payments (docs/delivery/2026-12-17-family-payments) --------
+
+/** A family's code and the students (by name) who share it. */
+export type FamilyCode = { code: string; studentNames: string[] };
+
+export type Payment = {
+  id: string;
+  paidOn: string;
+  amountCents: number;
+  payerName: string;
+  reference: string;
+  invoiceRef: string;
+  note: string;
+  /** Null: no family code was found in the description yet. */
+  family: FamilyCode | null;
+};
+
+export type PaymentInput = {
+  paidOn: string;
+  amountCents: number;
+  payerName: string;
+  reference: string;
+  invoiceRef: string;
+  note: string;
+};
+
+/** What recording a payment found: the family code in its description, if any. */
+export type RecordedPayment = { id: string; code: string | null };
+
 export type Child = {
   id: string;
   fullName: string;

@@ -156,6 +156,10 @@ const ERROR_KEYS_BY_OWN_KEY: Record<string, ErrorKey> = {
   mock_no_code_needed: 'mockNoCodeNeeded',
   mock_closed: 'mockClosed',
   mock_code_used: 'mockCodeUsed',
+  // Family codes and payments (20261220100000)
+  family_not_found: 'familyNotFound',
+  payment_not_found: 'paymentNotFound',
+  student_not_found: 'studentNotFound',
   // Mock tests with components (20261216100000)
   mock_dates_missing: 'mockDatesMissing',
   mock_dates_order: 'mockDatesOrder',

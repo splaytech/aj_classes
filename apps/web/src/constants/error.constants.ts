@@ -105,6 +105,10 @@ export const PORTAL_ERRORS = {
     'This mock test doesn’t need a code. Turn on “Needs a code” in Edit details first.',
   mockClosed: 'This mock test has closed.',
   mockCodeUsed: 'This code has already been used, so it can’t be cancelled.',
+  // Family codes and payments (docs/delivery/2026-12-17-family-payments)
+  familyNotFound: 'We don’t have a family with that code. Check it and try again.',
+  paymentNotFound: 'That payment has already been removed.',
+  studentNotFound: 'That student has already been removed.',
   mockCodeUnknown: 'We don’t recognise that code. Check it and try again.',
   mockCodeOtherTest: 'That code is for a different mock test.',
   mockCodeTaken: 'That code has already been used.',

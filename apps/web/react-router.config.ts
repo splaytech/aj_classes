@@ -17,6 +17,7 @@ export default {
     ROUTES.deleteAccount,
     ROUTES.careers,
     ROUTES.fees,
+    ROUTES.pay,
     ROUTES.videos,
     ...PROGRAMME_PATHS, // includes VCE
     ROUTES.resources,

@@ -36,7 +36,7 @@ export const INDEXED_PAGES = [
 export const MISSING_PAGE = '/no-such-page';
 
 /** Real pages that are deliberately left out of the sitemap, plus the 404 page. */
-export const UNLISTED_PAGES = ['/policies', '/subscribed', MISSING_PAGE];
+export const UNLISTED_PAGES = ['/policies', '/subscribed', '/pay', MISSING_PAGE];
 
 export const ALL_PAGES = [...INDEXED_PAGES, ...UNLISTED_PAGES];
 
