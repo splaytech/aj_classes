@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { MOCK_PASS_LABELS, MOCK_RESULT } from '@/constants';
-import { formatDateTime } from '@/lib/format';
 import type { MockTestView } from '@/services';
 
 import { MockTestResult } from './MockTestResult';
@@ -25,28 +24,8 @@ const TEST: MockTestView = {
   percentile: null,
   closesAt: null,
   answersHeld: false,
-  questions: [
-    {
-      id: 'q1',
-      position: 1,
-      prompt: 'First?',
-      options: ['Yes', 'No'],
-      marks: 1,
-      selectedOption: 0,
-      correctOption: 0,
-      explanation: 'Because.',
-    },
-    {
-      id: 'q2',
-      position: 5,
-      prompt: 'Second?',
-      options: ['Red', 'Blue'],
-      marks: 1,
-      selectedOption: null,
-      correctOption: 1,
-      explanation: '',
-    },
-  ],
+  // After submitting the database sends no questions: marks only.
+  questions: [],
 };
 
 describe('MockTestResult', () => {
@@ -66,43 +45,6 @@ describe('MockTestResult', () => {
     expect(screen.getByText(label)).toBeInTheDocument();
   });
 
-  it('shows marks earned under each question only when the number is there (AC 22)', () => {
-    const questions = [
-      { ...TEST.questions[0]!, marks: 3, marksEarned: 3 },
-      { ...TEST.questions[1]!, marks: 2, marksEarned: 0 },
-    ];
-    render(<MockTestResult test={{ ...TEST, questions }} />);
-    expect(screen.getByText(MOCK_RESULT.questionMarks(3, 3))).toBeInTheDocument();
-    expect(screen.getByText(MOCK_RESULT.questionMarks(0, 2))).toBeInTheDocument();
-  });
-
-  it('holds correct answers until the closing date, but still shows the score and choices', () => {
-    const closesAt = '2999-01-01T09:00:00.000Z';
-    const questions = TEST.questions.map(
-      ({ id, position, prompt, options, marks, selectedOption }) => ({
-        id,
-        position,
-        prompt,
-        options,
-        marks,
-        selectedOption,
-      }),
-    );
-    render(<MockTestResult test={{ ...TEST, closesAt, answersHeld: true, questions }} />);
-    expect(screen.getByText('1 of 2 marks (50%)')).toBeInTheDocument();
-    expect(screen.getByText(MOCK_RESULT.answersHeld(formatDateTime(closesAt)))).toBeInTheDocument();
-    expect(
-      screen.getByText(MOCK_RESULT.line(MOCK_RESULT.yourAnswer, MOCK_RESULT.choice('A', 'Yes'))),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(new RegExp(`^${MOCK_RESULT.correctAnswer}:`))).toBeNull();
-    expect(screen.queryByText(new RegExp(`^${MOCK_RESULT.explanation}:`))).toBeNull();
-  });
-
-  it('shows no per-question marks when marksEarned is absent', () => {
-    render(<MockTestResult test={TEST} />);
-    expect(screen.queryByText(/ of \d+ marks$/, { selector: 'p' })).toBeNull();
-  });
-
   it('moves focus to the result heading only when asked, as right after Submit (BUG-4)', () => {
     const { unmount } = render(<MockTestResult test={TEST} />);
     expect(document.body).toHaveFocus();
@@ -112,51 +54,18 @@ describe('MockTestResult', () => {
     expect(screen.getByRole('heading', { name: MOCK_RESULT.heading })).toHaveFocus();
   });
 
-  it('wraps long unbroken answers and explanations (BUG-5)', () => {
-    const long = 'w'.repeat(300);
-    render(
-      <MockTestResult
-        test={{
-          ...TEST,
-          questions: [
-            { ...TEST.questions[0]!, prompt: long, options: [long, 'No'], explanation: long },
-          ],
-        }}
-      />,
-    );
-
-    for (const element of screen.getAllByText(new RegExp(long))) {
-      expect(element).toHaveStyle({ overflowWrap: 'anywhere' });
-    }
-  });
-
-  it('shows each choice, the correct option and the explanation, numbered by order', () => {
+  it('shows only the marks: no question, choice, answer or explanation', () => {
     render(<MockTestResult test={TEST} />);
 
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
-      MOCK_RESULT.question(1),
-      MOCK_RESULT.question(2),
-    ]);
+    expect(screen.getByText('1 of 2 marks (50%)')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
     expect(
-      screen.getByText(MOCK_RESULT.line(MOCK_RESULT.yourAnswer, MOCK_RESULT.choice('A', 'Yes'))),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        MOCK_RESULT.line(MOCK_RESULT.correctAnswer, MOCK_RESULT.choice('B', 'Blue')),
+      screen.queryByText(
+        new RegExp(
+          `^(${MOCK_RESULT.yourAnswer}|${MOCK_RESULT.correctAnswer}|${MOCK_RESULT.explanation}):`,
+        ),
       ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(MOCK_RESULT.line(MOCK_RESULT.explanation, 'Because.')),
-    ).toBeInTheDocument();
-  });
-
-  it('says "No answer." for a blank question and skips an empty explanation', () => {
-    render(<MockTestResult test={TEST} />);
-
-    expect(
-      screen.getByText(MOCK_RESULT.line(MOCK_RESULT.yourAnswer, MOCK_RESULT.noAnswer)),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText(new RegExp(`^${MOCK_RESULT.explanation}:`))).toHaveLength(1);
+    ).toBeNull();
   });
 
   const CLOSED = '2020-01-01T09:00:00.000Z';

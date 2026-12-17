@@ -191,17 +191,14 @@ select lives_ok(format('select public.mock_save_mark(%L, %L, 4)', (select child 
   'Marking carries on after closing');
 
 -- ---------------------------------------------------------------------------
--- Published: the writer sees their answer, mark and comment; marks are locked
+-- Published: the writer sees their marks only; marks are locked
 -- ---------------------------------------------------------------------------
 
 select tests.authenticate_as('00000000-0000-0000-0000-000000000101');
 create temp table mine as select public.mock_exam_result(pg_temp.e1()) as r;
 select is((select row(r->>'published', r->>'final_score')::text from mine), '(true,58.8)', 'The first read publishes');
-select is((select row(r->'components'->0->'questions'->1->>'awarded_marks',
-                      r->'components'->0->'questions'->1->>'marker_comment',
-                      r->'components'->0->'questions'->2->>'awarded_marks')::text from mine),
-  '(8,Better,0)', 'Mark and comment, and 0 for a blank');
-select ok(not (select r::text ~ 'SECRET|marking_notes|Child story' from mine), 'No notes and no one else''s answer');
+select ok(not (select r::text ~ 'SECRET|marking_notes|Child story|Better|questions|answer_text|marker_comment|awarded_marks' from mine),
+  'The writer gets marks only: no paper, answer, comment or notes');
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000d1');
 select ok(not (public.parent_mock_result('00000000-0000-0000-0000-00000000f001', pg_temp.e1())::text

@@ -171,26 +171,21 @@ select tests.authenticate_as('00000000-0000-0000-0000-0000000000c1');
 create temp table mine as select public.mock_exam_result(pg_temp.e1()) as r;
 select is((select row(r->>'final_score', r->>'rank', r->>'takers', r->>'percentile')::text from mine),
   '(75.0,4,16,66)', 'The taker''s own final score, rank and percentile');
-select ok(not ((select r->'components'->0 from mine) ?| array['score', 'weight'])
-          and not ((select r->'components'->0->'questions'->0 from mine) ? 'marks_earned'),
+select ok(not ((select r->'components'->0 from mine) ?| array['score', 'weight']),
   'Component scores are off by default');
-select is((select row(r->'components'->0->'questions'->3->>'selected_option',
-                      r->'components'->0->'questions'->3->>'correct_option',
-                      r->'components'->0->'questions'->3->>'explanation')::text from mine),
-  '(0,1,Because)', 'Their answer, the correct one and the explanation');
+select ok(not (select r::text ~ 'questions|passages|correct_option|explanation|selected_option|marks_earned' from mine),
+  'The result carries scores only: no paper, answers or explanations');
 
 select tests.authenticate_as('00000000-0000-0000-0000-000000000111');
-select is((select row(r->'components'->1->>'attempted', jsonb_array_length(r->'components'->1->'questions'))::text
-           from (select public.mock_exam_result(pg_temp.e1()) as r) x), '(false,0)',
-  'A component not attempted says so and shows no paper');
+select is((select r->'components'->1->>'attempted' from (select public.mock_exam_result(pg_temp.e1()) as r) x),
+  'false', 'A component not attempted says so');
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000a1', 'aal2');
 select lives_ok(format('update public.mock_exams set show_component_scores = true where id = %L', pg_temp.e1()),
   'The switch can be turned on after publishing');
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000c1');
-select is((select row(r->'components'->0->>'score', r->'components'->0->>'weight',
-                      r->'components'->0->'questions'->0->>'marks_earned')::text
-           from (select public.mock_exam_result(pg_temp.e1()) as r) x), '(75.0,60,1)',
+select is((select row(r->'components'->0->>'score', r->'components'->0->>'weight')::text
+           from (select public.mock_exam_result(pg_temp.e1()) as r) x), '(75.0,60)',
   'Then component scores are shown');
 
 -- ---------------------------------------------------------------------------
