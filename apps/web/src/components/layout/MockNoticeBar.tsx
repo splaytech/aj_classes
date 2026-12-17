@@ -2,7 +2,7 @@
 // Register. It renders nothing until the live check finds a test, so the pre-rendered pages
 // are unchanged when none is live. It grows in rather than jumping (MockNoticeBar.module.css).
 
-import { APP_CONFIG, MOCK_NOTICE, PORTAL_ROUTES } from '@/constants';
+import { APP_CONFIG, MOCK_NOTICE, PORTAL_ROUTES, ROUTES } from '@/constants';
 import { describeMockNotice } from '@/lib/mock-notice';
 import { useMockNotice } from '@/lib/use-mock-notice';
 
@@ -32,6 +32,11 @@ export function MockNoticeBar() {
               </a>
             </div>
           )}
+          <p className={styles.fee}>
+            {MOCK_NOTICE.fee.price} <a href={ROUTES.terms}>{MOCK_NOTICE.fee.terms}</a>{' '}
+            {MOCK_NOTICE.fee.payIntro}{' '}
+            <a href={MOCK_NOTICE.howToPayPath}>{MOCK_NOTICE.fee.howToPay}</a>
+          </p>
         </div>
       </section>
     </div>

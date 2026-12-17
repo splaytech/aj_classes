@@ -100,3 +100,21 @@
     flex: 1;
   }
 }
+
+/* The fee line: small, on its own row under the text and buttons. */
+.fee {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.fee a {
+  color: var(--color-text-inverse);
+  text-decoration: underline;
+}
+
+.fee a:focus-visible {
+  outline: 2px solid var(--color-focus-inverse);
+  outline-offset: 2px;
+}

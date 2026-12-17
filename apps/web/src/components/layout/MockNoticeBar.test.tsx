@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { APP_CONFIG, MOCK_NOTICE, PORTAL_ROUTES } from '@/constants';
+import { APP_CONFIG, MOCK_NOTICE, PORTAL_ROUTES, ROUTES } from '@/constants';
 import { getMockNotice } from '@/services';
 
 import { MockNoticeBar } from './MockNoticeBar';
@@ -33,6 +33,20 @@ describe('MockNoticeBar', () => {
     expect(region).toHaveTextContent(MOCK_NOTICE.openHeading);
     expect(region).toHaveTextContent('Year 7 Mock Test');
     expect(region).toHaveTextContent(MOCK_NOTICE.closes);
+  });
+
+  it('shows the fee in small text with links to the terms and how to pay', async () => {
+    vi.mocked(getMockNotice).mockResolvedValue(OPEN_NOW);
+    render(<MockNoticeBar />);
+    expect(await screen.findByText(new RegExp('per mock test'))).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: MOCK_NOTICE.fee.terms })).toHaveAttribute(
+      'href',
+      ROUTES.terms,
+    );
+    expect(screen.getByRole('link', { name: MOCK_NOTICE.fee.howToPay })).toHaveAttribute(
+      'href',
+      MOCK_NOTICE.howToPayPath,
+    );
   });
 
   it('announces a test that opens soon', async () => {
