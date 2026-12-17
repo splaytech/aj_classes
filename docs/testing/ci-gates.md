@@ -1,6 +1,6 @@
 # CI quality gates: how to run each one locally
 
-`.github/workflows/ci.yml` runs five jobs on every pull request and every push to `develop` and
+`.github/workflows/ci.yml` runs six jobs on every pull request and every push to `develop` and
 `main`. Each one is its own named check, so a red check says which gate failed. This page gives
 the same commands CI runs, from the repo root. The design is in
 [03b §6](../delivery/2026-10-25-pending-requirements/03b-design-items-4-8.md) and
@@ -13,6 +13,7 @@ the same commands CI runs, from the repo root. The design is in
 | `E2E smoke` | the Playwright suite in `e2e/` on the dev server | about 2 min (plus the stack) |
 | `Lighthouse` | mobile Lighthouse budget, no `supabase.co` requests, CSP sweep | about 4 min |
 | `Structured data` | the JSON-LD on every pre-rendered page | under 1 min |
+| `Public website` | words, pixels, links, forms and accessibility on every public page ([how to run](../../e2e/public/README.md)) | about 2 min |
 
 First install the workspace once (Node 24 and pnpm; see the README's
 [Getting started](../../README.md#getting-started)). It installs `apps/web` and `e2e/` together:

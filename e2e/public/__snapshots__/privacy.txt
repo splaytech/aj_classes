@@ -1,0 +1,130 @@
+title: Privacy Policy | AJ Classes
+meta theme-color: #2563eb
+meta description: How AJ Classes collects, uses and protects your personal information.
+meta og:type: website
+meta og:site_name: AJ Classes
+meta og:locale: en_AU
+meta og:title: Privacy Policy | AJ Classes
+meta og:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta og:url: https://ajclasses.com.au/privacy
+meta og:image: https://ajclasses.com.au/og-image.png
+meta og:image:width: 1200
+meta og:image:height: 630
+meta og:image:alt: AJ Classes: Selective Entry Exam Tutoring
+meta twitter:card: summary_large_image
+meta twitter:title: Privacy Policy | AJ Classes
+meta twitter:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta twitter:image: https://ajclasses.com.au/og-image.png
+canonical: https://ajclasses.com.au/privacy
+--- page ---
+Skip to main content
+[aria-label] AJ Classes home
+[alt] AJ Classes logo
+AJ
+Classes
+Open menu
+[aria-label] Main navigation
+Programmes
+Selective Entry Exam
+Interviews
+SEAL and Scholarships
+NAPLAN
+ICAS
+Maths, Science and English
+VCE Tutoring
+VCE Subject Selection
+UCAT and GAMSAT
+New
+Our Approach
+About
+Contact
+We're hiring
+[aria-label] Sign in to the AJ Classes portal (staff, students and parents)
+Sign in
+Register Interest
+Privacy Policy
+Last updated: December 2026
+AJ Classes ("we", "us") respects your privacy. This notice explains what personal information we collect through ajclasses.com.au, our portal, enrolment and classes, how we use it and how we protect it. Whether or not the Privacy Act applies to us as a small business, we aim to follow the Australian Privacy Principles, and we handle health information under Victoria’s Health Records Act 2001. In this policy, “parent” includes a legal guardian.
+For students: the short version
+We keep your name, your classes, your work and your marks so your tutors can teach you and your parents can see how you’re going. Only you, your parents and AJ Classes staff can see them. We never put your photo, a video of you, your full name or your results online unless your parent or guardian signs a form saying yes, and we ask you too: if you say no, we don’t. We never ask you to make a social media account or follow us. If you don’t want something shared, tell us or your parent at any time and we’ll take it down. If anything ever makes you feel unsafe, tell a tutor you trust, your parent or us.
+What we collect
+When you register interest, contact us, subscribe, or sign up for a portal account, we collect the details you give us: your name, email address, and, if you choose to give them, your phone number and message. The only sensitive information we collect is the health details parents send us about their child (see Health information) and the Working with Children Check or VIT registration details we ask job applicants for (see Job applications). With written consent, we may also collect photos and videos (see Photos, videos and testimonials). For enrolled families and staff we also keep the details listed under Portal accounts, and a media release records the child’s date of birth, the parent’s mobile number and their relationship to the child.
+Why we collect it
+To respond to your enquiry, contact you in the way you prefer, and send you news and enrolment updates if you’re an enrolled parent, ticked the box on our enquiry form, or subscribed. Every newsletter email has an unsubscribe link, and you can unsubscribe at any time.
+Messages we send
+Service messages are part of our service: invoices, class changes and cancellations, account emails, and portal notices about work. Marketing messages are news, offers, enrolment openings and programme promotions. We send them to parents who agreed when they set up their account, people who ticked the box on our enquiry form, and newsletter subscribers. Each one says it’s from AJ Classes, every email has a working unsubscribe link and every SMS tells you how to opt out (for example, reply STOP), and we don’t put offers into service messages. An email address on an enquiry or an invoice isn’t agreement to marketing on its own, and a parent’s agreement doesn’t extend to their child.
+Who handles it
+Enquiry form submissions are delivered to us by email through a form-processing service (Web3Forms). We also keep a copy of each enquiry in our database (Supabase) and in our customer records system (Zoho CRM), so we can follow up; if you enrol, invoices are sent through Zoho Invoice. Newsletter sign-ups are managed by Kit (kit.com), our email newsletter service, which stores your email address and sends our updates. To block spam, our enquiry form uses a hidden check that doesn't collect any extra information. Our website is hosted by Vercel, and we use Vercel Web Analytics, which is cookieless and does not identify you personally. The providers we use to run our service handle your information only for that purpose; the platforms where we publish videos follow their own terms (see Photos, videos and testimonials). We don't sell your information, and we don't let anyone else use it to market to you. When you visit a page, your browser asks our database provider (Supabase, Sydney) whether there is any news to show. Like any web request, this sends your IP address and browser type. Supabase keeps these in short-lived technical logs for security and troubleshooting. We don't save them in our own records or use them to identify you.
+Where your information is stored
+Our database, sign-in and portal: Supabase, in Sydney, Australia. Customer records and invoices: Zoho CRM and Zoho Invoice, in Zoho’s Australian data centre. Sign-in and portal emails: Resend, a United States company, sending from Japan. Newsletter: Kit, in the United States. Enquiry form delivery: Web3Forms, outside Australia. Website hosting and visit statistics: Vercel, in the United States and its global network. The check that you’re a person on our sign-in, sign-up and password pages and when you sign in to the app: Cloudflare Turnstile, on its global network. Online classes: Zoom, in the United States. Signed media releases: Google Forms and Google Sheets, in the United States. Health details, job applications and other emails you send us: our business email provider. Messages and videos you send us on WhatsApp: WhatsApp (Meta). Google sign-in: Google, in the United States. Videos and photos we publish: YouTube (Google), Instagram and Facebook (Meta), in the United States; TikTok, in the United States, Singapore and other countries. The AI assistant we use to help edit videos: Anthropic, in the United States (see AI and automated decisions). Support staff of these providers may reach the information from other countries under their own security terms. We choose providers that protect data and limit their access to what they need to run their service.
+Portal accounts
+Portal accounts are created by invitation from AJ Classes, or by parents and guardians signing up themselves when sign-up is open. When you sign up, we collect your name and email address, when you agreed to our Terms & Conditions and this policy, and whether you signed up with your email or with Google. When parents set up an invited account, we also keep when they agreed to our Terms, including the health and pick-up terms; for students, when they agreed to our student code of conduct. If you sign in with Google, Google gives us your name, your email address and a link to your Google profile picture. Our sign-in provider keeps these in your sign-in record; we use only your name and email address and never show the picture. A signed-up account that isn't linked to a student sees our latest news and can take our mock tests, and gets only account emails, such as confirming your address, password resets and security notices. For each account we keep your name, email address and sign-in times. For tutors and other staff we also keep a phone number, given at account setup or added later on My profile, and kept up to date by them or an admin. We use it to contact them about classes; only they and AJ Classes admins can see it, and it is never published. For students we also keep their classes and timetable, their assignment answers, marks, and tutor feedback and comments. A student's account is only created after a parent or guardian agrees, in the portal or on our enrolment form. Parents linked to a student can see that student's assignments, answers once handed in, marks, progress and tutor comments; they never see other students. If you take a mock test, we keep your answers, including anything you write, your scores and any teacher’s comments until your account is deleted. AJ Classes admins can see your name and scores. AJ Classes tutors and admins read written answers to mark them; your name is not shown on the marking screen. We compare your score with the scores of others who took the same test and show you your rank or percentile. Some mock tests with several parts also have a leaderboard: others who took the same test, and their linked parents, can see each final score, rank and percentile, without names. For these tests, a parent linked to a student can see that student’s scores, rank and percentile, but not their answers. No one is shown another person’s name. Portal data is stored with Supabase (database and sign-in), our sign-in pages use Cloudflare Turnstile to check that you are a person, and Resend (a United States company, sending from Japan) sends our sign-in and portal emails; all of these may process data outside Australia. We never use portal information for marketing. We email you and your child (if they have their own account) when new work is set, the day before online work is due if it hasn't been handed in yet, and when work is marked and returned. These are service emails; you can turn each one off in Account → Notifications.
+The AJ Classes app
+The AJ Classes app for iPhone and Android uses the same portal account and database as the portal on our website, so what this policy says about portal accounts applies to the app too, including for students under 18. To keep you signed in, the app keeps your sign-in session on your phone. If you turn on unlocking with your face, fingerprint or passcode, your phone does the check: the app is told only whether it passed, and never receives your face, fingerprint or passcode. When you sign in, the app shows the same Cloudflare Turnstile check as our website, which, like any web request, sends your IP address and details about your device to Cloudflare. The app has no advertising and no analytics, and it doesn’t ask for your location or contacts.
+Your choices
+When parents set up their account, they tick one box to agree to our Terms & Conditions and this policy. That agreement covers emails and SMS from AJ Classes, including news and offers, recording online classes for students to review, and sharing their child’s name, result and photo, and the parent’s own testimonial video; each item still needs a signed release, and a result needs its own permission (see Photos, videos and testimonials). Parents can opt out of sharing results, videos, news and offers, or class recordings, each separately, at any time by emailing hello@ajclasses.com.au, and we update their account. To unsubscribe from news and offers, they can also use the link in any email or reply STOP to an SMS. To let their child leave the centre on their own after class, parents email us at hello@ajclasses.com.au. Changing a choice stops future use. To take down a photo, video or result that’s already published, also email us at hello@ajclasses.com.au and we’ll follow the steps in Withdrawing media consent. To stop our newsletter, use the unsubscribe link in any newsletter. Emails, SMS and calls about classes, accounts and invoices are part of our service and are covered by our Terms.
+Photos, videos and testimonials
+This covers photos, videos and interviews we record, parents’ testimonial videos, and students’ results and achievements, wherever we might use them: our website, YouTube, Instagram, Facebook, TikTok, paid ads or printed brochures. We never publish any of it without a signed media release for that item. The release says what it is and who appears in it, which places and uses it may go to (each chosen separately), how long we may use it, and how we may edit it. A testimonial release doesn’t cover a child’s results: publishing a result needs its own permission. For a student under 18, a parent or guardian signs, and we also ask the student: if the student says no, we don’t publish, even if a parent agreed. A parent who appears in a video signs for themselves. When a student turns 18, we ask them to confirm before we keep using anything. Adults, such as past students and tutors, sign their own release. We ask again before we use an item in a materially different way. Taking part is voluntary and makes no difference to enrolment, classes, marks or fees. To keep students safe, we show a first name and surname initial unless a parent chooses the full name, and we never show a school uniform or crest, a home suburb or a location tag. Please tell us if a court order or a safety concern means a child or parent shouldn’t be identified, and we won’t publish them. We edit only to shorten a video, add captions, background music and our branding, and take out names of other people; we never change what someone meant, and if you ask, we show you the final version before we publish it. Testimonials are genuine and in the person’s own words, and if we ever give anything in return for one, we say so next to it. You keep the copyright in a video or photo you make; your release gives AJ Classes a licence to use and edit it only as the release says, and confirms you’re allowed to give it, including any music or images in it. If we ever use a marketing agency, it works only for us and gets only what it needs. YouTube, Instagram, Facebook and TikTok are run by overseas companies (such as Google and Meta in the United States, and TikTok in Singapore) under their own privacy terms; once something is posted there, we can’t control how those companies or other people use or copy it. If you send us a video by WhatsApp or email, it passes through those services. We review everything we publish at least every 2 years and ask for consent again before we keep using it.
+Keeping published content safe
+We never publish a student’s home address, phone number, email address, timetable or where they will be at a given time, school reports or test papers, or anything that could embarrass them. We don’t tag students, and we hide or remove public comments that could expose a child to unwanted contact. Staff may not download, keep or reuse student photos, videos or recordings for any purpose of their own. We never use students’ photos, videos or voices for face recognition, voice cloning or to train AI.
+Withdrawing media consent
+Parents, adults for themselves, and students themselves can ask us to take down any photo, video, testimonial or result at any time by emailing hello@ajclasses.com.au. If it isn’t published yet, we won’t publish it. Within 5 business days we unpublish the item from our website and our social media accounts, stop any paid promotion, and stop using it in new printed material. Within 30 to 45 days, depending on each platform’s own deletion process, we delete it from every platform we posted it on and from our own copies, including the original recording (copies in backups are removed as those backups expire), and we ask any marketing agency or other provider we gave it to to delete theirs. We also ask the platforms to remove copies shared by others that we know of, though we can’t guarantee they will, and copies already downloaded or reshared by others may not be fully removable. We keep a record of the consent and its withdrawal, so we can show what was agreed.
+Class recordings
+Our online classes run on Zoom. Recording online classes and walkthroughs so students can review them is part of our service, and parents agree to it when they set up their account. A parent can opt out by emailing hello@ajclasses.com.au, and we don’t record a class where any parent of a student taking part has opted out. A recording can include a student’s name, voice and image, and anything they share on screen. We use recordings only so students can review the lesson: we share them only with the students and parents of that class and AJ Classes staff, never publicly. Staff may not download or keep their own copies, and we delete each recording at the end of the term it was made in.
+Health information
+The portal doesn’t store health information. We ask parents to tell us in writing, by email or on our enrolment form, about any medical condition, allergy, medication or action plan their child has. Our Terms ask you to tell us, because we can’t plan for a condition we don’t know about. This is sensitive information. We use it only to keep the child safe in class and in an emergency. Only the staff who teach or supervise the child and our admins can see it. We share it with ambulance and other emergency services when needed, and otherwise only with the child’s parents or guardians. You can ask to see or correct it at any time. We keep it while the child is enrolled and securely destroy it within 3 months after they leave, except a record of an incident involving the child, which we keep for as long as the law requires.
+AI and automated decisions
+We don’t use AI to mark students’ work, decide placements or make other decisions about students. Multiple-choice questions in mock tests are marked automatically against their answer key, and written answers are marked by our tutors. Scores are for practice and don’t decide enrolment or placement. When we edit a video, captions are made on our own computers, and an AI assistant (Claude, by Anthropic, in the United States) may read the transcript and see still frames to help with the edit.
+Job applications
+If you apply to work with us, you email us at hello@ajclasses.com.au; this website doesn't collect applications through a form. We use what you send us, such as your name, contact details, CV, experience and your Working with Children Check or VIT registration details, only to consider your application and to confirm your check or registration with the body that issued it. Applications stay in our email inbox; we don't add them to our customer records or use them for marketing. If you aren't offered a role, we delete your application 12 months after we receive it. You can ask us to delete it sooner at any time by emailing hello@ajclasses.com.au.
+How long we keep it
+Different records are kept for different times. Enquiries that don’t lead to enrolment: 2 years after we last hear from you. Newsletter details: until you unsubscribe. Students’ portal records (classes, work, marks and feedback): while the student is enrolled, then deleted within 12 months after they leave, or sooner if a parent asks. Mock test answers (including written answers), scores and teacher’s comments: until the account is closed. Health information: as described in Health information. Class recordings: until the end of the term they were made in. Published photos, videos and results, and the original recordings behind them: while consent lasts, reviewed every 2 years; unused recordings are deleted within 12 months. Records of consents and withdrawals: for 7 years after the item stops being used. Invoices and other financial records: 5 years, as tax law requires. Job applications from people we don’t hire: 12 months, as described above. We check for and delete old records at least every 3 months.
+Closing an account and deleting information
+Parents can ask us to close their own account or their child’s student account, and adults can ask for their own, by emailing hello@ajclasses.com.au. We do it within 30 days: we delete the portal account and, for a student, their work, marks, feedback and mock tests, and the matching records in our customer records system. A parent’s account stays open unless they ask us to close it too. We keep invoices for 5 years, as tax law requires, and the record of any media consent. Our log of changes to portal accounts is kept too, and its entries can still include an invited person’s email address and a child’s name. Other records are kept as described in How long we keep it. Copies in our providers’ backups are removed as those backups expire.
+How to ask us to delete your account
+Children
+Most of our students are under 18. A parent or guardian enrols a child and makes the choices in this policy on the child’s behalf, and a child’s portal account is only set up with a parent’s or guardian’s permission. We ask parents or guardians to make enquiries for children where possible. For photos, videos and results we also ask the student (see Photos, videos and testimonials). Students can also ask us about their own information or raise a concern themselves, and we listen to them. Adult students give their own consent. Consent a parent gave for publicity doesn’t carry on automatically once a student turns 18: we ask the student. We never send marketing to students, and we never ask them to create social media accounts, follow our pages or engage with our posts.
+Access and correction
+You can ask to see, correct or delete the information we hold about you by emailing hello@ajclasses.com.au. We’ll reply within 30 days.
+Keeping information secure
+We keep personal information secure. Only people who need information for their work can see it: staff and tutors have their own accounts, admins use two-step sign-in, and access ends when someone leaves. Staff, tutors and contractors must keep student information confidential. If we suspect a data breach, we act straight away to contain it, for example by locking accounts and changing keys, and we work out within 30 days what was affected and how serious it is. If it’s likely to cause serious harm, we tell the people affected as soon as we can, explain what happened and what they can do, and notify the Office of the Australian Information Commissioner where the law requires. We keep a record of every breach and what we did about it.
+Complaints
+Our privacy contact is the AJ Classes Privacy Officer, at hello@ajclasses.com.au. Parents can complain on behalf of their child, and students can complain themselves. We acknowledge a complaint within 5 business days, look into it, and give you a written response within 30 days. If you’re not satisfied, you can contact the Office of the Australian Information Commissioner (oaic.gov.au) about privacy, or, for health information, the Health Complaints Commissioner Victoria (hcc.vic.gov.au).
+hello@ajclasses.com.au
+← Back to home
+[alt] AJ Classes logo
+AJ
+Classes
+Every student can rise.
+Stay in the loop
+A weekly update for parents and guardians: news, events, enrolments and study tips.
+Parent or guardian email
+By subscribing, you agree to receive AJ Classes updates by email. We'll email you a link to confirm. Unsubscribe any time.
+Subscribe
+Contact
+hello@ajclasses.com.au
++61 469 800 685
+4 Patchouli St, Truganina VIC 3029
+Williams Landing, Truganina and Craigieburn VIC · Online across Australia
+Follow AJ Classes
+[aria-label] AJ Classes on social media
+Instagram
+Facebook
+YouTube
+TikTok
+WhatsApp
+[aria-label] Tutoring areas
+Tutoring near you
+Melbourne's West
+Melbourne's North
+© <year> AJ Classes. All rights reserved.
+Fees
+Videos
+FAQ
+Parent guides
+We're hiring
+Privacy Policy
+Sign in
+We work to keep this website accurate, but details such as class times and fees can change. Please check with us before you decide.
+[aria-label] Chat with AJ Classes on WhatsApp (opens WhatsApp)
+Chat on WhatsApp

@@ -1,0 +1,31 @@
+{
+  "version": "0.2",
+  "language": "en-GB",
+  "ignoreRegExpList": ["^meta [a-z:_-]+:", "https?://\\S+"],
+  "words": [
+    "ajclasses",
+    "cookieless",
+    "Craigieburn",
+    "Derrimut",
+    "GAMSAT",
+    "Greenvale",
+    "ICAS",
+    "Kalkallo",
+    "Kurup",
+    "NAPLAN",
+    "Nossal",
+    "oaic",
+    "Premnath",
+    "reshared",
+    "Tarneit",
+    "Truganina",
+    "UCAT",
+    "VCAA",
+    "Vercel",
+    "VRQA",
+    "wellbeing",
+    "noindex",
+    "Werribee",
+    "Wollert"
+  ]
+}

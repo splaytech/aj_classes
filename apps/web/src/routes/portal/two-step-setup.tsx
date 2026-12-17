@@ -1,5 +1,5 @@
 // Link an authenticator app (stories US7, US9). Required for admins before any other page;
-// also used to add a backup authenticator.
+// optional for tutors, who need it to mark mock test answers. Also used to add a backup.
 
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -36,17 +36,23 @@ export function meta() {
 
 export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
   const page = await guardPortalPage(request, 'twoStepSetup');
-  return { isAddingBackup: Boolean(page?.access.hasVerifiedFactor) };
+  return {
+    isAddingBackup: Boolean(page?.access.hasVerifiedFactor),
+    isTutor: page?.access.profile?.role === 'tutor',
+  };
 }
 
 export default function TwoStepSetupPage() {
-  const { isAddingBackup } = useLoaderData<typeof clientLoader>();
+  const { isAddingBackup, isTutor } = useLoaderData<typeof clientLoader>();
   const [enrolment, setEnrolment] = useState<TwoStepEnrolment | null>(null);
 
   return (
-    <AuthCard heading={TWO_STEP_SETUP_PAGE.heading} intro={TWO_STEP_SETUP_PAGE.intro}>
+    <AuthCard
+      heading={TWO_STEP_SETUP_PAGE.heading}
+      intro={isTutor ? TWO_STEP_SETUP_PAGE.tutorIntro : TWO_STEP_SETUP_PAGE.intro}
+    >
       {enrolment ? <ConfirmStep enrolment={enrolment} /> : <NameStep onStarted={setEnrolment} />}
-      <CancelSetup isAddingBackup={isAddingBackup} />
+      <CancelSetup canGoBack={isAddingBackup || isTutor} />
     </AuthCard>
   );
 }
@@ -150,11 +156,11 @@ function ConfirmStep({ enrolment }: { enrolment: TwoStepEnrolment }) {
   );
 }
 
-/** Adding a backup: back to the account page. First-time setup: two-step is required, so sign out. */
-function CancelSetup({ isAddingBackup }: { isAddingBackup: boolean }) {
+/** Back to the account page, except an admin's first setup: two-step is required, so sign out. */
+function CancelSetup({ canGoBack }: { canGoBack: boolean }) {
   const navigate = useNavigate();
 
-  if (isAddingBackup) {
+  if (canGoBack) {
     return <Link to={PORTAL_ROUTES.account}>{TWO_STEP_SETUP_PAGE.cancel}</Link>;
   }
 

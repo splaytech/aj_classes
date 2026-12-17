@@ -28,6 +28,7 @@ const STAFF_NAV: NavItem[] = [
   { to: PORTAL_ROUTES.timetable, label: nav.timetable },
   { to: PORTAL_ROUTES.classes, label: nav.classes },
   { to: PORTAL_ROUTES.assignments, label: nav.assignments },
+  { to: PORTAL_ROUTES.marking, label: nav.marking },
   { to: PORTAL_ROUTES.profile, label: nav.profile },
 ];
 const ADMIN_LINK: NavItem = { to: PORTAL_ROUTES.admin, label: nav.admin };

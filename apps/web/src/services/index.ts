@@ -41,6 +41,14 @@ export { listEmailProblems } from './notifications.service';
 export { listActivity } from './activity.service';
 export { deleteEnquiry, listEnquiries, resyncEnquiry } from './enquiries.service';
 export { createPost, deletePost, listPosts, updatePost } from './posts.service';
+export {
+  assignPayment,
+  deletePayment,
+  listMyFamilyCodes,
+  listPayments,
+  recordPayment,
+  setStudentFamily,
+} from './payments.service';
 export { hasPublishedPosts, listPublicPosts } from './public-posts.client';
 export { isPublicSupabaseConfigured } from './public-supabase-config';
 export {
@@ -53,6 +61,41 @@ export {
   setHoldResults,
 } from './assignments.service';
 export { deleteQuestion, moveQuestion, saveQuestion } from './questions.service';
+export {
+  addMockComponent,
+  createMockExam,
+  deleteMockExam,
+  getMockComponentPassages,
+  getMockExamForEdit,
+  getMyMockComponent,
+  getMyMockExam,
+  listMockExamCodes,
+  listMockExamsAdmin,
+  listMyMockExams,
+  makeMockExamCodes,
+  moveMockComponent,
+  redeemMockExamCode,
+  releaseMockExam,
+  saveMockComponentAnswer,
+  saveMockComponentText,
+  showMockComponentScores,
+  splitMockWeights,
+  startMockComponent,
+  submitMockComponent,
+  updateMockComponent,
+  updateMockExam,
+  updateMockExamDates,
+  withdrawMockExam,
+} from './mock-exams.service';
+export {
+  getChildMockLeaderboard,
+  getChildMockResult,
+  getMockExamResults,
+  getMyMockExamResult,
+  getMyMockLeaderboard,
+  listChildMockResults,
+} from './mock-exam-results.service';
+export { getMockMarkingQueue, getMockMarkingSheet, saveMockMark } from './mock-marking.service';
 export {
   cancelMockCode,
   closeMockTestNow,
@@ -188,8 +231,29 @@ export type {
   SignedUpUser,
   SignUpInfo,
   MockAdminQuestion,
+  MockAdminResults,
+  MockChildResultItem,
+  MockExamResult,
+  MockExamStanding,
+  MockLeaderboard,
+  MockResultComponent,
   MockFigureRef,
+  MockComponentInput,
+  MockComponentView,
+  MockExamComponent,
+  MockExamDraftView,
+  MockExamInput,
+  MockExamListItem,
+  MockExamPhase,
+  MockExamSummary,
+  MockExamView,
   MockQuestionInput,
+  MockQuestionKind,
+  MockMarkInput,
+  MockMarkingAnswer,
+  MockMarkingExam,
+  MockMarkingQuestion,
+  MockMarkingSheet,
   MockResult,
   MockCode,
   MockResultRow,
@@ -215,6 +279,10 @@ export type {
   StaffMember,
   StaffProfile,
   StudentFamily,
+  FamilyCode,
+  Payment,
+  PaymentInput,
+  RecordedPayment,
   Submission,
   SubmissionAnswer,
   SubmitResult,

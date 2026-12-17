@@ -273,13 +273,20 @@ const REFUSALS: ErrorKey[] = [
  * then refuses the question, that file is removed again, and a replaced one goes only on success.
  */
 export async function saveMockQuestion(input: MockQuestionInput): Promise<Result> {
-  if (input.correctOption === null) return fail('invalidInput');
+  const written = input.kind === 'written';
+  if (!written && input.correctOption === null) return fail('invalidInput');
   const columns = {
     prompt: input.prompt.trim(),
-    options: input.options.map((option) => option.trim()),
-    correct_option: input.correctOption,
+    options: written ? null : input.options.map((option) => option.trim()),
+    correct_option: written ? null : input.correctOption,
     explanation: input.explanation.trim(),
     marks: input.marks,
+    // Sent only for a component: a single test's questions stay exactly as they were.
+    ...(input.kind && {
+      kind: input.kind,
+      word_limit: written ? (input.wordLimit ?? null) : null,
+      marking_notes: written ? (input.markingNotes?.trim() ?? '') : '',
+    }),
   };
   const { figureChange } = input;
 
@@ -306,10 +313,13 @@ async function writeMockQuestion(
   input: MockQuestionInput,
   columns: {
     prompt: string;
-    options: string[];
-    correct_option: number;
+    options: string[] | null;
+    correct_option: number | null;
     explanation: string;
     marks: number;
+    kind?: string;
+    word_limit?: number | null;
+    marking_notes?: string;
     figure_path?: string | null;
   },
 ): Promise<Result> {

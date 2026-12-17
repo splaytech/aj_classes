@@ -24,6 +24,7 @@ export default [
   route(ROUTES.posts, 'routes/posts.tsx'), // pre-rendered shell; posts load live in the browser (ADR-0001)
   route(ROUTES.careers, 'routes/careers.tsx'),
   route(ROUTES.fees, 'routes/fees.tsx'),
+  route(ROUTES.pay, 'routes/pay.tsx'),
   route(ROUTES.videos, 'routes/videos.tsx'),
   route(ROUTES.sitemap, 'routes/sitemap.ts'),
   route(ROUTES.robots, 'routes/robots.ts'),
@@ -59,6 +60,8 @@ export default [
         route(PORTAL_ROUTE_PATTERNS.assignmentDetail, 'routes/portal/assignment-detail.tsx'),
         route(PORTAL_ROUTE_PATTERNS.submission, 'routes/portal/submission.tsx'),
         route(PORTAL_ROUTES.profile, 'routes/portal/profile.tsx'),
+        route(PORTAL_ROUTES.marking, 'routes/portal/marking.tsx'),
+        route(PORTAL_ROUTE_PATTERNS.markingComponent, 'routes/portal/marking-component.tsx'),
         layout('routes/portal/admin-layout.tsx', [
           route(PORTAL_ROUTES.admin, 'routes/portal/admin-dashboard.tsx'),
           route(PORTAL_ROUTES.adminStaff, 'routes/portal/admin-staff.tsx'),
@@ -67,6 +70,7 @@ export default [
           route(PORTAL_ROUTES.adminEnquiries, 'routes/portal/admin-enquiries.tsx'),
           route(PORTAL_ROUTES.adminPosts, 'routes/portal/admin-posts.tsx'),
           route(PORTAL_ROUTES.adminEmails, 'routes/portal/admin-emails.tsx'),
+          route(PORTAL_ROUTES.adminPayments, 'routes/portal/admin-payments.tsx'),
           route(PORTAL_ROUTES.adminStudents, 'routes/portal/admin-students.tsx'),
           route(PORTAL_ROUTE_PATTERNS.adminStudent, 'routes/portal/admin-student.tsx'),
           route(PORTAL_ROUTES.adminUsers, 'routes/portal/admin-users.tsx'),
@@ -76,6 +80,12 @@ export default [
             PORTAL_ROUTE_PATTERNS.adminMockTestResults,
             'routes/portal/admin-mock-test-results.tsx',
           ),
+          route(PORTAL_ROUTE_PATTERNS.adminMockExam, 'routes/portal/admin-mock-exam.tsx'),
+          route(
+            PORTAL_ROUTE_PATTERNS.adminMockExamResults,
+            'routes/portal/admin-mock-exam-results.tsx',
+          ),
+          route(PORTAL_ROUTE_PATTERNS.adminMockComponent, 'routes/portal/admin-mock-component.tsx'),
         ]),
       ]),
 
@@ -90,6 +100,18 @@ export default [
         route(PORTAL_ROUTE_PATTERNS.studentMockTest, 'routes/portal/mock-test.tsx', {
           id: 'mock-test-student',
         }),
+        route(PORTAL_ROUTE_PATTERNS.studentMockExamResult, 'routes/portal/mock-exam-result.tsx', {
+          id: 'mock-exam-result-student',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.studentMockLeaderboard, 'routes/portal/mock-leaderboard.tsx', {
+          id: 'mock-leaderboard-student',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.studentMockExam, 'routes/portal/mock-exam.tsx', {
+          id: 'mock-exam-student',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.studentMockComponent, 'routes/portal/mock-component.tsx', {
+          id: 'mock-component-student',
+        }),
       ]),
       layout('routes/portal/user-layout.tsx', [
         route(PORTAL_ROUTES.user, 'routes/portal/user-home.tsx'),
@@ -100,6 +122,18 @@ export default [
         route(PORTAL_ROUTE_PATTERNS.userMockTest, 'routes/portal/mock-test.tsx', {
           id: 'mock-test-user',
         }),
+        route(PORTAL_ROUTE_PATTERNS.userMockExamResult, 'routes/portal/mock-exam-result.tsx', {
+          id: 'mock-exam-result-user',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.userMockLeaderboard, 'routes/portal/mock-leaderboard.tsx', {
+          id: 'mock-leaderboard-user',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.userMockExam, 'routes/portal/mock-exam.tsx', {
+          id: 'mock-exam-user',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.userMockComponent, 'routes/portal/mock-component.tsx', {
+          id: 'mock-component-user',
+        }),
       ]),
       layout('routes/portal/parent-layout.tsx', [
         route(PORTAL_ROUTES.parent, 'routes/portal/parent-home.tsx'),
@@ -108,12 +142,35 @@ export default [
           PORTAL_ROUTE_PATTERNS.parentChildAssignment,
           'routes/portal/parent-child-assignment.tsx',
         ),
+        route(
+          PORTAL_ROUTE_PATTERNS.parentChildMockResult,
+          'routes/portal/parent-child-mock-result.tsx',
+        ),
+        route(
+          PORTAL_ROUTE_PATTERNS.parentChildMockLeaderboard,
+          'routes/portal/mock-leaderboard.tsx',
+          {
+            id: 'mock-leaderboard-child',
+          },
+        ),
         // One page file, mounted three times (student, parent, user): each mount needs its own id.
         route(PORTAL_ROUTES.parentMockTests, 'routes/portal/mock-tests.tsx', {
           id: 'mock-tests-parent',
         }),
         route(PORTAL_ROUTE_PATTERNS.parentMockTest, 'routes/portal/mock-test.tsx', {
           id: 'mock-test-parent',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.parentMockExamResult, 'routes/portal/mock-exam-result.tsx', {
+          id: 'mock-exam-result-parent',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.parentMockLeaderboard, 'routes/portal/mock-leaderboard.tsx', {
+          id: 'mock-leaderboard-parent',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.parentMockExam, 'routes/portal/mock-exam.tsx', {
+          id: 'mock-exam-parent',
+        }),
+        route(PORTAL_ROUTE_PATTERNS.parentMockComponent, 'routes/portal/mock-component.tsx', {
+          id: 'mock-component-parent',
         }),
       ]),
     ]),

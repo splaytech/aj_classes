@@ -1,0 +1,121 @@
+.hero {
+  --color-focus: var(--color-focus-inverse);
+
+  padding: var(--space-12) 0;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 auto var(--space-2);
+  color: var(--color-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  color: var(--color-text-inverse);
+}
+
+.intro {
+  margin-inline: auto;
+  max-width: 40rem;
+  font-size: var(--font-size-lg);
+}
+
+.details {
+  max-width: 32rem;
+  margin: 0 auto var(--space-12);
+  padding: var(--space-6);
+  border-top: 4px solid var(--color-secondary);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+
+.details h2 {
+  margin-top: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.number {
+  font-size: var(--font-size-lg);
+  letter-spacing: 0.04em;
+}
+
+.note {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.centred {
+  text-align: center;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.steps h3 {
+  margin-top: 0;
+}
+
+.steps p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.after {
+  max-width: 40rem;
+  margin: var(--space-12) auto 0;
+  text-align: center;
+}
+
+.after h2 {
+  margin-top: 0;
+}

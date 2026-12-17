@@ -1,0 +1,193 @@
+title: Tutoring in Craigieburn: Selective Entry & VCE | AJ Classes
+meta theme-color: #2563eb
+meta description: Craigieburn tutoring in small groups: NAPLAN from Year 2, Maths, Science and English, selective entry and interviews, ICAS and VCE. In person or online.
+meta og:type: website
+meta og:site_name: AJ Classes
+meta og:locale: en_AU
+meta og:title: Tutoring in Craigieburn: Selective Entry & VCE | AJ Classes
+meta og:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta og:url: https://ajclasses.com.au/tutoring/craigieburn
+meta og:image: https://ajclasses.com.au/og-image.png
+meta og:image:width: 1200
+meta og:image:height: 630
+meta og:image:alt: AJ Classes: Selective Entry Exam Tutoring
+meta twitter:card: summary_large_image
+meta twitter:title: Tutoring in Craigieburn: Selective Entry & VCE | AJ Classes
+meta twitter:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta twitter:image: https://ajclasses.com.au/og-image.png
+canonical: https://ajclasses.com.au/tutoring/craigieburn
+structured data:
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "serviceType": "Tutoring",
+      "name": "Tutoring in Craigieburn",
+      "url": "https://ajclasses.com.au/tutoring/craigieburn",
+      "areaServed": [
+        {
+          "@type": "Place",
+          "name": "Craigieburn VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Roxburgh Park VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Greenvale VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Mickleham VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Wollert VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Donnybrook VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Kalkallo VIC"
+        }
+      ],
+      "provider": {
+        "@type": "EducationalOrganization",
+        "@id": "https://ajclasses.com.au/#organization",
+        "name": "AJ Classes",
+        "url": "https://ajclasses.com.au/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ajclasses.com.au/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tutoring in Melbourne's North",
+          "item": "https://ajclasses.com.au/tutoring/melbourne-north"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Tutoring in Craigieburn",
+          "item": "https://ajclasses.com.au/tutoring/craigieburn"
+        }
+      ]
+    }
+  ]
+}
+--- page ---
+Skip to main content
+[aria-label] AJ Classes home
+[alt] AJ Classes logo
+AJ
+Classes
+Open menu
+[aria-label] Main navigation
+Programmes
+Selective Entry Exam
+Interviews
+SEAL and Scholarships
+NAPLAN
+ICAS
+Maths, Science and English
+VCE Tutoring
+VCE Subject Selection
+UCAT and GAMSAT
+New
+Our Approach
+About
+Contact
+We're hiring
+[aria-label] Sign in to the AJ Classes portal (staff, students and parents)
+Sign in
+Register Interest
+Tutoring in Craigieburn
+In Craigieburn, our small groups prepare students for NAPLAN, ICAS, the selective entry exam and its interviews, and VCE, with Maths, Science and English tutoring from Year 5. Classes are in person in Craigieburn or live online.
+Register interest
+Classes in Craigieburn
+Craigieburn is where we teach in Melbourne’s north. Classes are small groups of up to 10 students, two 1.5-hour classes a week, each led by a qualified teacher with a Working with Children Check.
+Craigieburn (postcode 3064, City of Hume) is surrounded by Roxburgh Park, Greenvale, Mickleham, Wollert and Donnybrook. Students from those suburbs can join our Craigieburn classes, or learn online in the same small-group format.
+Getting ready for NAPLAN? Our plain-English guide for parents explains what the tests cover and how to prepare without stress, and our NAPLAN classes start in Year 2.
+Read our reviews on Google
+Helpful for Craigieburn families
+NAPLAN: a guide for parents
+NAPLAN preparation
+Maths, Science and English tutoring
+What we teach
+Selective entry exam preparation (Years 6–10)
+Selective school and scholarship interviews (Years 8–10)
+SEAL and scholarship preparation (Accelerated pathways)
+NAPLAN preparation (Years 2–9)
+ICAS preparation (Years 5–10)
+Maths, Science and English tutoring (Years 5–10)
+VCE tutoring (Years 11–12)
+VCE subject-selection counselling (Students + parents)
+UCAT and GAMSAT preparation (Medicine and health)
+How our classes work
+Small groups of up to 10 students in person
+Two 1.5-hour classes a week
+The same small-group format online
+Qualified teachers, each with a Working with Children Check
+Register interest
+Common questions
+Do you have classes in Craigieburn?
+Yes. Craigieburn is where we teach in person in Melbourne’s north. In the west we teach in Truganina and Williams Landing, and we teach live online as well.
+Can students from Roxburgh Park, Greenvale or Mickleham join?
+Yes. All three are next to Craigieburn, so students there can join our Craigieburn classes. Online classes are an option for any suburb.
+What do you teach?
+Selective entry exam and interview coaching, NAPLAN and ICAS preparation, Maths, Science and English for Years 5 to 10, SEAL and scholarship preparation, and VCE. Tell us your child’s year level and we’ll suggest a group.
+How do I join a class in Craigieburn?
+Fill in the register-interest form on our home page. We answer within 3 business days, book an initial assessment, and take you through fees and term dates.
+Other suburbs where we teach
+Tutoring in Truganina
+Tutoring in Williams Landing
+Suburbs we serve in Melbourne's North
+← Back to home
+[alt] AJ Classes logo
+AJ
+Classes
+Every student can rise.
+Stay in the loop
+A weekly update for parents and guardians: news, events, enrolments and study tips.
+Parent or guardian email
+By subscribing, you agree to receive AJ Classes updates by email. We'll email you a link to confirm. Unsubscribe any time.
+Subscribe
+Contact
+hello@ajclasses.com.au
++61 469 800 685
+4 Patchouli St, Truganina VIC 3029
+Williams Landing, Truganina and Craigieburn VIC · Online across Australia
+Follow AJ Classes
+[aria-label] AJ Classes on social media
+Instagram
+Facebook
+YouTube
+TikTok
+WhatsApp
+[aria-label] Tutoring areas
+Tutoring near you
+Melbourne's West
+Melbourne's North
+© <year> AJ Classes. All rights reserved.
+Fees
+Videos
+FAQ
+Parent guides
+We're hiring
+Privacy Policy
+Sign in
+We work to keep this website accurate, but details such as class times and fees can change. Please check with us before you decide.
+[aria-label] Chat with AJ Classes on WhatsApp (opens WhatsApp)
+Chat on WhatsApp

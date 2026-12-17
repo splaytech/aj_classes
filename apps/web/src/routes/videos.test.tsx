@@ -11,13 +11,17 @@ import routerConfig from '../../react-router.config';
 import { publicSitemapPaths } from './sitemap';
 import VideosPage from './videos';
 
+function escapeForRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 describe('/videos', () => {
   it('links every video to YouTube in a new tab', () => {
     const Stub = createRoutesStub([{ path: ROUTES.videos, Component: VideosPage }]);
     render(<Stub initialEntries={[ROUTES.videos]} />);
 
     for (const video of VIDEO_LIST) {
-      const link = screen.getByRole('link', { name: VIDEOS.watch(video.title) });
+      const link = screen.getByRole('link', { name: new RegExp(escapeForRegExp(video.title)) });
       expect(link).toHaveAttribute('href', VIDEOS.link(video.id));
       expect(link).toHaveAttribute('target', '_blank');
     }

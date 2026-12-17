@@ -9,6 +9,7 @@ import type {
   CrmStatus,
   DELIVERIES,
   FamilyStatus,
+  MOCK_EXAM_PHASES,
   MOCK_TAKE_STATUSES,
   MOCK_TEST_STATUSES,
   PORTAL_ERRORS,
@@ -474,6 +475,8 @@ export type StudentFamily = StudentSummary & {
   account: FamilyAccount | null;
   parents: FamilyAccount[];
   classes: { id: string; name: string }[];
+  /** The code families put in a payment description, and who shares it. */
+  familyCode: FamilyCode;
 };
 
 /**
@@ -551,6 +554,35 @@ export type FamilyAssignmentView = Pick<
 export type ChildAccountStatus = 'none' | 'invited' | 'active' | 'deactivated';
 
 /** A parent's linked child (FP1). */
+// --- Family codes and payments (docs/delivery/2026-12-17-family-payments) --------
+
+/** A family's code and the students (by name) who share it. */
+export type FamilyCode = { code: string; studentNames: string[] };
+
+export type Payment = {
+  id: string;
+  paidOn: string;
+  amountCents: number;
+  payerName: string;
+  reference: string;
+  invoiceRef: string;
+  note: string;
+  /** Null: no family code was found in the description yet. */
+  family: FamilyCode | null;
+};
+
+export type PaymentInput = {
+  paidOn: string;
+  amountCents: number;
+  payerName: string;
+  reference: string;
+  invoiceRef: string;
+  note: string;
+};
+
+/** What recording a payment found: the family code in its description, if any. */
+export type RecordedPayment = { id: string; code: string | null };
+
 export type Child = {
   id: string;
   fullName: string;
@@ -602,9 +634,17 @@ export type MockTestInput = {
   needsCode: boolean;
 };
 
+/** 'written' is typed by the taker and marked by a teacher: components of a mock test only. */
+export type MockQuestionKind = 'choice' | 'written';
+
 export type MockQuestionInput = {
   id?: string;
   testId: string;
+  /** Left out on a single test, whose questions are all multiple choice. */
+  kind?: MockQuestionKind;
+  wordLimit?: number | null;
+  /** What a good answer contains: admins and markers only. */
+  markingNotes?: string;
   prompt: string;
   options: string[];
   correctOption: number | null;
@@ -624,10 +664,14 @@ export type MockAdminQuestion = {
   position: number;
   prompt: string;
   options: string[];
-  correctOption: number;
+  /** Null for a written question, which has no options. */
+  correctOption: number | null;
   explanation: string;
   marks: number;
   figure?: MockFigureRef;
+  kind?: MockQuestionKind;
+  wordLimit?: number | null;
+  markingNotes?: string;
 };
 
 /** The admin edit page: the test and every question, with the correct options. */
@@ -679,6 +723,13 @@ export type MockTakeQuestion = {
   /** Only once submitted and no longer held. */
   marksEarned?: number;
   figure?: MockFigureRef;
+  /** Only on a component of a mock test. A written question has no options. */
+  kind?: MockQuestionKind;
+  wordLimit?: number | null;
+  answerText?: string | null;
+  /** Written answers on a published result. */
+  awardedMarks?: number;
+  markerComment?: string;
 };
 
 /** What the cover page and the countdown need (mock_test_cover). */
@@ -761,6 +812,99 @@ export type MockCode = {
   cancelledAt: string | null;
 };
 
+/** A mock test with components, in the admin list. */
+export type MockExamSummary = {
+  id: string;
+  title: string;
+  status: MockTestStatus;
+  opensAt: string | null;
+  closesAt: string | null;
+  resultsAt: string | null;
+  componentCount: number;
+  questionCount: number;
+  takerCount: number;
+};
+
+export type MockExamInput = {
+  title: string;
+  instructions: string;
+  opensAt: string | null;
+  closesAt: string | null;
+  /** Null: the database picks the next Monday-to-Friday after closing. */
+  resultsAt: string | null;
+  needsCode: boolean;
+  tags: MockTags;
+};
+
+export type MockExamComponent = {
+  id: string;
+  title: string;
+  instructions: string;
+  timeLimitMinutes: number | null;
+  weight: number;
+  passMark: number | null;
+  questionCount: number;
+};
+
+export type MockExamDraftView = MockExamInput & {
+  id: string;
+  status: MockTestStatus;
+  components: MockExamComponent[];
+};
+
+export type MockComponentInput = {
+  title: string;
+  instructions: string;
+  timeLimitMinutes: number;
+  weight: number;
+  passMark: number | null;
+};
+
+export type MockExamPhase = (typeof MOCK_EXAM_PHASES)[number];
+
+/** A mock test with components, in a taker's list. It never carries a score. */
+export type MockExamListItem = {
+  id: string;
+  title: string;
+  opensAt: string;
+  closesAt: string;
+  needsCode: boolean;
+  unlocked: boolean;
+  componentCount: number;
+  doneCount: number;
+  running: boolean;
+  resultsAt: string;
+  /** The results date has passed, so the result can be opened. */
+  resultsReady: boolean;
+  tags: MockTags;
+};
+
+export type MockExamView = {
+  id: string;
+  title: string;
+  instructions: string;
+  opensAt: string;
+  closesAt: string;
+  resultsAt: string;
+  resultsReady: boolean;
+  phase: MockExamPhase;
+  secondsToClose: number;
+  /** When this reply arrived (ms), so the page can count secondsToClose down. */
+  receivedAt: number;
+  locked: boolean;
+  tags: MockTags;
+  components: {
+    id: string;
+    title: string;
+    timeLimitMinutes: number;
+    questionCount: number;
+    status: MockTakeStatus;
+  }[];
+};
+
+/** The paper of one component: the single test's view (never a key or score) plus its timer. */
+export type MockComponentView = MockTestView & { examId: string; secondsLeft: number | null };
+
 export type MockTestResultsView = {
   testId: string;
   title: string;
@@ -770,4 +914,129 @@ export type MockTestResultsView = {
   rows: MockResultRow[];
   /** Rows before the 1000-row limit: fewer rows than this means the list is cut short. */
   totalRows: number;
+};
+
+export type MockResultComponent = {
+  id: string;
+  title: string;
+  attempted: boolean;
+  /** Present only while the admin lets takers see component scores. Null: not attempted. */
+  weight?: number;
+  score?: number | null;
+  /** The paper with its answers. Empty for a parent and for a component not attempted. */
+  questions: MockTakeQuestion[];
+  passages: MockPassage[];
+};
+
+export type MockExamStanding = {
+  finalScore: number;
+  rank: number;
+  takers: number;
+  /** Null until 10 people have taken it. */
+  percentile: number | null;
+  showComponentScores: boolean;
+  components: MockResultComponent[];
+};
+
+export type MockExamResult = {
+  examId: string;
+  title: string;
+  resultsAt: string;
+  /** Null until the results are published. */
+  standing: MockExamStanding | null;
+};
+
+export type MockLeaderboard = {
+  examId: string;
+  title: string;
+  rows: {
+    /** Place in the list, to show where rows are left out. */
+    position: number;
+    rank: number;
+    score: number;
+    percentile: number | null;
+    /** The reader's own row, or the child's on a parent's page. */
+    highlighted: boolean;
+  }[];
+};
+
+export type MockChildResultItem = {
+  id: string;
+  title: string;
+  resultsAt: string;
+  ready: boolean;
+};
+
+export type MockAdminResults = {
+  examId: string;
+  title: string;
+  resultsAt: string | null;
+  published: boolean;
+  showComponentScores: boolean;
+  highest: number | null;
+  median: number | null;
+  lowest: number | null;
+  /** Written answers still without a mark. While above 0 there is no ranking. */
+  unmarked: number;
+  components: { id: string; title: string; median: number | null }[];
+  rows: {
+    takerId: string;
+    name: string | null;
+    /** Null while anything is unmarked: the order could still change. */
+    rank: number | null;
+    /** Null while one of this person's answers is unmarked. */
+    score: number | null;
+    percentile: number | null;
+    components: { id: string; status: MockTakeStatus; score: number | null; unmarked: number }[];
+  }[];
+};
+
+// --- Marking written answers ----------------------------------------------------------
+
+export type MockMarkingExam = {
+  examId: string;
+  title: string;
+  resultsAt: string;
+  components: { id: string; title: string; toMark: number; marked: number }[];
+};
+
+export type MockMarkingQuestion = {
+  id: string;
+  number: number;
+  prompt: string;
+  marks: number;
+  wordLimit: number | null;
+  markingNotes: string;
+  passage: MockPassage | null;
+  figure?: MockFigureRef;
+};
+
+/** One written answer. Nothing in it says whose it is. */
+export type MockMarkingAnswer = {
+  attemptId: string;
+  questionId: string;
+  text: string;
+  awardedMarks: number | null;
+  comment: string;
+  /** Sent back with a change, so another marker's mark isn't overwritten unseen. */
+  markedAt: string | null;
+};
+
+export type MockMarkingSheet = {
+  examId: string;
+  examTitle: string;
+  componentId: string;
+  title: string;
+  resultsAt: string;
+  published: boolean;
+  questions: MockMarkingQuestion[];
+  answers: MockMarkingAnswer[];
+};
+
+export type MockMarkInput = {
+  attemptId: string;
+  questionId: string;
+  marks: number;
+  comment: string;
+  seenMarkedAt: string | null;
 };

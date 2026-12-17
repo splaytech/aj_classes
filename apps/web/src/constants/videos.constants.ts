@@ -120,7 +120,8 @@ export const VIDEOS = {
   channel: 'Watch on our YouTube channel',
   channelUrl: 'https://www.youtube.com/@ajclassesau',
   groups: { parents: 'Parent stories', tutors: 'Meet our tutors' },
-  watch: (title: string) => `Watch ${title} on YouTube (opens in a new tab)`,
+  // Read aloud after the card's own words, so a link's name starts with what people see.
+  opensOnYouTube: '(watch on YouTube, opens in a new tab)',
   link: (id: string) => `https://www.youtube.com/shorts/${id}`,
   // Our own copy of each video's YouTube thumbnail, cropped to 9:16, so visitors load nothing
   // from YouTube until they click (public/video-thumbs/<id>.jpg).

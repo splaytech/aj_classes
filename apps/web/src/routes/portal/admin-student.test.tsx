@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import type { ClientLoaderFunctionArgs } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,10 +6,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ADMIN_STUDENT_PAGE,
   CONSENT_KINDS,
+  FAMILY_ADMIN,
   PARENT_INVITE_DIALOG,
   PORTAL_ERRORS,
 } from '@/constants';
-import { cancelInvite, getStudentFamily, inviteStudentAccount, resendInvite } from '@/services';
+import {
+  cancelInvite,
+  getStudentFamily,
+  inviteStudentAccount,
+  resendInvite,
+  setStudentFamily,
+} from '@/services';
 import type { FamilyAccount, StudentFamily } from '@/services';
 import { setupUser } from '@/test/user';
 
@@ -23,6 +30,7 @@ vi.mock('@/services', () => ({
   recordConsent: vi.fn(),
   resendInvite: vi.fn(),
   setAccountActive: vi.fn(),
+  setStudentFamily: vi.fn(),
   unlinkParent: vi.fn(),
 }));
 
@@ -59,6 +67,7 @@ function family(accountDaysAgo: number, parentDaysAgo = accountDaysAgo): Student
     account: pending('kid', 'kid@example.com', accountDaysAgo),
     parents: [pending('parent', 'parent@example.com', parentDaysAgo)],
     classes: [],
+    familyCode: { code: 'AJ-1001', studentNames: ['Aarav Demo', 'Riya Demo'] },
   };
 }
 
@@ -252,5 +261,57 @@ describe('care terms, code of conduct and permissions (December 2026)', () => {
     renderPage();
     await screen.findAllByRole('button', { name: ADMIN_STUDENT_PAGE.account.resend });
     expect(screen.queryByText(/^Agreed to the/)).not.toBeInTheDocument();
+  });
+});
+
+describe('student page: family code', () => {
+  beforeEach(() => {
+    vi.mocked(getStudentFamily).mockResolvedValue({ ok: true, data: family(1) });
+    vi.mocked(setStudentFamily).mockReset();
+  });
+
+  it('shows the code and who shares it', async () => {
+    renderPage();
+
+    expect(await screen.findByText(FAMILY_ADMIN.currentLine('AJ-1001'))).toBeVisible();
+    expect(screen.getByText(FAMILY_ADMIN.sharedWith('Riya Demo'))).toBeVisible();
+  });
+
+  it('moves the student into a sibling’s family by code', async () => {
+    vi.mocked(setStudentFamily).mockResolvedValue({ ok: true, data: 'AJ-1005' });
+    const user = setupUser();
+    renderPage();
+
+    await user.type(await screen.findByLabelText(FAMILY_ADMIN.codeLabel), ' aj-1005 ');
+    await user.click(screen.getByRole('button', { name: FAMILY_ADMIN.join }));
+
+    expect(await screen.findByText(FAMILY_ADMIN.done('AJ-1005'))).toBeVisible();
+    expect(setStudentFamily).toHaveBeenCalledWith('s1', 'aj-1005');
+  });
+
+  it('shows a code nobody has', async () => {
+    vi.mocked(setStudentFamily).mockResolvedValue({ ok: false, error: 'familyNotFound' });
+    const user = setupUser();
+    renderPage();
+
+    await user.type(await screen.findByLabelText(FAMILY_ADMIN.codeLabel), 'AJ-9999');
+    await user.click(screen.getByRole('button', { name: FAMILY_ADMIN.join }));
+
+    expect(await screen.findByText(PORTAL_ERRORS.familyNotFound)).toBeVisible();
+  });
+
+  it('gives a new family code only after a confirmation', async () => {
+    vi.mocked(setStudentFamily).mockResolvedValue({ ok: true, data: 'AJ-1200' });
+    const user = setupUser();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: FAMILY_ADMIN.startNew }));
+    expect(setStudentFamily).not.toHaveBeenCalled();
+
+    const dialog = await screen.findByRole('dialog', { name: FAMILY_ADMIN.confirmNewTitle });
+    await user.click(within(dialog).getByRole('button', { name: FAMILY_ADMIN.startNew }));
+
+    expect(await screen.findByText(FAMILY_ADMIN.done('AJ-1200'))).toBeVisible();
+    expect(setStudentFamily).toHaveBeenCalledWith('s1', '');
   });
 });

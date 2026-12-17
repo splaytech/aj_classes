@@ -64,6 +64,21 @@ describe('useAnswerAutosave (R3b FS2)', () => {
     expect(fake.calls).toEqual([{ questionId: 'q2', change: { text: 'Because' } }]);
   });
 
+  it('saves during long typing when given a longest wait', async () => {
+    const fake = controllableSave();
+    const { result } = renderHook(() => useAnswerAutosave(fake.save, 1000));
+
+    // A key every 400 ms: the pause that normally saves never comes.
+    for (const text of ['a', 'ab', 'abc']) {
+      act(() => result.current.saveTextSoon('q2', text));
+      await act(async () => {
+        vi.advanceTimersByTime(400);
+      });
+    }
+
+    expect(fake.calls).toEqual([{ questionId: 'q2', change: { text: 'abc' } }]);
+  });
+
   it('sends waiting answers before submitting', async () => {
     const fake = controllableSave();
     const { result } = renderHook(() => useAnswerAutosave(fake.save));

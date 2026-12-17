@@ -105,11 +105,31 @@ export const PORTAL_ERRORS = {
     'This mock test doesn’t need a code. Turn on “Needs a code” in Edit details first.',
   mockClosed: 'This mock test has closed.',
   mockCodeUsed: 'This code has already been used, so it can’t be cancelled.',
+  // Family codes and payments (docs/delivery/2026-12-17-family-payments)
+  familyNotFound: 'We don’t have a family with that code. Check it and try again.',
+  paymentNotFound: 'That payment has already been removed.',
+  studentNotFound: 'That student has already been removed.',
   mockCodeUnknown: 'We don’t recognise that code. Check it and try again.',
   mockCodeOtherTest: 'That code is for a different mock test.',
   mockCodeTaken: 'That code has already been used.',
   mockCodeCancelled: 'That code has been cancelled.',
   mockCodeTooManyTries: 'Too many wrong codes. Please wait 15 minutes and try again.',
+  // Mock tests with components (docs/delivery/2026-12-16-mock-test-components)
+  mockDatesMissing: 'Set the opening, closing and results dates first.',
+  mockDatesOrder:
+    'The opening time must be before the closing time, and the results date can’t be before closing.',
+  mockNoComponents: 'Add at least one component before releasing.',
+  mockComponentNoQuestions: 'Every component needs at least one question.',
+  mockComponentNoTimeLimit: 'Every component needs a time limit.',
+  mockWeightsTotal: 'The weightings must total 100%.',
+  mockOpeningFixed: 'This mock test has opened, so its opening time can’t change.',
+  mockClosingEarlier: 'The closing time can only move later.',
+  mockResultsPublished: 'Results are published, so the closing and results dates can’t change.',
+  mockNotOpen: 'This mock test hasn’t opened yet.',
+  mockWrittenExamOnly: 'Written questions can only be added to a mock test with components.',
+  mockMarkChanged:
+    'Someone else marked this answer while you were on it. Reload the page to see their mark.',
+  mockComponentRunning: 'Submit the component you have started before starting another.',
   answerTooLong: 'That answer is too long. Please shorten it.',
   notOnline: 'This assignment is handed in on paper.',
   // Setup form (invite-onboarding design)
