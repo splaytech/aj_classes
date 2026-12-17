@@ -20,6 +20,33 @@ describe('/terms (open sign-up AC-50)', () => {
     }
   });
 
+  it('says exactly what the first official mock test is, costs and leaves out', () => {
+    renderAt(<TermsPage />, ROUTES.terms);
+    const section = screen.getByRole('heading', { level: 2, name: 'First official mock test' })
+      .parentElement as HTMLElement;
+    const text = section.textContent ?? '';
+    expect(text).toContain(
+      'three components: Mathematics, Quantitative Reasoning, and Reading and Verbal Reasoning',
+    );
+    expect(text).toContain('It has no Writing component');
+    expect(text).toContain('Writing is not taken online and is not part of this mock test');
+    expect(text).toContain('does not count towards your score, rank or percentile');
+    expect(text).toContain('calculated from the three components above only');
+    expect(text).toContain('The fee to attempt this mock test is $5');
+    expect(text).toContain(BUSINESS.email);
+  });
+
+  it('explains how a mock test works: components, time, zero for a missed one, practice only', () => {
+    renderAt(<TermsPage />, ROUTES.terms);
+    const section = screen.getByRole('heading', { level: 2, name: 'Mock tests' })
+      .parentElement as HTMLElement;
+    const text = section.textContent ?? '';
+    expect(text).toContain('does not predict, and does not replace');
+    expect(text).toContain('one at a time');
+    expect(text).toContain('its time keeps running');
+    expect(text).toContain('scores zero');
+  });
+
   it('links to the Privacy Policy', () => {
     renderAt(<TermsPage />, ROUTES.terms);
     // The footer links Privacy too; this is the page's own link, in its "Your information" part.
