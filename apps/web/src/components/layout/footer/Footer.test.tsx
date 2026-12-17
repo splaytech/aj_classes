@@ -5,7 +5,6 @@ import {
   A11Y,
   APP_CONFIG,
   FEES,
-  PAY_PAGE,
   VIDEOS,
   BUSINESS_ADDRESS,
   FOOTER,
@@ -111,7 +110,6 @@ describe('footer legal row (we-are-hiring)', () => {
     return [
       ...(hasNews ? [FOOTER.newsLink] : []),
       FEES.navLabel,
-      PAY_PAGE.navLabel,
       VIDEOS.footerLabel,
       FOOTER.faqLink,
       RESOURCES.footerLink,

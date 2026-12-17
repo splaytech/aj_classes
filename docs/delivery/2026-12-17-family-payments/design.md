@@ -14,7 +14,7 @@ in a payments list, once a week. Nothing is matched automatically.
 
 ## Slices
 1. **Pay page** (`/pay`, public): PayID (the ABN), who it shows as, how to use the code, a link to
-   the fees page. Linked from the footer and the fees page. The ABN goes in `business.constants.ts`.
+   the fees page. Linked from the fees page and the parent portal (not the footer: that would change every page's saved baselines). The ABN goes in `business.constants.ts`.
 2. **Family code**: a parent sees their code(s) and the PayID in the portal; an admin sees the code
    on the student page (not the roster list yet), and can move a student into another family by code.
 3. **Admin payments** (Admin → Payments): record a payment (date, amount, who paid as it shows on
@@ -36,7 +36,7 @@ Zoho invoices, part-payment tracking against an invoice balance.
 
 ## Todo
 - [x] Migration and pgTAP
-- [x] Pay page, route, footer and fees links, ABN constant (not in the sitemap on purpose)
+- [x] Pay page, route, fees link, ABN constant (not in the sitemap on purpose)
 - [x] Family code: parent portal card, admin student page (roster column deferred)
 - [x] Admin payments page: record, unmatched, assign, delete, totals
 - [x] Full check, PR

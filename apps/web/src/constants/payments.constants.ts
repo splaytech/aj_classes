@@ -12,7 +12,6 @@ export const PAY_PAGE = {
     title: 'How to pay | AJ Classes',
     description: 'Pay AJ Classes fees by PayID or bank transfer, using your family code.',
   },
-  navLabel: 'How to pay',
   eyebrow: 'Fees',
   heading: 'How to pay',
   intro:
