@@ -50,6 +50,8 @@ export {
   setStudentFamily,
 } from './payments.service';
 export { hasPublishedPosts, listPublicPosts } from './public-posts.client';
+export { getMockNotice } from './public-mock-notice.client';
+export type { MockNotice } from './public-mock-notice.client';
 export { isPublicSupabaseConfigured } from './public-supabase-config';
 export {
   deleteAssignment,

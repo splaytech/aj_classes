@@ -275,8 +275,11 @@ function textsOf(value: unknown): string[] {
 }
 
 describe('mock test wording', () => {
+  // MOCK_NOTICE, the public bar, states the $5 fee on purpose (owner's decision, 2026-12-17): AC 9
+  // is about the text people read inside the portal's mock tests.
+  const OUTSIDE_PORTAL = ['MOCK_TAKER_AREAS', 'MOCK_NOTICE'];
   const mockConstants = Object.entries(constants)
-    .filter(([name]) => name.startsWith('MOCK_') && name !== 'MOCK_TAKER_AREAS')
+    .filter(([name]) => name.startsWith('MOCK_') && !OUTSIDE_PORTAL.includes(name))
     .map(([, value]) => value);
 
   it('finds the mock test constants', () => {
