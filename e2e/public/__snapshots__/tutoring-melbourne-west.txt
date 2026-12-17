@@ -1,0 +1,188 @@
+title: Tutoring in Melbourne's West, near Tarneit | AJ Classes
+meta theme-color: #2563eb
+meta description: Small-group tutoring near Tarneit, Point Cook, Werribee, Hoppers Crossing and Melton, with classes in Truganina and Williams Landing. Online too.
+meta og:type: website
+meta og:site_name: AJ Classes
+meta og:locale: en_AU
+meta og:title: Tutoring in Melbourne's West, near Tarneit | AJ Classes
+meta og:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta og:url: https://ajclasses.com.au/tutoring/melbourne-west
+meta og:image: https://ajclasses.com.au/og-image.png
+meta og:image:width: 1200
+meta og:image:height: 630
+meta og:image:alt: AJ Classes: Selective Entry Exam Tutoring
+meta twitter:card: summary_large_image
+meta twitter:title: Tutoring in Melbourne's West, near Tarneit | AJ Classes
+meta twitter:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta twitter:image: https://ajclasses.com.au/og-image.png
+canonical: https://ajclasses.com.au/tutoring/melbourne-west
+structured data:
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "serviceType": "Tutoring",
+      "name": "Tutoring in Melbourne's West",
+      "url": "https://ajclasses.com.au/tutoring/melbourne-west",
+      "areaServed": [
+        {
+          "@type": "Place",
+          "name": "Truganina VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Williams Landing VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Tarneit VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Hoppers Crossing VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Point Cook VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Werribee VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Wyndham Vale VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Melton VIC"
+        },
+        {
+          "@type": "Place",
+          "name": "Aintree VIC"
+        }
+      ],
+      "provider": {
+        "@type": "EducationalOrganization",
+        "@id": "https://ajclasses.com.au/#organization",
+        "name": "AJ Classes",
+        "url": "https://ajclasses.com.au/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ajclasses.com.au/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tutoring in Melbourne's West",
+          "item": "https://ajclasses.com.au/tutoring/melbourne-west"
+        }
+      ]
+    }
+  ]
+}
+--- page ---
+Skip to main content
+[aria-label] AJ Classes home
+[alt] AJ Classes logo
+AJ
+Classes
+Open menu
+[aria-label] Main navigation
+Programmes
+Selective Entry Exam
+Interviews
+SEAL and Scholarships
+NAPLAN
+ICAS
+Maths, Science and English
+VCE Tutoring
+VCE Subject Selection
+UCAT and GAMSAT
+New
+Our Approach
+About
+Contact
+We're hiring
+[aria-label] Sign in to the AJ Classes portal (staff, students and parents)
+Sign in
+Register Interest
+Tutoring in Melbourne's West
+Small-group tutoring in Melbourne's west for students in Years 2 to 12: selective entry exam and interview coaching, NAPLAN, ICAS, Maths, Science and English, and VCE. In person in Truganina and Williams Landing, or online from home.
+Register interest
+What we teach
+Selective entry exam preparation (Years 6–10)
+Selective school and scholarship interviews (Years 8–10)
+SEAL and scholarship preparation (Accelerated pathways)
+NAPLAN preparation (Years 2–9)
+ICAS preparation (Years 5–10)
+Maths, Science and English tutoring (Years 5–10)
+VCE tutoring (Years 11–12)
+VCE subject-selection counselling (Students + parents)
+UCAT and GAMSAT preparation (Medicine and health)
+How our classes work
+Small groups of up to 10 students in person
+Two 1.5-hour classes a week
+The same small-group format online
+Qualified teachers, each with a Working with Children Check
+Register interest
+New to the selective entry exam?
+Our plain-English parent guide explains how the exam and places work.
+Read the parent guide
+Suburbs we serve
+#Truganina
+#WilliamsLanding
+#Tarneit
+#HoppersCrossing
+#PointCook
+#Werribee
+#WyndhamVale
+#Melton
+#Aintree
+Our other area
+Melbourne's North
+← Back to home
+[alt] AJ Classes logo
+AJ
+Classes
+Every student can rise.
+Stay in the loop
+A weekly update for parents and guardians: news, events, enrolments and study tips.
+Parent or guardian email
+By subscribing, you agree to receive AJ Classes updates by email. We'll email you a link to confirm. Unsubscribe any time.
+Subscribe
+Contact
+hello@ajclasses.com.au
++61 469 800 685
+4 Patchouli St, Truganina VIC 3029
+Williams Landing, Truganina and Craigieburn VIC · Online across Australia
+Follow AJ Classes
+[aria-label] AJ Classes on social media
+Instagram
+Facebook
+YouTube
+TikTok
+WhatsApp
+[aria-label] Tutoring areas
+Tutoring near you
+Melbourne's West
+Melbourne's North
+© <year> AJ Classes. All rights reserved.
+Fees
+Videos
+FAQ
+Parent guides
+We're hiring
+Privacy Policy
+Sign in
+We work to keep this website accurate, but details such as class times and fees can change. Please check with us before you decide.
+[aria-label] Chat with AJ Classes on WhatsApp (opens WhatsApp)
+Chat on WhatsApp

@@ -1,0 +1,185 @@
+title: Victorian School Scholarships: A Parent Guide | AJ Classes
+meta theme-color: #2563eb
+meta description: How academic scholarships at Victorian independent schools work: the steps, the timing and what differs, with two schools as examples from their own pages.
+meta og:type: website
+meta og:site_name: AJ Classes
+meta og:locale: en_AU
+meta og:title: Victorian School Scholarships: A Parent Guide | AJ Classes
+meta og:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta og:url: https://ajclasses.com.au/resources/victorian-school-scholarships
+meta og:image: https://ajclasses.com.au/og-image.png
+meta og:image:width: 1200
+meta og:image:height: 630
+meta og:image:alt: AJ Classes: Selective Entry Exam Tutoring
+meta twitter:card: summary_large_image
+meta twitter:title: Victorian School Scholarships: A Parent Guide | AJ Classes
+meta twitter:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta twitter:image: https://ajclasses.com.au/og-image.png
+canonical: https://ajclasses.com.au/resources/victorian-school-scholarships
+structured data:
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Private school scholarships in Victoria: a guide for parents",
+      "description": "How academic scholarships at Victorian independent schools work: the steps, the timing and what differs, with two schools as examples from their own pages.",
+      "url": "https://ajclasses.com.au/resources/victorian-school-scholarships",
+      "image": "https://ajclasses.com.au/og-image.png",
+      "datePublished": "2026-11-05",
+      "dateModified": "2026-11-05",
+      "inLanguage": "en-AU",
+      "author": {
+        "@type": "EducationalOrganization",
+        "@id": "https://ajclasses.com.au/#organization",
+        "name": "AJ Classes"
+      },
+      "publisher": {
+        "@type": "EducationalOrganization",
+        "@id": "https://ajclasses.com.au/#organization",
+        "name": "AJ Classes"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ajclasses.com.au/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Resources",
+          "item": "https://ajclasses.com.au/resources"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Private school scholarships in Victoria: a guide for parents",
+          "item": "https://ajclasses.com.au/resources/victorian-school-scholarships"
+        }
+      ]
+    }
+  ]
+}
+--- page ---
+Skip to main content
+[aria-label] AJ Classes home
+[alt] AJ Classes logo
+AJ
+Classes
+Open menu
+[aria-label] Main navigation
+Programmes
+Selective Entry Exam
+Interviews
+SEAL and Scholarships
+NAPLAN
+ICAS
+Maths, Science and English
+VCE Tutoring
+VCE Subject Selection
+UCAT and GAMSAT
+New
+Our Approach
+About
+Contact
+We're hiring
+[aria-label] Sign in to the AJ Classes portal (staff, students and parents)
+Sign in
+Register Interest
+← All parent guides
+Private school scholarships in Victoria: a guide for parents
+What an academic scholarship is, the steps schools follow, how timing works, and what differs from school to school, with two schools as worked examples.
+Facts checked against official sources on 5 November 2026.
+What an academic scholarship is
+Many independent schools offer academic scholarships to students who show strong ability. At Melbourne Grammar, for example, an academic scholarship is a partial remission of tuition fees, with priority to students whose families may not otherwise be able to attend. Awards are at the Headmaster’s discretion and vary from year to year, and the number awarded and the amount of remission are not published.
+Every school sets its own rules, so the schools below are examples, not a rule for all schools.
+The usual steps
+The two schools we checked follow a similar pattern:
+Register or apply, often with school reports and other documents
+Sit a scholarship test
+Shortlisted students are invited to an interview
+Offers are made
+Example 1: Melbourne Grammar School
+Academic scholarships for Year 7 and Year 9 entry
+One scholarship exam a year, sat in person at the school
+Year 7 applicants sit it in Year 5, about 18 months before entry
+The 2026 exam was on Saturday 29 August, and applications closed on Thursday 20 August
+Shortlisted students are invited to interview, and families may then be able to apply for means-testing
+Applicants must be Australian citizens or permanent residents when they register
+Example 2: Westbourne Grammar School
+Westbourne Grammar School has a campus in Truganina. Dates below are for its 2028 entry round, as published on 5 November 2026.
+Scholarships for students entering Years 7, 10 and 11 in 2028, open to domestic students
+Apply online with the latest two semester reports, NAPLAN results, certificates and a portfolio form; references are optional
+Academic Excellence, General Excellence and Sport applicants sit an online assessment at home through iDAT, with a $165 fee (including GST) paid to iDAT
+Music applicants audition, and First Nations applicants are interviewed
+Applications open 2 November 2026 and close 11 January 2027
+Testing is 18 to 23 January 2027, interview invitations go out on 26 March 2027 and offers on 30 April 2027
+What is the same, and what is not
+Both schools use a scholarship test and an interview for shortlisted students, and both ask families to apply about 12 to 18 months before entry. They differ on the test (in person or online), the dates, the documents and the fees.
+Dates and fees change every year, so check the school’s own scholarship page for the current round. If your child is in Year 4 or 5, now is a good time to look at the schools you like and note their dates.
+How NAPLAN comes into it
+Both schools refer to NAPLAN. Westbourne asks applicants to submit their latest NAPLAN results. Melbourne Grammar’s FAQ says that, as a guide, applicants typically achieve “Exceeding” in NAPLAN and above or well above standard in their school reports. Our NAPLAN guide explains the levels.
+Other scholarships
+Schools usually offer other kinds too. Melbourne Grammar lists music (applicants first sit the academic exam, then audition), boarding for regional, rural and interstate students, general excellence, and First Nations scholarships. Westbourne lists general excellence, music, sport and First Nations scholarships.
+Preparing sensibly
+The school pages we read give no advice on preparing, so there is nothing official to follow beyond reading each school’s information. Steady skills matter more than cramming:
+Read widely and often, then talk about what was read
+Write regularly, and practise planning a piece quickly
+Keep maths sharp, including multi-step problems
+Practise reasoning with words, numbers and patterns
+Do some practice under timed conditions, so the pace feels familiar
+Look after sleep and balance: a calm student thinks more clearly
+A word on honesty
+No tutor or school can promise a scholarship: awards are at each school’s discretion. At AJ Classes we teach the skills these tests reward, using our own material, and we never ask students about test content.
+Related guides
+NAPLAN: a guide for parents
+Official sources
+Details change every year. Always confirm dates, fees and rules on the official websites below before you apply.
+Melbourne Grammar School: Academic scholarships
+Melbourne Grammar School: Scholarship exam FAQ
+Westbourne Grammar School: Scholarships
+How AJ Classes can help
+Small-group classes in Williams Landing, Truganina and Craigieburn, or online anywhere in Australia.
+Register interest
+See our programme: SEAL and scholarship preparation
+[alt] AJ Classes logo
+AJ
+Classes
+Every student can rise.
+Stay in the loop
+A weekly update for parents and guardians: news, events, enrolments and study tips.
+Parent or guardian email
+By subscribing, you agree to receive AJ Classes updates by email. We'll email you a link to confirm. Unsubscribe any time.
+Subscribe
+Contact
+hello@ajclasses.com.au
++61 469 800 685
+4 Patchouli St, Truganina VIC 3029
+Williams Landing, Truganina and Craigieburn VIC · Online across Australia
+Follow AJ Classes
+[aria-label] AJ Classes on social media
+Instagram
+Facebook
+YouTube
+TikTok
+WhatsApp
+[aria-label] Tutoring areas
+Tutoring near you
+Melbourne's West
+Melbourne's North
+© <year> AJ Classes. All rights reserved.
+Fees
+Videos
+FAQ
+Parent guides
+We're hiring
+Privacy Policy
+Sign in
+We work to keep this website accurate, but details such as class times and fees can change. Please check with us before you decide.
+[aria-label] Chat with AJ Classes on WhatsApp (opens WhatsApp)
+Chat on WhatsApp

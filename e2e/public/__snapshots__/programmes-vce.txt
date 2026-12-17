@@ -1,0 +1,169 @@
+title: VCE Tutoring in Melbourne | AJ Classes
+meta theme-color: #2563eb
+meta description: VCE tutoring in Chemistry, General Mathematics, Mathematical Methods, Psychology and Business Management. Williams Landing, Truganina and Craigieburn or online.
+meta og:type: website
+meta og:site_name: AJ Classes
+meta og:locale: en_AU
+meta og:title: VCE Tutoring in Melbourne | AJ Classes
+meta og:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta og:url: https://ajclasses.com.au/programmes/vce
+meta og:image: https://ajclasses.com.au/og-image.png
+meta og:image:width: 1200
+meta og:image:height: 630
+meta og:image:alt: AJ Classes: Selective Entry Exam Tutoring
+meta twitter:card: summary_large_image
+meta twitter:title: VCE Tutoring in Melbourne | AJ Classes
+meta twitter:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta twitter:image: https://ajclasses.com.au/og-image.png
+canonical: https://ajclasses.com.au/programmes/vce
+structured data:
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Course",
+      "name": "VCE tutoring",
+      "description": "VCE tutoring in Chemistry, General Mathematics, Mathematical Methods, Psychology and Business Management. Williams Landing, Truganina and Craigieburn or online.",
+      "url": "https://ajclasses.com.au/programmes/vce",
+      "inLanguage": "en-AU",
+      "provider": {
+        "@type": "EducationalOrganization",
+        "@id": "https://ajclasses.com.au/#organization",
+        "name": "AJ Classes",
+        "url": "https://ajclasses.com.au/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ajclasses.com.au/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Programmes",
+          "item": "https://ajclasses.com.au/#programmes"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "VCE tutoring",
+          "item": "https://ajclasses.com.au/programmes/vce"
+        }
+      ]
+    }
+  ]
+}
+--- page ---
+Skip to main content
+[aria-label] AJ Classes home
+[alt] AJ Classes logo
+AJ
+Classes
+Open menu
+[aria-label] Main navigation
+Programmes
+Selective Entry Exam
+Interviews
+SEAL and Scholarships
+NAPLAN
+ICAS
+Maths, Science and English
+VCE Tutoring
+VCE Subject Selection
+UCAT and GAMSAT
+New
+Our Approach
+About
+Contact
+We're hiring
+[aria-label] Sign in to the AJ Classes portal (staff, students and parents)
+Sign in
+Register Interest
+VCE Tutoring
+Expert, small-group VCE tutoring for Units 1–4, led by qualified teachers who know what the VCAA study designs ask of students, and how to help them deliver it.
+In person in
+Williams Landing
+,
+Truganina
+ and
+Craigieburn
+, or online anywhere in Australia.
+Register interest
+Subjects we teach
+Each subject follows the current VCAA study design, from Unit 1 through to the Unit 3 and 4 exam.
+Units 1–4
+Chemistry
+Science
+From atomic structure, bonding and reactions to the design of chemical processes and carbon-based compounds, with strong practical and data-analysis skills.
+Units 1–4
+General Mathematics
+Mathematics
+Data analysis, recursion and financial modelling, matrices, and networks and decision mathematics, applied to real-world problems.
+Units 1–4
+Mathematical Methods
+Mathematics
+Functions, algebra, calculus, and probability and statistics, building the depth and fluency needed for both technology-active and technology-free exams.
+Units 1–4
+Psychology
+Science
+How behaviour and mental processes are shaped, how we learn and remember, and how mental wellbeing is supported, with a focus on scientific research skills.
+Units 1–4
+Business Management
+Business and Economics
+How businesses are planned, established, managed and transformed, using real case studies to apply key knowledge to new situations.
+Read the VCAA study designs
+Taught by qualified teachers
+Every VCE class is led by a qualified teacher. Our teachers bring more than 20 years of combined teaching experience and each holds a Working with Children Check.
+They teach to the VCAA study design, explain difficult ideas clearly, and give students the precise, exam-ready language that assessors look for.
+How we prepare students
+Small groups, so every student gets real attention and feedback
+Clear explanations of key knowledge and key skills, unit by unit
+Preparation for School-Assessed Coursework (SACs)
+Exam technique, with practice questions under timed exam conditions
+Regular progress updates for parents
+Choosing VCE subjects?
+Our VCE subject-selection counselling sessions help students and parents choose subjects together, with a clear view of pathways and prerequisites.
+About VCE subject-selection counselling
+Register interest
+← Back to home
+[alt] AJ Classes logo
+AJ
+Classes
+Every student can rise.
+Stay in the loop
+A weekly update for parents and guardians: news, events, enrolments and study tips.
+Parent or guardian email
+By subscribing, you agree to receive AJ Classes updates by email. We'll email you a link to confirm. Unsubscribe any time.
+Subscribe
+Contact
+hello@ajclasses.com.au
++61 469 800 685
+4 Patchouli St, Truganina VIC 3029
+Williams Landing, Truganina and Craigieburn VIC · Online across Australia
+Follow AJ Classes
+[aria-label] AJ Classes on social media
+Instagram
+Facebook
+YouTube
+TikTok
+WhatsApp
+[aria-label] Tutoring areas
+Tutoring near you
+Melbourne's West
+Melbourne's North
+© <year> AJ Classes. All rights reserved.
+Fees
+Videos
+FAQ
+Parent guides
+We're hiring
+Privacy Policy
+Sign in
+We work to keep this website accurate, but details such as class times and fees can change. Please check with us before you decide.
+[aria-label] Chat with AJ Classes on WhatsApp (opens WhatsApp)
+Chat on WhatsApp

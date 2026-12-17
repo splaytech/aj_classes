@@ -15,7 +15,6 @@ export function VideoCard({ video }: { video: Video }) {
       href={VIDEOS.link(video.id)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={VIDEOS.watch(video.title)}
     >
       <span className={styles.frame}>
         <img className={styles.image} src={VIDEOS.thumbnail(video.id)} alt="" loading="lazy" />
@@ -25,6 +24,7 @@ export function VideoCard({ video }: { video: Video }) {
       </span>
       <span className={styles.title}>{video.title}</span>
       <span className={styles.topic}>{video.topic}</span>
+      <span className={styles.spoken}>{VIDEOS.opensOnYouTube}</span>
     </a>
   );
 }
