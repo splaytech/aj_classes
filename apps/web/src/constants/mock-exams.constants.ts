@@ -163,6 +163,8 @@ export const MOCK_EXAM_LIST = {
 } as const;
 
 export const MOCK_EXAM_TAKE = {
+  lostText:
+    'Time was up before part of your written answer reached us, so that part was not saved. Your other answers were.',
   back: '← All mock tests',
   instructionsHeading: 'Instructions',
   componentsHeading: 'Components',

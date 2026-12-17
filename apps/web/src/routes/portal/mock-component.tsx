@@ -69,7 +69,7 @@ export default function MockComponentPage() {
       passages={loaded.passages}
       secondsLeft={paper.secondsLeft}
       exitTo={back}
-      onSubmitted={() => void navigate(back)}
+      onSubmitted={(result) => void navigate(back, { state: result })}
       onSave={saveMockComponentAnswer}
       onSubmit={submitMockComponent}
       onSaveText={saveMockComponentText}

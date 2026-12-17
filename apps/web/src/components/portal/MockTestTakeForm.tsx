@@ -59,7 +59,8 @@ type MockTestTakeFormProps = {
   /** Seconds left when the page loaded; null when the test has no time limit. */
   secondsLeft?: number | null;
   /** Called once the submit worked, so the page can load the result. */
-  onSubmitted: () => void;
+  /** `lostText`: the time was up before some typed text could be saved. */
+  onSubmitted: (result: { lostText: boolean }) => void;
   /** Move focus to the question when the form appears (right after Start). */
   focusOnShow?: boolean;
   /** Where Exit goes; answers are already saved. */
@@ -208,16 +209,18 @@ export function MockTestTakeForm({
 
   async function submit() {
     setConfirming(false);
+    let lostText = false;
     const done = await submitAction.run(async () => {
       await autosave.flushAll();
       for (const [questionId, text] of [...unsavedTexts.current]) {
         const again = await saveText(questionId, text);
         // Handing in would lose what was typed. With the time gone there is nothing to wait for.
         if (!again.ok && !timeUp) return again;
+        if (!again.ok) lostText = true;
       }
       return onSubmit(test.id);
     });
-    if (done) onSubmitted();
+    if (done) onSubmitted({ lostText });
   }
 
   return (

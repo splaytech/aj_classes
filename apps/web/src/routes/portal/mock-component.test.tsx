@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { createRoutesStub } from 'react-router';
+import { createRoutesStub, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { MOCK_TAKE_PAGE, MOCK_WRITTEN_ANSWER, mockComponentPath, mockExamPath } from '@/constants';
@@ -55,7 +55,13 @@ function renderPaper(paper: MockComponentView) {
   const path = mockComponentPath('student', 'e1', 'c1');
   const Stub = createRoutesStub([
     { path, Component: MockComponentPage, loader: () => ({ ok: true, data: paper, passages: [] }) },
-    { path: mockExamPath('student', 'e1'), Component: () => 'exam page' },
+    {
+      path: mockExamPath('student', 'e1'),
+      Component: () => {
+        const state = useLocation().state as { lostText?: boolean } | null;
+        return state?.lostText ? 'text lost' : 'exam page';
+      },
+    },
   ]);
   render(<Stub initialEntries={[path]} />);
 }
@@ -139,5 +145,17 @@ describe('a written question', () => {
 
     expect(await screen.findByText(MOCK_WRITTEN_ANSWER.saveFailed)).toBeInTheDocument();
     expect(submitMockComponent).not.toHaveBeenCalled();
+  });
+
+  it('hands in when the time is up even if the typed text can’t be saved, and says so', async () => {
+    vi.mocked(saveMockComponentText).mockResolvedValue({ ok: false, error: 'network' });
+    vi.mocked(submitMockComponent).mockResolvedValue({ ok: true, data: undefined });
+    const user = setupUser();
+    renderPaper({ ...WRITTEN, secondsLeft: 2 });
+
+    await user.type(await screen.findByRole('textbox', { name: 'Write a story.' }), ' more');
+
+    expect(await screen.findByText('text lost', {}, { timeout: 6000 })).toBeInTheDocument();
+    expect(submitMockComponent).toHaveBeenCalled();
   });
 });

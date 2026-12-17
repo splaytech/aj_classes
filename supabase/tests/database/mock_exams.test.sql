@@ -44,7 +44,7 @@ from unnest(array[
   'public.mock_component_open(uuid)', 'public.mock_component_submit(uuid)']) f;
 select ok(not has_function_privilege('authenticated', f, 'execute'), format('authenticated can''t execute %s', f))
 from unnest(array['private.mock_finalise_attempt(uuid)', 'private.mock_finalise_expired(uuid, uuid)',
-                  'private.mock_exam_unlocked(uuid, uuid)']) f;
+                  'private.mock_exam_unlocked(uuid, uuid)', 'private.mock_finalise_all_expired()']) f;
 select ok((select relrowsecurity from pg_class where oid = 'public.mock_exams'::regclass),
   'mock_exams has row-level security on');
 
@@ -303,6 +303,21 @@ select tests.authenticate_as('00000000-0000-0000-0000-0000000000a1', 'aal2');
 select throws_ok(format('select public.mock_exam_withdraw(%L)', pg_temp.exam(1)),
   'P0001', 'mock_has_attempts', 'Withdraw is refused once someone has finished a component');
 reset role;
+
+-- The minute job closes expired attempts nobody has looked at, and leaves running ones alone
+select private.mock_finalise_all_expired();
+select is((select submitted_at is not null from public.mock_test_attempts where test_id = pg_temp.part(2)
+           and profile_id = '00000000-0000-0000-0000-0000000000f2'), true,
+  'The sweep closed the timed-out attempt');
+select tests.authenticate_as('00000000-0000-0000-0000-0000000000f2');
+select lives_ok(format('select public.mock_component_start(%L)', pg_temp.part(3)), 'A third component starts');
+reset role;
+select private.mock_finalise_all_expired();
+select is((select submitted_at is null from public.mock_test_attempts where test_id = pg_temp.part(3)
+           and profile_id = '00000000-0000-0000-0000-0000000000f2'), true,
+  'and the sweep leaves a running one alone');
+delete from public.mock_test_attempts where test_id = pg_temp.part(3)
+  and profile_id = '00000000-0000-0000-0000-0000000000f2';
 
 -- ---------------------------------------------------------------------------
 -- Before the window and after it

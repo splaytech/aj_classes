@@ -34,13 +34,13 @@ const EXAM: MockExamView = {
   ],
 };
 
-function renderExam(exam: MockExamView) {
+function renderExam(exam: MockExamView, state?: { lostText: boolean }) {
   const path = mockExamPath('student', exam.id);
   const Stub = createRoutesStub([
     { path, Component: MockExamPage, loader: () => ({ ok: true, data: exam }) },
     { path: mockComponentPath('student', exam.id, ':componentId'), Component: () => 'paper' },
   ]);
-  render(<Stub initialEntries={[path]} />);
+  render(<Stub initialEntries={[{ pathname: path, state }]} />);
 }
 
 const start = (name: string) =>
@@ -103,5 +103,16 @@ describe('a mock test with components', () => {
     });
 
     expect(await screen.findByText(MOCK_EXAM_TAKE.allDone)).toBeInTheDocument();
+  });
+
+  it('tells a student whose typed text came too late that part of it was not saved', async () => {
+    renderExam(EXAM, { lostText: true });
+    expect(await screen.findByText(MOCK_EXAM_TAKE.lostText)).toBeInTheDocument();
+  });
+
+  it('shows no such notice otherwise', async () => {
+    renderExam(EXAM);
+    await screen.findByRole('heading', { name: 'Maths' });
+    expect(screen.queryByText(MOCK_EXAM_TAKE.lostText)).not.toBeInTheDocument();
   });
 });

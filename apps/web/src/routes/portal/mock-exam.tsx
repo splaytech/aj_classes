@@ -66,7 +66,9 @@ export default function MockExamPage() {
   const loaded = useLoaderData<typeof clientLoader>();
   const revalidator = useRevalidator();
   const navigate = useNavigate();
-  const area = mockTestAreaFromPath(useLocation().pathname);
+  const location = useLocation();
+  const area = mockTestAreaFromPath(location.pathname);
+  const lostText = (location.state as { lostText?: boolean } | null)?.lostText === true;
   const action = usePortalAction();
   const [starting, setStarting] = useState<{ component: Component; text: string } | null>(null);
 
@@ -134,6 +136,7 @@ export default function MockExamPage() {
         </Box>
         {exam.phase === 'upcoming' && <Alert severity="info">{MOCK_EXAM_TAKE.notOpenYet}</Alert>}
         {exam.phase === 'closed' && <Alert severity="info">{MOCK_EXAM_TAKE.closedNote}</Alert>}
+        {lostText && <Alert severity="warning">{MOCK_EXAM_TAKE.lostText}</Alert>}
         {allDone && <Alert severity="success">{MOCK_EXAM_TAKE.allDone}</Alert>}
         {action.error && <Alert severity="error">{action.error}</Alert>}
         {exam.resultsReady && tookPart && (
