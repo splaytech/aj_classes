@@ -92,14 +92,9 @@ export type MockOpenJson = {
     options: string[];
     marks: number;
     selected_option: number | null;
-    correct_option?: number;
-    explanation?: string;
-    marks_earned?: number;
     kind?: string;
     word_limit?: number | null;
     answer_text?: string | null;
-    awarded_marks?: number;
-    marker_comment?: string;
   }[];
 };
 
@@ -214,12 +209,7 @@ export function toMockTakeQuestion(json: MockOpenJson['questions'][number]): Moc
     question.kind = 'written';
     question.wordLimit = json.word_limit ?? null;
     question.answerText = json.answer_text ?? null;
-    if (json.awarded_marks !== undefined) question.awardedMarks = json.awarded_marks;
-    if (json.marker_comment !== undefined) question.markerComment = json.marker_comment;
   }
-  if (json.correct_option !== undefined) question.correctOption = json.correct_option;
-  if (json.explanation !== undefined) question.explanation = json.explanation;
-  if (json.marks_earned !== undefined) question.marksEarned = json.marks_earned;
   if (json.figure_path) question.figure = { path: json.figure_path, url: null };
   return question;
 }

@@ -411,12 +411,10 @@ select pg_temp.legacy_attempt('00000000-0000-0000-0000-0000000000e7', 2, now() -
 
 -- Case 6, after submit (e1, TA).
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000e1');
-select is((select array_agg(k order by k) from jsonb_object_keys(public.mock_test_open(pg_temp.tid(1))->'questions'->0) k),
-  array['correct_option','explanation','figure_path','id','marks','marks_earned','options','position','prompt','selected_option'],
-  'case 6 (AC 15): once submitted a question also has correct_option, explanation and marks_earned');
-select is((select array_agg((q->>'marks_earned')::int order by (q->>'position')::int)
-           from jsonb_array_elements(public.mock_test_open(pg_temp.tid(1))->'questions') q),
-  array[3, 0, 5], 'case 6 (AC 15): marks_earned per question is 3, 0, 5');
+select is(public.mock_test_open(pg_temp.tid(1))->'questions', '[]'::jsonb,
+  'case 6 (AC 15): once submitted no question comes back, only the marks (20261222100000)');
+select ok(public.mock_test_open(pg_temp.tid(1))::text !~ 'correct_option|explanation|marks_earned|selected_option|prompt',
+  'case 6 (AC 15): and no key, explanation, choice or prompt anywhere');
 select is(public.mock_test_open(pg_temp.tid(1)) - 'questions' - 'id' - 'submitted_at' - 'closes_at' - 'tags',
   jsonb_build_object('title', 'Scoring mock', 'instructions', '', 'status', 'submitted', 'question_count', 3,
                      'total_marks', 10, 'pass_mark', 60, 'score', 8, 'total', 10, 'percentage', 80, 'percentile', null, 'passed', true,
@@ -439,23 +437,21 @@ select is((select p.proargnames from pg_proc p join pg_namespace n on n.oid = p.
   'case 6 (AC 19): mock_tests_for_me returns the §1.4 columns in order, then needs_code and unlocked (20261204100000)');
 
 -- ===========================================================================
--- Case 7: per-question sums equal the score, for every submitted attempt (AC 22, 23)
+-- Case 7: the open view's score equals the list's, for every submitted attempt (AC 22, 23)
 -- ===========================================================================
 
 create function pg_temp.sums_agree(p_test uuid)
 returns boolean
 language sql
 as $$
-  select (select sum((q->>'marks_earned')::int) from jsonb_array_elements(public.mock_test_open(p_test)->'questions') q)
-         = (public.mock_test_open(p_test)->>'score')::int
-     and (public.mock_test_open(p_test)->>'score')::int
+  select (public.mock_test_open(p_test)->>'score')::int
          = (select l.score from public.mock_tests_for_me() l where l.id = p_test)
      and (public.mock_test_open(p_test)->>'total')::int = (public.mock_test_open(p_test)->>'total_marks')::int
 $$;
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000e1');
 select ok(pg_temp.sums_agree(pg_temp.tid(t)),
-  format('case 7 (AC 22, 23): e1 on test %s: sum of marks_earned = score = list score, total = total_marks', t))
+  format('case 7 (AC 22, 23): e1 on test %s: open score = list score, total = total_marks', t))
 from unnest(array[1, 2, 3, 4, 8]) t;
 reset role;
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000e2');
@@ -517,9 +513,8 @@ update public.mock_tests set closes_at = now() - interval '1 hour' where id = pg
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000e1');
 select is((select jsonb_build_array(status, score, total, percentage, passed) from public.mock_tests_for_me() where id = pg_temp.tid(6)),
   '["submitted", 2, 5, 40, false]'::jsonb, 'case 9 (AC 25): a submitted taker still sees score, percentage and passed on a closed test');
-select is((select array_agg((q->>'marks_earned')::int order by (q->>'position')::int)
-           from jsonb_array_elements(public.mock_test_open(pg_temp.tid(6))->'questions') q),
-  array[2, 0], 'case 9 (AC 25): and the closed test opens with marks_earned per question');
+select is(public.mock_test_open(pg_temp.tid(6))->'questions', '[]'::jsonb,
+  'case 9 (AC 25): and the closed test opens with the marks only, no questions');
 select is((public.mock_test_open(pg_temp.tid(6))->>'percentage')::int, 40, 'case 9 (AC 25): the open view of a closed test has the percentage');
 select throws_ok(format($$ select public.mock_submit(%L) $$, pg_temp.tid(6)),
   'PGRST', '{"code":"P0002","message":"not_found","details":null,"hint":null}',

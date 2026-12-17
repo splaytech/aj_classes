@@ -21,7 +21,6 @@ export { MockCodesPanel } from './MockCodesPanel';
 export type { MockCodesApi } from './MockCodesPanel';
 export { MockAdminResultsTable } from './MockAdminResultsTable';
 export { MockLeaderboardTable } from './MockLeaderboardTable';
-export { MockResultAnswers } from './MockResultAnswers';
 export { MockStanding } from './MockStanding';
 export { MockStatCards } from './MockStatCards';
 export { MockUnmarkedWarning } from './MockUnmarkedWarning';

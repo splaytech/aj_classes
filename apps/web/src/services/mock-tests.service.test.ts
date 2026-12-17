@@ -771,33 +771,10 @@ describe('getMyMockTest', () => {
     expect(result.ok && 'correctOption' in result.data.questions[0]!).toBe(false);
   });
 
-  it('carries the key and explanation after submit', async () => {
-    reply({
-      ...base,
-      status: 'submitted',
-      score: 1,
-      total: 1,
-      questions: [
-        {
-          id: 'q1',
-          position: 1,
-          prompt: 'P',
-          options: ['a', 'b'],
-          marks: 3,
-          selected_option: 1,
-          correct_option: 1,
-          explanation: 'Because.',
-          marks_earned: 3,
-        },
-      ],
-    });
+  it('carries the marks and no questions after submit', async () => {
+    reply({ ...base, status: 'submitted', score: 1, total: 1, questions: [] });
     const result = await getMyMockTest('t1');
-    expect(result.ok && result.data.questions[0]).toMatchObject({
-      correctOption: 1,
-      explanation: 'Because.',
-      marks: 3,
-      marksEarned: 3,
-    });
+    expect(result.ok && result.data.questions).toEqual([]);
     expect(result.ok && result.data.score).toBe(1);
   });
 

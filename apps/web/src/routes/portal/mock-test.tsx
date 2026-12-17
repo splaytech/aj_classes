@@ -41,8 +41,9 @@ export async function clientLoader({ params }: ClientLoaderFunctionArgs) {
   const testId = params.testId ?? '';
   const [loaded, cover] = await Promise.all([getMyMockTest(testId), getMockCover(testId)]);
   if (!loaded.ok) return loaded;
-  // Texts belong to the questions, so they exist only once the test is started.
-  const passages = loaded.data.status === 'not_started' ? null : await getMockPassages(testId);
+  // Texts belong to the questions, so they exist only while the test is being sat. A submitted
+  // test shows its marks only, and the database sends no texts for it.
+  const passages = loaded.data.status === 'in_progress' ? await getMockPassages(testId) : null;
   // Never show questions without their text: say the page couldn't load, with a retry.
   if (passages && !passages.ok) return passages;
   // The cover only adds the timer and a few figures: without it the test still works.
@@ -111,9 +112,7 @@ export default function MockTestPage() {
           focusOnShow={focusNewView}
         />
       )}
-      {test.status === 'submitted' && (
-        <MockTestResult test={test} passages={loaded.passages} focusOnShow={focusNewView} />
-      )}
+      {test.status === 'submitted' && <MockTestResult test={test} focusOnShow={focusNewView} />}
     </>
   );
 }

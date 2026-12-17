@@ -10,7 +10,6 @@ import type { ClientLoaderFunctionArgs } from 'react-router';
 
 import {
   LoadError,
-  MockResultAnswers,
   MockStanding,
   MockTestsErrorBoundary,
   NotFoundPanel,
@@ -66,7 +65,6 @@ export default function MockExamResultPage() {
             </Button>
           </Box>
           <MockStanding standing={standing} scoreHeading={MOCK_EXAM_RESULT.yourScore} />
-          <MockResultAnswers components={standing.components} />
         </Stack>
       ) : (
         <Alert severity="info">{pendingResultsText(resultsAt, new Date())}</Alert>

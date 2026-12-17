@@ -241,9 +241,9 @@ test.describe('Mock tests', () => {
       expect(body).not.toContain('explanation');
     }
 
-    // The result page shows the explanation once submitted (D-2).
-    await expect(student.getByText('Explanation: Add them.')).toBeVisible();
-    await expectLoaded(adminMockTestSelectors.figure(student, 1));
+    // Marks only once submitted: no explanation, question or figure comes back.
+    await expect(student.getByText('Explanation: Add them.')).toHaveCount(0);
+    await expect(student.getByText('What is 2 + 2?')).toHaveCount(0);
 
     const [attempt] = await pollForRow(
       () =>

@@ -80,28 +80,8 @@ const SUBMITTED: MockTestView = {
   score: 1,
   total: 2,
   percentage: 50,
-  questions: [
-    {
-      id: 'q1',
-      position: 1,
-      prompt: 'First?',
-      options: ['Yes', 'No'],
-      marks: 1,
-      selectedOption: 0,
-      correctOption: 0,
-      explanation: 'Because.',
-    },
-    {
-      id: 'q2',
-      position: 2,
-      prompt: 'Second?',
-      options: ['Red', 'Blue'],
-      marks: 1,
-      selectedOption: null,
-      correctOption: 1,
-      explanation: '',
-    },
-  ],
+  // After submitting the database sends no questions: marks only.
+  questions: [],
 };
 
 /** The loader gives each reply in turn, then repeats the last (a reload after Start). */
@@ -252,7 +232,10 @@ describe('mock test page, in progress and submitted', () => {
     renderTest([{ ok: true, data: SUBMITTED }]);
 
     expect(await screen.findByText('1 of 2 marks (50%)')).toBeInTheDocument();
-    expect(screen.getByText(MOCK_RESULT.line(MOCK_RESULT.explanation, 'Because.'))).toBeVisible();
+    expect(
+      screen.queryByText(MOCK_RESULT.line(MOCK_RESULT.explanation, 'Because.')),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('First?')).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: MOCK_TAKE_PAGE.start })).not.toBeInTheDocument();
   });
