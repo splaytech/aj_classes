@@ -1,12 +1,22 @@
 import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { APP_CONFIG, MOCK_NOTICE, PORTAL_ROUTES, ROUTES } from '@/constants';
+import {
+  APP_CONFIG,
+  MOCK_LAUNCH,
+  MOCK_NOTICE,
+  PORTAL_ROUTES,
+  ROUTES,
+  SECTION_IDS,
+  sectionLink,
+} from '@/constants';
 import { getMockNotice } from '@/services';
+import { setupUser } from '@/test/user';
 
 import { MockNoticeBar } from './MockNoticeBar';
 
 vi.mock('@/services', () => ({ getMockNotice: vi.fn() }));
+vi.mock('@/lib/use-launch-bar', async () => vi.importActual('@/lib/use-launch-bar'));
 
 const OPEN_NOW = {
   title: 'Year 7 Mock Test',
@@ -14,9 +24,21 @@ const OPEN_NOW = {
   closesAt: '2999-01-04T12:59:00Z',
 };
 
+// The launch bar depends on today's date, so these tests fix it: before the announcement (as in
+// the public site's saved screenshots), during it, and after tests open.
+function setNow(iso: string) {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(iso));
+}
+
 describe('MockNoticeBar', () => {
   beforeEach(() => {
     vi.mocked(getMockNotice).mockReset();
+    setNow('2026-01-15T12:00:00+11:00');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('renders nothing when no mock test is live', async () => {
@@ -66,5 +88,65 @@ describe('MockNoticeBar', () => {
       'href',
       PORTAL_ROUTES.signUp,
     );
+  });
+
+  describe('the launch announcement', () => {
+    it('says tests go live on Friday from 3 pm, with Register interest and Create account', async () => {
+      setNow('2026-12-17T10:00:00+11:00');
+      vi.mocked(getMockNotice).mockResolvedValue(null);
+      render(<MockNoticeBar />);
+
+      const region = await screen.findByRole('region', { name: MOCK_LAUNCH.regionLabel });
+      // The heading holds a non-breaking space so "3 pm" stays together.
+      expect(region).toHaveTextContent(MOCK_LAUNCH.heading.replace('\u00a0', ' '));
+      expect(screen.getByRole('link', { name: MOCK_LAUNCH.registerInterest })).toHaveAttribute(
+        'href',
+        sectionLink(SECTION_IDS.contact),
+      );
+      expect(region).toHaveTextContent('three components');
+      expect(region).toHaveTextContent('Writing is not taken online');
+      expect(region).toHaveTextContent('$5 to attempt');
+      expect(screen.getByRole('link', { name: MOCK_LAUNCH.scope.terms })).toHaveAttribute(
+        'href',
+        ROUTES.terms,
+      );
+      if (APP_CONFIG.features.portal) {
+        expect(screen.getByRole('link', { name: MOCK_LAUNCH.createAccount })).toHaveAttribute(
+          'href',
+          PORTAL_ROUTES.signUp,
+        );
+      }
+    });
+
+    it('can be closed', async () => {
+      setNow('2026-12-17T10:00:00+11:00');
+      vi.mocked(getMockNotice).mockResolvedValue(null);
+      render(<MockNoticeBar />);
+
+      await setupUser().click(await screen.findByRole('button', { name: MOCK_LAUNCH.close }));
+
+      expect(
+        screen.queryByRole('region', { name: MOCK_LAUNCH.regionLabel }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('is gone once tests open', async () => {
+      setNow('2026-12-18T15:00:00+11:00');
+      vi.mocked(getMockNotice).mockResolvedValue(null);
+      const { container } = render(<MockNoticeBar />);
+      await vi.waitFor(() => expect(getMockNotice).toHaveBeenCalled());
+      expect(container).toBeEmptyDOMElement();
+    });
+
+    it('gives way to the live bar when a test is released', async () => {
+      setNow('2026-12-17T10:00:00+11:00');
+      vi.mocked(getMockNotice).mockResolvedValue(OPEN_NOW);
+      render(<MockNoticeBar />);
+
+      expect(await screen.findByRole('region', { name: MOCK_NOTICE.regionLabel })).toBeVisible();
+      expect(
+        screen.queryByRole('region', { name: MOCK_LAUNCH.regionLabel }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

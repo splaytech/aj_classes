@@ -57,10 +57,9 @@ describe('parent home, family code', () => {
 
     expect(await screen.findByText('AJ-1001')).toBeVisible();
     expect(screen.getByText(FAMILY_CODE_CARD.payId(BUSINESS.abn))).toBeVisible();
-    expect(screen.getByRole('link', { name: FAMILY_CODE_CARD.more })).toHaveAttribute(
-      'href',
-      ROUTES.pay,
-    );
+    for (const link of screen.getAllByRole('link', { name: FAMILY_CODE_CARD.more })) {
+      expect(link).toHaveAttribute('href', ROUTES.pay);
+    }
   });
 
   it('names the children for each code when there is more than one family', async () => {

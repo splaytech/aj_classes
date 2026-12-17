@@ -118,3 +118,85 @@
   outline: 2px solid var(--color-focus-inverse);
   outline-offset: 2px;
 }
+
+/* The clock: gold digits in dark tiles, so the time left reads at a glance. */
+.clock {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.clockLabel {
+  margin-right: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-inverse);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-inverse);
+  line-height: 1.1;
+}
+
+.unit b {
+  color: var(--color-secondary);
+  font-size: var(--font-size-h3);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit small {
+  font-size: var(--font-size-xs);
+}
+
+/* The launch bar: fixed to the bottom of the screen so it never moves the page. */
+.launch {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 60;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  border-top: 4px solid var(--color-secondary);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 25%);
+}
+
+.launch .inner {
+  padding-block: var(--space-3);
+}
+
+.close {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-2);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-inverse);
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--color-focus-inverse);
+  outline-offset: 2px;
+}
+
+@media (width <= 30rem) {
+  .hideOnPhone {
+    display: none;
+  }
+
+  .launch .heading {
+    padding-inline: var(--space-8);
+    font-size: var(--font-size-body);
+  }
+}

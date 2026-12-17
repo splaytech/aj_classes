@@ -3,6 +3,10 @@
 
 import { test as base, expect, type Page } from '@playwright/test';
 
+// Every spec sees the site on this date (timers still run), so anything that depends on today's
+// date, such as the "mock tests go live" bar, never changes a saved page.
+const SITE_DATE = new Date('2026-01-15T12:00:00+11:00');
+
 export interface FakeServices {
   /** Bodies sent to the enquiry, lead and newsletter services. */
   enquiries: string[];
@@ -56,6 +60,7 @@ export const test = base.extend<{ services: FakeServices }>({
           return route.abort();
         },
       );
+      await context.clock.setFixedTime(SITE_DATE);
       await use(services);
       expect(blocked, 'requests to outside services').toEqual([]);
     },
