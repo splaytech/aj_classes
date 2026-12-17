@@ -1,7 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MOCK_QUESTION_DIALOG, MOCK_SCORING, MOCK_VALIDATION, PORTAL_ERRORS } from '@/constants';
+import {
+  MOCK_QUESTION_DIALOG,
+  MOCK_SCORING,
+  MOCK_VALIDATION,
+  MOCK_WRITTEN_EDITOR,
+  PORTAL_ERRORS,
+} from '@/constants';
 import { saveMockQuestion } from '@/services';
 import { setupUser } from '@/test/user';
 
@@ -147,5 +153,46 @@ describe('MockQuestionDialog marks (AC 1, 2)', () => {
       explanation: '',
     });
     expect(screen.getByLabelText(MOCK_SCORING.marksLabel)).toHaveValue(7);
+  });
+});
+
+describe('a written question of a component', () => {
+  it('saves marks, word limit and marking notes without options', async () => {
+    vi.mocked(saveMockQuestion).mockResolvedValue({ ok: true, data: undefined });
+    const user = setupUser();
+    render(
+      <MockQuestionDialog
+        open
+        testId="c1"
+        existing={null}
+        allowWritten
+        onSaved={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('radio', { name: MOCK_WRITTEN_EDITOR.kindWritten }));
+    await user.type(
+      screen.getByLabelText(new RegExp(MOCK_QUESTION_DIALOG.promptLabel)),
+      'Write a story.',
+    );
+    await user.type(screen.getByLabelText(MOCK_WRITTEN_EDITOR.wordLimitLabel), '200');
+    await user.type(screen.getByLabelText(MOCK_WRITTEN_EDITOR.notesLabel), 'Structure');
+    await user.click(saveButton());
+
+    await waitFor(() =>
+      expect(saveMockQuestion).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: 'written', wordLimit: 200, markingNotes: 'Structure' }),
+      ),
+    );
+    expect(screen.queryByLabelText(MOCK_QUESTION_DIALOG.optionLabel('A'))).not.toBeInTheDocument();
+  });
+
+  it('is not offered on a single test', () => {
+    renderDialog();
+
+    expect(
+      screen.queryByRole('radio', { name: MOCK_WRITTEN_EDITOR.kindWritten }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -59,6 +59,10 @@ export const PORTAL_SEO = {
   adminMockTestResults: 'Mock test results',
   mockTests: 'Mock tests',
   mockTest: 'Mock test',
+  mockResult: 'Mock test result',
+  mockLeaderboard: 'Leaderboard',
+  adminMockResults: 'Results',
+  marking: 'Marking',
 } as const;
 
 export const ROLE_LABELS: Record<AppRole, string> = {
@@ -113,6 +117,7 @@ export const PORTAL_COMMON = {
     parentHome: 'My children',
     userHome: 'Latest news',
     mockTests: 'Mock tests',
+    marking: 'Marking',
   },
   showPasswordLabel: 'Show password',
   hidePasswordLabel: 'Hide password',
@@ -350,6 +355,7 @@ export const ACCOUNT_PAGE = {
     on: 'On. You sign in with your password and a code from your authenticator app.',
     off: 'Not set up.',
     adminRequired: 'Admins must use two-step sign-in.',
+    tutorMarking: 'Needed to mark mock test answers.',
     added: (date: string) => `Added ${date}`,
     addBackup: 'Add a backup authenticator',
     setUp: 'Set up two-step sign-in',
@@ -367,6 +373,8 @@ export const TWO_STEP_SETUP_PAGE = {
   heading: 'Set up two-step sign-in',
   intro:
     'Admins sign in with a password and a code from an authenticator app (such as Google Authenticator, Microsoft Authenticator or 1Password).',
+  tutorIntro:
+    'Marking mock test answers needs two-step sign-in: a password and a code from an authenticator app (such as Google Authenticator, Microsoft Authenticator or 1Password). You will be asked for a code each time you sign in.',
   nameLabel: 'Name this authenticator',
   nameHint: 'For example "Phone" or "1Password".',
   defaultName: 'Phone',

@@ -209,7 +209,9 @@ function TwoStepSection({ isAdmin }: { isAdmin: boolean }) {
     <section className={styles.section}>
       <h2>{ACCOUNT_PAGE.twoStep.heading}</h2>
       <p>{isOn ? ACCOUNT_PAGE.twoStep.on : ACCOUNT_PAGE.twoStep.off}</p>
-      {isAdmin && <p className={formStyles.hint}>{ACCOUNT_PAGE.twoStep.adminRequired}</p>}
+      <p className={formStyles.hint}>
+        {isAdmin ? ACCOUNT_PAGE.twoStep.adminRequired : ACCOUNT_PAGE.twoStep.tutorMarking}
+      </p>
 
       {isOn && (
         <ul className={styles.list}>
@@ -240,17 +242,16 @@ function TwoStepSection({ isAdmin }: { isAdmin: boolean }) {
 
       <FormAlert message={error} />
 
-      {isAdmin &&
-        (canAddAuthenticator(authenticators) ? (
-          <>
-            <p className={formStyles.hint}>{ACCOUNT_PAGE.twoStep.backupHint}</p>
-            <Link to={PORTAL_ROUTES.twoStepSetup}>
-              {isOn ? ACCOUNT_PAGE.twoStep.addBackup : ACCOUNT_PAGE.twoStep.setUp}
-            </Link>
-          </>
-        ) : (
-          <p className={formStyles.hint}>{ACCOUNT_PAGE.twoStep.maxReached}</p>
-        ))}
+      {canAddAuthenticator(authenticators) ? (
+        <>
+          <p className={formStyles.hint}>{ACCOUNT_PAGE.twoStep.backupHint}</p>
+          <Link to={PORTAL_ROUTES.twoStepSetup}>
+            {isOn ? ACCOUNT_PAGE.twoStep.addBackup : ACCOUNT_PAGE.twoStep.setUp}
+          </Link>
+        </>
+      ) : (
+        <p className={formStyles.hint}>{ACCOUNT_PAGE.twoStep.maxReached}</p>
+      )}
     </section>
   );
 }

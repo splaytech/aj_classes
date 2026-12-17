@@ -22,6 +22,7 @@ import { Link as RouterLink, useLoaderData, useNavigate } from 'react-router';
 import {
   LoadError,
   MockClosedChip,
+  MockExamAdminSection,
   MockTagLine,
   MockTestDialog,
   MockTestStatusChip,
@@ -39,7 +40,7 @@ import {
 import { formatDateTime } from '@/lib/format';
 import { mockClosingState, mockClosingText } from '@/lib/mock-tests';
 import { buildPortalMeta } from '@/lib/seo';
-import { listMockTestsAdmin } from '@/services';
+import { listMockExamsAdmin, listMockTestsAdmin } from '@/services';
 
 export function meta() {
   return buildPortalMeta(PORTAL_SEO.adminMockTests);
@@ -47,7 +48,9 @@ export function meta() {
 
 // The layout refuses non-admins; the service sends no request for them (BUG-2).
 export async function clientLoader() {
-  return listMockTestsAdmin();
+  const [tests, exams] = await Promise.all([listMockTestsAdmin(), listMockExamsAdmin()]);
+  if (!tests.ok) return tests;
+  return exams.ok ? { ...tests, exams: exams.data } : exams;
 }
 
 export function ErrorBoundary() {
@@ -74,6 +77,8 @@ export default function AdminMockTestsPage() {
           </Button>
         }
       />
+
+      <MockExamAdminSection exams={'exams' in loaded ? loaded.exams : []} />
 
       {loaded.data.length === 0 ? (
         <Typography color="textSecondary">{MOCK_TESTS_ADMIN_PAGE.empty}</Typography>

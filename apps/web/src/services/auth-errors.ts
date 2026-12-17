@@ -156,6 +156,22 @@ const ERROR_KEYS_BY_OWN_KEY: Record<string, ErrorKey> = {
   mock_no_code_needed: 'mockNoCodeNeeded',
   mock_closed: 'mockClosed',
   mock_code_used: 'mockCodeUsed',
+  // Mock tests with components (20261216100000)
+  mock_dates_missing: 'mockDatesMissing',
+  mock_dates_order: 'mockDatesOrder',
+  mock_no_components: 'mockNoComponents',
+  mock_component_no_questions: 'mockComponentNoQuestions',
+  mock_component_no_time_limit: 'mockComponentNoTimeLimit',
+  mock_weights_total: 'mockWeightsTotal',
+  mock_opening_fixed: 'mockOpeningFixed',
+  mock_closing_earlier: 'mockClosingEarlier',
+  mock_results_published: 'mockResultsPublished',
+  mock_not_open: 'mockNotOpen',
+  mock_component_running: 'mockComponentRunning',
+  // Written questions and marking (20261218100000)
+  mock_written_exam_only: 'mockWrittenExamOnly',
+  mock_mark_out_of_range: 'markTooHigh',
+  mock_mark_changed: 'mockMarkChanged',
 };
 
 /** The portal error to show for anything a Supabase call returned or threw. */

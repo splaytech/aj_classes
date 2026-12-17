@@ -18,6 +18,7 @@ import { Link as RouterLink, useLoaderData, useLocation } from 'react-router';
 import {
   LoadError,
   MockClosedChip,
+  MockExamCard,
   MockLockedChip,
   MockPassChip,
   MockTagLine,
@@ -36,7 +37,7 @@ import {
   mockTestAreaFromPath,
 } from '@/lib/mock-tests';
 import { buildPortalMeta } from '@/lib/seo';
-import { listMyMockTests } from '@/services';
+import { listMyMockExams, listMyMockTests } from '@/services';
 
 export function meta() {
   return buildPortalMeta(PORTAL_SEO.mockTests);
@@ -44,7 +45,9 @@ export function meta() {
 
 // The layout refuses staff and signed-out visitors; the service sends no request for them (BUG-2).
 export async function clientLoader() {
-  return listMyMockTests();
+  const [tests, exams] = await Promise.all([listMyMockTests(), listMyMockExams()]);
+  if (!tests.ok) return tests;
+  return exams.ok ? { ...tests, exams: exams.data } : exams;
 }
 
 export function ErrorBoundary() {
@@ -66,7 +69,10 @@ export default function MockTestsPage() {
   }
 
   if (!loaded.ok) return <LoadError error={loaded.error} retry />;
+  const exams = 'exams' in loaded ? loaded.exams : [];
   const visible = filterMockTests(loaded.data, filters);
+  const visibleExams = filterMockTests(exams, filters);
+  const total = loaded.data.length + exams.length;
 
   return (
     <>
@@ -77,12 +83,10 @@ export default function MockTestsPage() {
       />
       <Stack spacing={2}>
         {/* Nothing to see at all: the plain empty text and no filters (AC 22a). */}
-        {loaded.data.length === 0 && (
-          <Typography color="textSecondary">{MOCK_TESTS_LIST.empty}</Typography>
-        )}
-        {loaded.data.length > 0 && <MockTestFilters value={filters} onChange={setFilters} />}
+        {total === 0 && <Typography color="textSecondary">{MOCK_TESTS_LIST.empty}</Typography>}
+        {total > 0 && <MockTestFilters value={filters} onChange={setFilters} />}
         {/* Filters set and nothing matches: say so, and offer to clear them (AC 22b). */}
-        {loaded.data.length > 0 && visible.length === 0 && (
+        {total > 0 && visible.length + visibleExams.length === 0 && (
           <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
             <Typography color="textSecondary">{MOCK_TEST_FILTERS.noMatch}</Typography>
             <Button variant="outlined" onClick={clearFilters}>
@@ -90,6 +94,9 @@ export default function MockTestsPage() {
             </Button>
           </Stack>
         )}
+        {visibleExams.map((exam) => (
+          <MockExamCard key={exam.id} exam={exam} area={area} now={now} />
+        ))}
         {visible.map((item) => (
           <Paper key={item.id} variant="outlined" sx={{ p: 3 }}>
             <Stack

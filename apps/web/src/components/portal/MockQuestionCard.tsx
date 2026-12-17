@@ -21,6 +21,7 @@ import type { MockTakeQuestion } from '@/services';
 
 import { MockFigure } from './MockFigure';
 import { MockPrompt } from './MockPrompt';
+import { MockWrittenAnswer } from './MockWrittenAnswer';
 import { SIDE_BY_SIDE } from './passage-layout';
 import { tourRing } from './tour-ring';
 
@@ -39,6 +40,10 @@ type MockQuestionCardProps = {
   /** The guided tour rings the review button. */
   ringMark?: boolean;
   onOption: (option: number) => void;
+  /** A written question's answer, as typed. */
+  text?: string;
+  onText?: (text: string) => void;
+  onTextBlur?: () => void;
 };
 
 export function MockQuestionCard({
@@ -54,6 +59,9 @@ export function MockQuestionCard({
   onToggleMark,
   ringMark = false,
   onOption,
+  text = '',
+  onText,
+  onTextBlur,
 }: MockQuestionCardProps) {
   const headingId = useId();
   const promptId = useId();
@@ -129,48 +137,59 @@ export function MockQuestionCard({
             <MockFigure url={question.figure.url} alt={MOCK_FIGURE.alt(number)} />
           </Box>
         )}
-        <RadioGroup
-          aria-labelledby={promptId}
-          value={selected === null ? '' : String(selected)}
-          onChange={(event) => onOption(Number(event.target.value))}
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-            gap: 1,
-            ...(besideText && { [SIDE_BY_SIDE]: { gridTemplateColumns: '1fr' } }),
-          }}
-        >
-          {question.options.map((option, optionIndex) => {
-            const chosen = selected === optionIndex;
-            return (
-              <FormControlLabel
-                key={optionLetter(optionIndex)}
-                value={String(optionIndex)}
-                disabled={disabled}
-                control={<Radio size="small" />}
-                label={
-                  <Box component="span" sx={{ display: 'flex', gap: 1, minWidth: 0 }}>
-                    <Typography component="span" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                      {optionLetter(optionIndex)}
-                    </Typography>
-                    <Typography component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                      {option}
-                    </Typography>
-                  </Box>
-                }
-                sx={{
-                  m: 0,
-                  px: 1,
-                  minHeight: 60,
-                  border: 2,
-                  borderRadius: 2,
-                  borderColor: chosen ? 'primary.main' : 'transparent',
-                  bgcolor: chosen ? 'action.selected' : 'var(--color-bg-subtle)',
-                }}
-              />
-            );
-          })}
-        </RadioGroup>
+        {question.kind === 'written' ? (
+          <MockWrittenAnswer
+            labelledBy={promptId}
+            value={text}
+            wordLimit={question.wordLimit ?? null}
+            disabled={disabled}
+            onChange={(value) => onText?.(value)}
+            onBlur={onTextBlur}
+          />
+        ) : (
+          <RadioGroup
+            aria-labelledby={promptId}
+            value={selected === null ? '' : String(selected)}
+            onChange={(event) => onOption(Number(event.target.value))}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+              gap: 1,
+              ...(besideText && { [SIDE_BY_SIDE]: { gridTemplateColumns: '1fr' } }),
+            }}
+          >
+            {question.options.map((option, optionIndex) => {
+              const chosen = selected === optionIndex;
+              return (
+                <FormControlLabel
+                  key={optionLetter(optionIndex)}
+                  value={String(optionIndex)}
+                  disabled={disabled}
+                  control={<Radio size="small" />}
+                  label={
+                    <Box component="span" sx={{ display: 'flex', gap: 1, minWidth: 0 }}>
+                      <Typography component="span" sx={{ fontWeight: 700, color: 'primary.main' }}>
+                        {optionLetter(optionIndex)}
+                      </Typography>
+                      <Typography component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                        {option}
+                      </Typography>
+                    </Box>
+                  }
+                  sx={{
+                    m: 0,
+                    px: 1,
+                    minHeight: 60,
+                    border: 2,
+                    borderRadius: 2,
+                    borderColor: chosen ? 'primary.main' : 'transparent',
+                    bgcolor: chosen ? 'action.selected' : 'var(--color-bg-subtle)',
+                  }}
+                />
+              );
+            })}
+          </RadioGroup>
+        )}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
           <Typography variant="caption" color="textSecondary">
             {MOCK_TAKE_PAGE.marks(question.marks)}

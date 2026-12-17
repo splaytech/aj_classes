@@ -17,7 +17,13 @@ import Typography from '@mui/material/Typography';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { MOCK_FIGURE, MOCK_QUESTION_LIST, MOCK_SCORING, MOCK_TEST_LIMITS } from '@/constants';
+import {
+  MOCK_FIGURE,
+  MOCK_QUESTION_LIST,
+  MOCK_SCORING,
+  MOCK_TEST_LIMITS,
+  MOCK_WRITTEN_EDITOR,
+} from '@/constants';
 import { optionLetter } from '@/lib/questions';
 import { usePortalAction } from '@/lib/use-portal-action';
 import { deleteMockQuestion, moveMockQuestion } from '@/services';
@@ -33,6 +39,8 @@ type MockQuestionListProps = {
   questions: MockAdminQuestion[];
   editable: boolean;
   onChanged: () => void;
+  /** The questions of a component of a mock test may be written ones. */
+  allowWritten?: boolean;
 };
 
 export function MockQuestionList({
@@ -40,6 +48,7 @@ export function MockQuestionList({
   questions,
   editable,
   onChanged,
+  allowWritten = false,
 }: MockQuestionListProps) {
   const [editing, setEditing] = useState<MockAdminQuestion | 'new' | null>(null);
   const [deleting, setDeleting] = useState<MockAdminQuestion | null>(null);
@@ -144,6 +153,7 @@ export function MockQuestionList({
           open
           testId={testId}
           existing={editing === 'new' ? null : editing}
+          allowWritten={allowWritten}
           onSaved={() => {
             setEditing(null);
             onChanged();
@@ -198,6 +208,25 @@ function MockQuestionCard({ question, number, actions }: MockQuestionCardProps) 
         </Typography>
 
         {question.figure && <MockFigure url={question.figure.url} alt={MOCK_FIGURE.alt(number)} />}
+
+        {question.kind === 'written' && (
+          <Box>
+            <Chip size="small" variant="outlined" label={MOCK_WRITTEN_EDITOR.chip} />
+            {question.wordLimit ? (
+              <Typography variant="body2" sx={{ mt: 1 }}>
+                {MOCK_WRITTEN_EDITOR.wordLimit(question.wordLimit)}
+              </Typography>
+            ) : null}
+            {question.markingNotes && (
+              <Typography
+                variant="body2"
+                sx={{ mt: 1, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}
+              >
+                {MOCK_WRITTEN_EDITOR.notes(question.markingNotes)}
+              </Typography>
+            )}
+          </Box>
+        )}
 
         <Stack component="ol" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
           {question.options.map((option, index) => {
