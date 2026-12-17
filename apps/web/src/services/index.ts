@@ -41,6 +41,14 @@ export { listEmailProblems } from './notifications.service';
 export { listActivity } from './activity.service';
 export { deleteEnquiry, listEnquiries, resyncEnquiry } from './enquiries.service';
 export { createPost, deletePost, listPosts, updatePost } from './posts.service';
+export {
+  assignPayment,
+  deletePayment,
+  listMyFamilyCodes,
+  listPayments,
+  recordPayment,
+  setStudentFamily,
+} from './payments.service';
 export { hasPublishedPosts, listPublicPosts } from './public-posts.client';
 export { isPublicSupabaseConfigured } from './public-supabase-config';
 export {
@@ -215,6 +223,10 @@ export type {
   StaffMember,
   StaffProfile,
   StudentFamily,
+  FamilyCode,
+  Payment,
+  PaymentInput,
+  RecordedPayment,
   Submission,
   SubmissionAnswer,
   SubmitResult,

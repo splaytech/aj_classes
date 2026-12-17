@@ -15,6 +15,7 @@ export const ROUTES = {
   policies: '/policies', // every policy in one place; linked only from the consent boxes, not indexed
   subscribed: '/subscribed', // Kit sends people here after they confirm their subscription
   fees: '/fees', // public fee table (fees.constants.ts)
+  pay: '/pay', // how to pay by PayID, with the family code (payments.constants.ts)
   videos: '/videos', // gallery of our YouTube videos (videos.constants.ts)
   posts: '/posts', // admin daily posts, public (posts.md)
   deleteAccount: '/delete-account', // how to ask for account deletion (Google Play needs a web page)
@@ -48,6 +49,7 @@ export const PORTAL_ROUTES = {
   adminEnquiries: '/portal/admin/enquiries', // website enquiries and Zoho CRM status
   adminPosts: '/portal/admin/posts', // compose and manage the public daily posts
   adminEmails: '/portal/admin/emails', // "work returned" emails that failed or are waiting
+  adminPayments: '/portal/admin/payments', // payments from the bank, matched to family codes
   student: '/portal/student',
   studentTimetable: '/portal/student/timetable',
   parent: '/portal/parent',

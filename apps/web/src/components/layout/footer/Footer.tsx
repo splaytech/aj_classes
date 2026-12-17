@@ -7,6 +7,7 @@ import {
   APP_CONFIG,
   BUSINESS,
   FEES,
+  PAY_PAGE,
   FOOTER,
   FOOTER_PORTAL,
   NAV,
@@ -97,6 +98,7 @@ export function Footer() {
           <span className={styles.legal}>
             {hasNews && <a href={ROUTES.posts}>{FOOTER.newsLink}</a>}
             <a href={ROUTES.fees}>{FEES.navLabel}</a>
+            <a href={ROUTES.pay}>{PAY_PAGE.navLabel}</a>
             <a href={ROUTES.videos}>{VIDEOS.footerLabel}</a>
             <a href={sectionLink(SECTION_IDS.faq)}>{FOOTER.faqLink}</a>
             <a href={ROUTES.resources}>{RESOURCES.footerLink}</a>

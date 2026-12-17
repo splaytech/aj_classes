@@ -57,6 +57,8 @@ export default function FeesPage() {
         ))}
         <p className={styles.smallPrint}>
           {FEES.smallPrint} <a href={ROUTES.terms}>{FEES.termsLink}</a>
+          {FEES.linkSeparator}
+          <a href={ROUTES.pay}>{FEES.payLink}</a>
         </p>
       </Section>
 

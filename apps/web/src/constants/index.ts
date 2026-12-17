@@ -10,6 +10,7 @@ export * from './environment.constants';
 export * from './error.constants';
 export * from './family.constants';
 export * from './fees.constants';
+export * from './payments.constants';
 export * from './mock-tests.constants';
 export * from './online-assignments.constants';
 export * from './portal.constants';

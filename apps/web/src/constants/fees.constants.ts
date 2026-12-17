@@ -170,6 +170,8 @@ export const FEES = {
   smallPrint:
     'Fees are in Australian dollars, do not include GST, and are paid in full before the term begins.',
   termsLink: 'Fees, payment and refund terms',
+  payLink: 'How to pay',
+  linkSeparator: ' · ',
   price: (amount: number) => `$${amount.toLocaleString('en-AU')}`,
   errorBoundary: {
     heading: 'We couldn’t show our fees',

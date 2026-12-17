@@ -24,6 +24,7 @@ export default [
   route(ROUTES.posts, 'routes/posts.tsx'), // pre-rendered shell; posts load live in the browser (ADR-0001)
   route(ROUTES.careers, 'routes/careers.tsx'),
   route(ROUTES.fees, 'routes/fees.tsx'),
+  route(ROUTES.pay, 'routes/pay.tsx'),
   route(ROUTES.videos, 'routes/videos.tsx'),
   route(ROUTES.sitemap, 'routes/sitemap.ts'),
   route(ROUTES.robots, 'routes/robots.ts'),
@@ -67,6 +68,7 @@ export default [
           route(PORTAL_ROUTES.adminEnquiries, 'routes/portal/admin-enquiries.tsx'),
           route(PORTAL_ROUTES.adminPosts, 'routes/portal/admin-posts.tsx'),
           route(PORTAL_ROUTES.adminEmails, 'routes/portal/admin-emails.tsx'),
+          route(PORTAL_ROUTES.adminPayments, 'routes/portal/admin-payments.tsx'),
           route(PORTAL_ROUTES.adminStudents, 'routes/portal/admin-students.tsx'),
           route(PORTAL_ROUTE_PATTERNS.adminStudent, 'routes/portal/admin-student.tsx'),
           route(PORTAL_ROUTES.adminUsers, 'routes/portal/admin-users.tsx'),

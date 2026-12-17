@@ -20,17 +20,19 @@ import {
 import {
   BUSINESS,
   CLOCK,
+  FAMILY_CODE_CARD,
   PARENT_HOME,
   PORTAL_SEO,
   PROGRESS_TEXT,
+  ROUTES,
   parentChildPath,
 } from '@/constants';
 import { familyProgress } from '@/lib/family-progress';
 import { firstName, studentYearLabel } from '@/lib/labels';
 import { buildPortalMeta } from '@/lib/seo';
 import { usePortalAction } from '@/lib/use-portal-action';
-import { giveConsent, listChildAssignments, listMyChildren } from '@/services';
-import type { Child, FamilyAssignment, Result } from '@/services';
+import { giveConsent, listChildAssignments, listMyChildren, listMyFamilyCodes } from '@/services';
+import type { Child, FamilyAssignment, FamilyCode, Result } from '@/services';
 
 import { usePortalAccess } from './member-layout';
 
@@ -41,22 +43,30 @@ export function meta() {
 }
 
 // Access (parent) is checked by the parent layout; the database returns only their children.
-export async function clientLoader(): Promise<Result<ChildSummary[]>> {
-  const children = await listMyChildren();
-  if (!children.ok) return children;
+export async function clientLoader(): Promise<{
+  summaries: Result<ChildSummary[]>;
+  codes: FamilyCode[];
+}> {
+  const [children, codes] = await Promise.all([listMyChildren(), listMyFamilyCodes()]);
+  // The payment code is extra: if it can't be read, the rest of the page still shows.
+  const familyCodes = codes.ok ? codes.data : [];
+  if (!children.ok) return { summaries: children, codes: familyCodes };
 
   const lists = await Promise.all(children.data.map((child) => listChildAssignments(child.id)));
   return {
-    ok: true,
-    data: children.data.map((child, index) => {
-      const list = lists[index];
-      return { child, assignments: list?.ok ? list.data : [] };
-    }),
+    summaries: {
+      ok: true,
+      data: children.data.map((child, index) => {
+        const list = lists[index];
+        return { child, assignments: list?.ok ? list.data : [] };
+      }),
+    },
+    codes: familyCodes,
   };
 }
 
 export default function ParentHomePage() {
-  const loaded = useLoaderData<typeof clientLoader>();
+  const { summaries: loaded, codes } = useLoaderData<typeof clientLoader>();
   const access = usePortalAccess();
   const revalidator = useRevalidator();
 
@@ -84,8 +94,39 @@ export default function ParentHomePage() {
           ))}
         </Stack>
       )}
+      {codes.length > 0 && <FamilyCodeCard codes={codes} />}
       {BUSINESS.invoicePortalUrl && <InvoicesCard url={BUSINESS.invoicePortalUrl} />}
     </>
+  );
+}
+
+/** The family code to put in a payment description, and where to pay (docs/delivery/2026-12-17). */
+function FamilyCodeCard({ codes }: { codes: FamilyCode[] }) {
+  const texts = FAMILY_CODE_CARD;
+  return (
+    <Stack sx={{ mt: 4 }}>
+      <SectionCard title={texts.heading}>
+        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+          <Typography>{texts.intro}</Typography>
+          {codes.map((family) => (
+            <Stack key={family.code}>
+              <Typography variant="body2" color="textSecondary">
+                {codes.length > 1
+                  ? texts.codeLabelFor(family.studentNames.join(CLOCK.listSeparator))
+                  : texts.codeLabel}
+              </Typography>
+              <Typography variant="h5" component="p" sx={{ fontWeight: 700 }}>
+                {family.code}
+              </Typography>
+            </Stack>
+          ))}
+          <Typography>{texts.payId(BUSINESS.abn)}</Typography>
+          <Button variant="outlined" href={ROUTES.pay}>
+            {texts.more}
+          </Button>
+        </Stack>
+      </SectionCard>
+    </Stack>
   );
 }
 

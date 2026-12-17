@@ -5,6 +5,8 @@
 export const BUSINESS = {
   name: 'AJ Classes',
   email: 'hello@ajclasses.com.au',
+  // Our ABN is also our PayID, so it is public (Saurabh, 17 Dec 2026: no longer private).
+  abn: '11 908 699 104',
   phone: '+61 469 800 685' as string | null, // shown on the site (PRP Appendix B, O3)
   phoneDial: '+61469800685', // the same number for tel: links
   // WhatsApp Business chat (Release 2, whatsapp-button.md): digits only, international format.
