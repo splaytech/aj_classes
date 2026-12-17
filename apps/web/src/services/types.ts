@@ -710,26 +710,19 @@ export type MockTestListItem = {
   unlocked: boolean;
 };
 
-/** `correctOption` and `explanation` are only there once submitted and no longer held. */
+/** A question while it is being sat. After submitting, the database sends none (marks only). */
 export type MockTakeQuestion = {
   id: string;
   position: number;
   prompt: string;
   options: string[];
   selectedOption: number | null;
-  correctOption?: number;
-  explanation?: string;
   marks: number;
-  /** Only once submitted and no longer held. */
-  marksEarned?: number;
   figure?: MockFigureRef;
   /** Only on a component of a mock test. A written question has no options. */
   kind?: MockQuestionKind;
   wordLimit?: number | null;
   answerText?: string | null;
-  /** Written answers on a published result. */
-  awardedMarks?: number;
-  markerComment?: string;
 };
 
 /** What the cover page and the countdown need (mock_test_cover). */
@@ -923,9 +916,6 @@ export type MockResultComponent = {
   /** Present only while the admin lets takers see component scores. Null: not attempted. */
   weight?: number;
   score?: number | null;
-  /** The paper with its answers. Empty for a parent and for a component not attempted. */
-  questions: MockTakeQuestion[];
-  passages: MockPassage[];
 };
 
 export type MockExamStanding = {

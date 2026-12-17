@@ -367,8 +367,8 @@ select lives_ok(format('select public.mock_start(%L)', pg_temp.part(9)), 'Start'
 select lives_ok(format('select public.mock_save_answer(%L, %L, 1)', pg_temp.part(9), pg_temp.q(9)), 'Answer');
 select is(public.mock_submit(pg_temp.part(9)) - 'passed',
   '{"score": 1, "total": 1, "percentage": 100}'::jsonb, 'Submit returns the score as before');
-select is(public.mock_test_open(pg_temp.part(9))->'questions'->0->>'correct_option', '1',
-  'and opening it shows the answer');
+select is(public.mock_test_open(pg_temp.part(9))->'questions', '[]'::jsonb,
+  'and opening it shows no questions or answers, only the marks');
 
 -- A draft exam goes with its components
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000a1', 'aal2');

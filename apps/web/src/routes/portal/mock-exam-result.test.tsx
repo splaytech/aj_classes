@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 import { MOCK_EXAM_RESULT, MOCK_LEADERBOARD, mockExamResultPath } from '@/constants';
 import type { MockExamResult, MockExamStanding } from '@/services';
-import { setupUser } from '@/test/user';
 
 import MockExamResultPage from './mock-exam-result';
 import MockLeaderboardPage from './mock-leaderboard';
@@ -16,25 +15,8 @@ const STANDING: MockExamStanding = {
   percentile: 88,
   showComponentScores: false,
   components: [
-    {
-      id: 'c1',
-      title: 'Maths',
-      attempted: true,
-      passages: [],
-      questions: [
-        {
-          id: 'q1',
-          position: 1,
-          prompt: 'What is 2 + 2?',
-          options: ['4', '5'],
-          selectedOption: 1,
-          correctOption: 0,
-          explanation: 'Count them.',
-          marks: 1,
-        },
-      ],
-    },
-    { id: 'c2', title: 'Writing', attempted: false, passages: [], questions: [] },
+    { id: 'c1', title: 'Maths', attempted: true },
+    { id: 'c2', title: 'Writing', attempted: false },
   ],
 };
 
@@ -68,7 +50,6 @@ describe('the result of a mock test with components', () => {
     expect(screen.getByText('12 of 100')).toBeInTheDocument();
     expect(screen.getByText('88')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByText(MOCK_EXAM_RESULT.notAttempted)).toBeInTheDocument();
   });
 
   it('shows component scores when switched on', async () => {
@@ -92,14 +73,12 @@ describe('the result of a mock test with components', () => {
     );
   });
 
-  it('opens a component to its answers and explanations', async () => {
-    const user = setupUser();
+  it('shows scores only: no component to open and no answers', async () => {
     renderResult(RESULT);
 
-    await user.click(await screen.findByRole('button', { name: 'Maths' }));
-
-    expect(await screen.findByText(/Count them\./)).toBeInTheDocument();
-    expect(screen.getByText(/Your answer.*5/)).toBeInTheDocument();
+    await screen.findByText('81.6%');
+    expect(screen.queryByRole('button', { name: 'Maths' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Your answer|Count them/)).not.toBeInTheDocument();
   });
 });
 

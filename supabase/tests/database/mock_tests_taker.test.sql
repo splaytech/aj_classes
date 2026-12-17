@@ -163,21 +163,13 @@ begin
     'P0001', 'already_submitted', p_label || ': saving after submit is refused');
   return next lives_ok(format('select public.mock_start(%L)', t1), p_label || ': starting again after submit is quietly allowed');
 
-  -- Submitted: the keys and explanations appear, for this caller's own attempt
+  -- Submitted: the marks only. No question, choice, key or explanation comes back (20261222100000).
   j := public.mock_test_open(t1);
   return next is(j->>'status', 'submitted', p_label || ': the attempt is still submitted after a second start');
   return next is((j->>'score')::int, p_score, p_label || ': the score is on the open view');
   return next ok(j->>'submitted_at' is not null, p_label || ': with the submit time');
-  return next is(
-    (select array_agg((q->>'correct_option')::int order by (q->>'position')::int) from jsonb_array_elements(j->'questions') q),
-    array[1, 0, 2], p_label || ': correct options are revealed after submit');
-  return next is(
-    (select array_agg(q->>'explanation' order by (q->>'position')::int) from jsonb_array_elements(j->'questions') q),
-    array['Because b.', '', 'Because c.'], p_label || ': and explanations');
-  return next is(
-    (select array_agg(k order by k) from jsonb_object_keys(j->'questions'->0) k),
-    array['correct_option','explanation','figure_path','id','marks','marks_earned','options','position','prompt','selected_option'],
-    p_label || ': a submitted question has the three extra keys');
+  return next is(j->'questions', '[]'::jsonb, p_label || ': and no questions or answers after submit');
+  return next ok(j::text !~ 'correct_option|explanation|selected_option|prompt', p_label || ': no key, choice or prompt anywhere');
   return next ok(j::text !~ '@', p_label || ': the open view carries no e-mail address');
   return next results_eq(
     format($q$ select status, score, total, submitted_at is not null from public.mock_tests_for_me() where id = %L $q$, t1),
@@ -221,18 +213,14 @@ select is((select count(*)::int from public.mock_test_answers), 8, 'Only chosen 
 
 -- AC 37: nobody reads anybody else's answers or score
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000e1');
-select is(
-  (select array_agg(case when q->'selected_option' = 'null'::jsonb then null else (q->>'selected_option')::int end
-                    order by (q->>'position')::int)
-   from jsonb_array_elements(public.mock_test_open('00000000-0000-0000-0000-00000000f001')->'questions') q),
-  array[1, 2, null], 'Student one reads only their own choices');
+select is((public.mock_test_open('00000000-0000-0000-0000-00000000f001')->>'score')::int, 1,
+  'Student one reads only their own score');
+select is(public.mock_test_open('00000000-0000-0000-0000-00000000f001')->'questions', '[]'::jsonb,
+  'and no questions or answers');
 reset role;
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000c1');
-select is(
-  (select array_agg(case when q->'selected_option' = 'null'::jsonb then null else (q->>'selected_option')::int end
-                    order by (q->>'position')::int)
-   from jsonb_array_elements(public.mock_test_open('00000000-0000-0000-0000-00000000f001')->'questions') q),
-  array[0, 0, null], 'The parent reads only their own choices');
+select is(public.mock_test_open('00000000-0000-0000-0000-00000000f001')->'questions', '[]'::jsonb,
+  'The parent sees no questions or answers either');
 select is((public.mock_test_open('00000000-0000-0000-0000-00000000f001')->>'score')::int, 1, 'and their own score');
 reset role;
 

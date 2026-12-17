@@ -268,7 +268,7 @@ begin
   j := public.mock_test_open('00000000-0000-0000-0000-00000000f002');
   return next is(j->>'status', 'submitted', p_label || ': the submitted result still opens');
   return next is((j->>'score')::int, 1, p_label || ': with the score');
-  return next is((j->'questions'->0->>'correct_option')::int, 0, p_label || ': and the correct answers');
+  return next is(j->'questions', '[]'::jsonb, p_label || ': and no questions or answers');
   return next ok((j->>'closes_at')::timestamptz <= clock_timestamp(), p_label || ': and the closing time, in the past');
   return next throws_ok($q$ select public.mock_start('00000000-0000-0000-0000-00000000f002') $q$,
     'PGRST', nf, p_label || ': a submitter can''t start a closed test again');

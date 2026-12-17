@@ -1,17 +1,6 @@
 // Turns the JSON of the results functions (20261217100000) into app types.
 
-import { toMockTakeQuestion } from './mock-tests-data';
-import type { MockOpenJson } from './mock-tests-data';
-import type {
-  MockAdminResults,
-  MockExamResult,
-  MockLeaderboard,
-  MockPassage,
-  MockResultComponent,
-  MockTakeStatus,
-} from './types';
-
-type PassageJson = Omit<MockPassage, 'questionIds'> & { question_ids: string[] | null };
+import type { MockAdminResults, MockExamResult, MockLeaderboard, MockTakeStatus } from './types';
 
 type ResultComponentJson = {
   id: string;
@@ -19,8 +8,6 @@ type ResultComponentJson = {
   attempted: boolean;
   weight?: number;
   score?: number | null;
-  questions?: MockOpenJson['questions'];
-  passages?: PassageJson[];
 };
 
 export type MockExamResultJson = {
@@ -67,18 +54,6 @@ export type MockAdminResultsJson = {
   }[];
 };
 
-function toResultComponent(json: ResultComponentJson): MockResultComponent {
-  const { questions = [], passages = [], ...component } = json;
-  return {
-    ...component,
-    questions: questions.map(toMockTakeQuestion),
-    passages: passages.map(({ question_ids, ...passage }) => ({
-      ...passage,
-      questionIds: question_ids ?? [],
-    })),
-  };
-}
-
 export function toMockExamResult(json: MockExamResultJson): MockExamResult {
   return {
     examId: json.exam_id,
@@ -91,7 +66,7 @@ export function toMockExamResult(json: MockExamResultJson): MockExamResult {
           takers: json.takers,
           percentile: json.percentile,
           showComponentScores: json.show_component_scores,
-          components: json.components.map(toResultComponent),
+          components: json.components,
         }
       : null,
   };

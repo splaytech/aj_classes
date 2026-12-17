@@ -9,7 +9,6 @@ import type {
   MockExamResultJson,
   MockLeaderboardJson,
 } from './mock-exam-results-data';
-import { withFigureUrls } from './mock-figures.service';
 import { attempt, fail, succeed } from './result';
 import { getAdminClient, getTakerClient } from './staff-client';
 import type {
@@ -26,15 +25,7 @@ export async function getMyMockExamResult(examId: string): Promise<Result<MockEx
     if (!supabase) return fail('notAllowed');
     const { data, error } = await supabase.rpc('mock_exam_result', { target: examId });
     if (error) return fail(toErrorKey(error));
-    const result = toMockExamResult(data as unknown as MockExamResultJson);
-    if (!result.standing) return succeed(result);
-    const components = await Promise.all(
-      result.standing.components.map(async (component) => ({
-        ...component,
-        questions: await withFigureUrls(supabase, component.questions),
-      })),
-    );
-    return succeed({ ...result, standing: { ...result.standing, components } });
+    return succeed(toMockExamResult(data as unknown as MockExamResultJson));
   });
 }
 

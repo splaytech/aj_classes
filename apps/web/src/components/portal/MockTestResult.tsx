@@ -1,29 +1,25 @@
-// The result of a submitted mock test (design §4.4): marks earned out of marks available, then
-// each question with the person's choice, the correct option and the explanation. While a test with a closing
-// date is still open the last two are held. Only shown for `submitted`.
+// The result of a submitted mock test: marks earned out of marks available, and where the taker
+// stands. Nothing else: once a test is submitted the database sends no question, choice, answer or
+// explanation (migration 20261222100000). Only shown for `submitted`.
 
-import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useEffect, useRef } from 'react';
 
 import { MOCK_RESULT } from '@/constants';
-import { formatDateTime } from '@/lib/format';
 import { mockScoreText } from '@/lib/mock-tests';
-import type { MockPassage, MockTestView } from '@/services';
+import type { MockTestView } from '@/services';
 
-import { MockResultQuestions } from './MockResultQuestions';
 import { SectionCard } from './Panels';
 import { MockPassChip } from './MockTestStatusChips';
 
 type MockTestResultProps = {
   test: MockTestView;
-  passages?: MockPassage[];
   /** Move focus to the result heading when it appears (right after Submit). */
   focusOnShow?: boolean;
 };
 
-export function MockTestResult({ test, passages = [], focusOnShow = false }: MockTestResultProps) {
+export function MockTestResult({ test, focusOnShow = false }: MockTestResultProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (focusOnShow) headingRef.current?.focus();
@@ -46,19 +42,6 @@ export function MockTestResult({ test, passages = [], focusOnShow = false }: Moc
           </Stack>
         )}
         <Standing test={test} />
-      </SectionCard>
-
-      <SectionCard title={MOCK_RESULT.answersHeading}>
-        <Stack spacing={3}>
-          {test.answersHeld && test.closesAt && (
-            <Alert severity="info">{MOCK_RESULT.answersHeld(formatDateTime(test.closesAt))}</Alert>
-          )}
-          <MockResultQuestions
-            questions={test.questions}
-            passages={passages}
-            answersHeld={test.answersHeld}
-          />
-        </Stack>
       </SectionCard>
     </Stack>
   );
