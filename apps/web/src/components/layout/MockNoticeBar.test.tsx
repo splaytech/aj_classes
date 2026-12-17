@@ -11,6 +11,7 @@ import {
   sectionLink,
 } from '@/constants';
 import { getMockNotice } from '@/services';
+import { setupUser } from '@/test/user';
 
 import { MockNoticeBar } from './MockNoticeBar';
 
@@ -115,6 +116,18 @@ describe('MockNoticeBar', () => {
           PORTAL_ROUTES.signUp,
         );
       }
+    });
+
+    it('can be closed', async () => {
+      setNow('2026-12-17T10:00:00+11:00');
+      vi.mocked(getMockNotice).mockResolvedValue(null);
+      render(<MockNoticeBar />);
+
+      await setupUser().click(await screen.findByRole('button', { name: MOCK_LAUNCH.close }));
+
+      expect(
+        screen.queryByRole('region', { name: MOCK_LAUNCH.regionLabel }),
+      ).not.toBeInTheDocument();
     });
 
     it('is gone once tests open', async () => {

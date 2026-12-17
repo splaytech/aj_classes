@@ -154,3 +154,49 @@
 .unit small {
   font-size: var(--font-size-xs);
 }
+
+/* The launch bar: fixed to the bottom of the screen so it never moves the page. */
+.launch {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 60;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  border-top: 4px solid var(--color-secondary);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 25%);
+}
+
+.launch .inner {
+  padding-block: var(--space-3);
+}
+
+.close {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-2);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-inverse);
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--color-focus-inverse);
+  outline-offset: 2px;
+}
+
+@media (width <= 30rem) {
+  .hideOnPhone {
+    display: none;
+  }
+
+  .launch .heading {
+    padding-inline: var(--space-8);
+    font-size: var(--font-size-body);
+  }
+}

@@ -11,6 +11,8 @@ export const MOCK_LAUNCH = {
   // A non-breaking space keeps "3 pm" together on a phone.
   heading: 'Mock tests go live on Friday from 3\u00a0pm',
   detail: 'Register your interest and create your account now, so you are ready on the day.',
+  close: 'Close',
+  closeIcon: '×',
   registerInterest: 'Register interest',
   createAccount: 'Create account',
   // The first official mock test: what it is, what it costs, and what is not in it, so there are
