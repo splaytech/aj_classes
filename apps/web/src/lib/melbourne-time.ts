@@ -31,6 +31,11 @@ const NUMBERS = new Intl.DateTimeFormat('en-US', {
   hourCycle: 'h23',
 });
 
+const LONG_WEEKDAY = new Intl.DateTimeFormat(APP_CONFIG.language, {
+  timeZone: APP_CONFIG.timeZone,
+  weekday: 'long',
+});
+
 function parts(format: Intl.DateTimeFormat, date: Date): Record<string, string> {
   return Object.fromEntries(format.formatToParts(date).map((part) => [part.type, part.value]));
 }
@@ -43,6 +48,16 @@ export function formatMelbourne(iso: string): string {
   const clock = `${Number(hour) % 12 || 12}:${String(minute).padStart(2, '0')}`;
   const half = Number(hour) < 12 ? 'am' : 'pm';
   return `${weekday} ${day} ${MONTHS[Number(month) - 1]} ${year}, ${clock} ${half}`;
+}
+
+/** "Sunday 4 Jan, 11:59 pm" in Melbourne: a date a visitor reads without needing the year. */
+export function formatMelbourneWhen(iso: string): string {
+  const date = new Date(iso);
+  const { weekday } = parts(LONG_WEEKDAY, date);
+  const { day, month, hour, minute } = parts(NUMBERS, date);
+  const clock = `${Number(hour) % 12 || 12}:${String(minute).padStart(2, '0')}`;
+  const half = Number(hour) < 12 ? 'am' : 'pm';
+  return `${weekday} ${day} ${MONTHS[Number(month) - 1]}, ${clock} ${half}`;
 }
 
 /** Minutes Melbourne is ahead of UTC at this instant. */

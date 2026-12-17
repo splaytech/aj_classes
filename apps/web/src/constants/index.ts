@@ -13,6 +13,7 @@ export * from './fees.constants';
 export * from './payments.constants';
 export * from './mock-exams.constants';
 export * from './mock-marking.constants';
+export * from './mock-notice.constants';
 export * from './mock-results.constants';
 export * from './mock-tests.constants';
 export * from './online-assignments.constants';
