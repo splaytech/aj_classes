@@ -431,16 +431,6 @@ export const MOCK_RESULT = {
     `So far, you have scored higher than ${percentile}% of the others who took this test.`,
   percentilePending:
     'How you compare with others will show here once enough people have taken this test.',
-  answersHeading: 'Your answers',
-  question: (position: number) => `Question ${position}`,
-  yourAnswer: 'Your answer',
-  correctAnswer: 'Correct answer',
-  noAnswer: 'No answer.',
-  explanation: 'Explanation',
-  answersHeld: (when: string) =>
-    `Correct answers and explanations will show here after this test closes on ${when}.`,
-  line: (label: string, text: string) => `${label}: ${text}`,
-  choice: (letter: string, text: string) => `${letter}. ${text}`,
 } as const;
 
 /** The admin Results page: names and scores only, never answers or e-mail (AC 29 to 35). */

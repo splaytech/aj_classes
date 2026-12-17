@@ -35,7 +35,7 @@ type StudentFamilyRow = {
   account: AccountRow | null;
   guardians: { parent: AccountRow | null }[];
   enrolments: { class: { id: string; name: string } | null }[];
-  family: { code: string; students: { full_name: string }[] };
+  family: { code: string };
 };
 
 const ACCOUNT_COLUMNS = `id, email, full_name, is_active, invited_at, joined_at, last_sign_in_at, terms_accepted_at, health_terms_accepted_at, conduct_accepted_at, ${CONSENT_COLUMNS}`;
@@ -44,7 +44,7 @@ const STUDENT_FAMILY_COLUMNS = `id, full_name, year_level, is_active, consent_re
   account:profiles!students_profile_id_fkey(${ACCOUNT_COLUMNS}),
   guardians:student_guardians(parent:profiles(${ACCOUNT_COLUMNS})),
   enrolments(class:classes(id, name)),
-  family:families(code, students(full_name))`;
+  family:families(code)`;
 
 function toFamilyAccount(row: AccountRow): FamilyAccount {
   return {
@@ -96,12 +96,7 @@ export async function getStudentFamily(studentId: string): Promise<Result<Studen
       classes: row.enrolments
         .map((enrolment) => enrolment.class)
         .filter((item): item is { id: string; name: string } => item !== null),
-      familyCode: {
-        code: row.family.code,
-        studentNames: row.family.students
-          .map((student) => student.full_name)
-          .sort((a, b) => a.localeCompare(b)),
-      },
+      paymentCode: row.family.code,
     });
   });
 }
