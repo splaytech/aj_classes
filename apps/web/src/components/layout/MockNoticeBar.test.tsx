@@ -102,6 +102,13 @@ describe('MockNoticeBar', () => {
         'href',
         sectionLink(SECTION_IDS.contact),
       );
+      expect(region).toHaveTextContent('three components');
+      expect(region).toHaveTextContent('Writing is not taken online');
+      expect(region).toHaveTextContent('$5 to attempt');
+      expect(screen.getByRole('link', { name: MOCK_LAUNCH.scope.terms })).toHaveAttribute(
+        'href',
+        ROUTES.terms,
+      );
       if (APP_CONFIG.features.portal) {
         expect(screen.getByRole('link', { name: MOCK_LAUNCH.createAccount })).toHaveAttribute(
           'href',

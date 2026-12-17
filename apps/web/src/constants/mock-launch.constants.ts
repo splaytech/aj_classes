@@ -13,6 +13,12 @@ export const MOCK_LAUNCH = {
   detail: 'Register your interest and create your account now, so you are ready on the day.',
   registerInterest: 'Register interest',
   createAccount: 'Create account',
+  // The first official mock test: what it is, what it costs, and what is not in it, so there are
+  // no questions later. The full wording is in the Terms (content.constants.ts → TERMS).
+  scope: {
+    text: 'The first official mock test has three components: Mathematics, Quantitative Reasoning, and Reading and Verbal Reasoning. Writing is not taken online and is not part of this mock test or its score. $5 to attempt, free for AJ Classes students.',
+    terms: '*T&Cs apply.',
+  },
 } as const;
 
 /** The clock on the bar: what it counts to, and the unit names under the digits. */
@@ -28,7 +34,7 @@ export const MOCK_CLOCK = {
 /** Under Mock tests in a signed-up user's or a parent's account. Students are not shown it. */
 export const MOCK_CODE_NOTE = {
   user: {
-    text: 'To take a mock test you need a code. Pay using PayID to get your code. Put the email address you signed up with in the payment description, and we will email you the code.',
+    text: 'To take a mock test you need a code. Pay $5 using PayID to get your code. Put the email address you signed up with in the payment description, and we will email you the code.',
     howToPay: 'How to pay',
   },
   parent: {

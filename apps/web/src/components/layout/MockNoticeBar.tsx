@@ -48,6 +48,9 @@ function LaunchBar() {
               </a>
             )}
           </div>
+          <p className={styles.fee}>
+            {MOCK_LAUNCH.scope.text} <a href={ROUTES.terms}>{MOCK_LAUNCH.scope.terms}</a>
+          </p>
         </div>
       </section>
     </div>
