@@ -14,6 +14,8 @@ import {
   MOCK_TAKER_AREAS,
   MOCK_TEST_LIMITS,
   MOCK_VALIDATION,
+  MOCK_WRITTEN_EDITOR,
+  MOCK_WRITTEN_LIMITS,
   QUESTION_LIMITS,
 } from '@/constants';
 import type { MockTakerArea } from '@/constants';
@@ -36,7 +38,7 @@ export type MockTestErrors = Partial<
 >;
 
 export type MockQuestionErrors = Partial<
-  Record<'prompt' | 'options' | 'correctOption' | 'explanation' | 'marks', string>
+  Record<'prompt' | 'options' | 'correctOption' | 'explanation' | 'marks' | 'wordLimit', string>
 >;
 
 /**
@@ -145,16 +147,10 @@ export function validateMockTest(
   return errors;
 }
 
-/** `trim()` also removes tabs and line breaks, so a prompt of only those counts as empty. */
-export function validateMockQuestion(
-  input: Pick<MockQuestionInput, 'prompt' | 'options' | 'correctOption' | 'explanation' | 'marks'>,
+function optionErrors(
+  input: Pick<MockQuestionInput, 'options' | 'correctOption'>,
 ): MockQuestionErrors {
   const errors: MockQuestionErrors = {};
-  const prompt = input.prompt.trim();
-  if (!prompt || prompt.length > QUESTION_LIMITS.promptMax) {
-    errors.prompt = MOCK_VALIDATION.prompt;
-  }
-
   const options = input.options.map((option) => option.trim());
   if (options.length < QUESTION_LIMITS.optionsMin || options.length > QUESTION_LIMITS.optionsMax) {
     errors.options = MOCK_VALIDATION.optionsCount;
@@ -166,6 +162,33 @@ export function validateMockQuestion(
   if (correct === null || correct < 0 || correct >= options.length) {
     errors.correctOption = MOCK_VALIDATION.correctOption;
   }
+  return errors;
+}
+
+/** No limit (null) is fine; a typed one is a whole number in the database's range. */
+function writtenErrors({ wordLimit }: Pick<MockQuestionInput, 'wordLimit'>): MockQuestionErrors {
+  const { wordLimitMin, wordLimitMax } = MOCK_WRITTEN_LIMITS;
+  if (wordLimit === null || wordLimit === undefined) return {};
+  const inRange = wordLimit >= wordLimitMin && wordLimit <= wordLimitMax;
+  return Number.isInteger(wordLimit) && inRange
+    ? {}
+    : { wordLimit: MOCK_WRITTEN_EDITOR.wordLimitRange };
+}
+
+/** `trim()` also removes tabs and line breaks, so a prompt of only those counts as empty. */
+export function validateMockQuestion(
+  input: Pick<
+    MockQuestionInput,
+    'prompt' | 'options' | 'correctOption' | 'explanation' | 'marks' | 'kind' | 'wordLimit'
+  >,
+): MockQuestionErrors {
+  const errors: MockQuestionErrors = {};
+  const prompt = input.prompt.trim();
+  if (!prompt || prompt.length > QUESTION_LIMITS.promptMax) {
+    errors.prompt = MOCK_VALIDATION.prompt;
+  }
+
+  Object.assign(errors, input.kind === 'written' ? writtenErrors(input) : optionErrors(input));
   if (input.explanation.length > QUESTION_LIMITS.explanationMax) {
     errors.explanation = MOCK_VALIDATION.explanation;
   }
@@ -196,7 +219,7 @@ export function mockTestAreaFromPath(pathname: string): MockTakerArea {
 /** Questions with no chosen option yet. `answers` maps a question id to its chosen option. */
 export function unansweredCount(
   questions: { id: string }[],
-  answers: Record<string, number | null>,
+  answers: Record<string, number | string | null>,
 ): number {
   return questions.filter((question) => answers[question.id] == null).length;
 }

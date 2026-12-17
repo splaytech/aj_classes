@@ -1,5 +1,6 @@
 // One child's progress for a parent (R3b story FP2): a summary, every assignment with its status,
-// and the mark and tutor comment once returned, then the child's weekly timetable.
+// and the mark and tutor comment once returned, the child's mock test results, then the weekly
+// timetable.
 
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
@@ -24,18 +25,26 @@ import {
 import {
   CLOCK,
   FAMILY_STATUS_LABELS,
+  MOCK_EXAM_RESULT,
   PARENT_CHILD_PAGE,
   PORTAL_ROUTES,
   PORTAL_SEO,
   SOLVE_PAGE,
   parentChildAssignmentPath,
+  parentChildMockResultPath,
 } from '@/constants';
 import { familyProgress, groupAssignments, isToDo } from '@/lib/family-progress';
 import { studentYearLabel } from '@/lib/labels';
+import { pendingResultsText } from '@/lib/mock-exams';
 import { buildPortalMeta } from '@/lib/seo';
 import { isoDayOfWeek } from '@/lib/timetable';
-import { getChildTimetable, listChildAssignments, listMyChildren } from '@/services';
-import type { FamilyAssignment, Result, TimetableEntry } from '@/services';
+import {
+  getChildTimetable,
+  listChildAssignments,
+  listChildMockResults,
+  listMyChildren,
+} from '@/services';
+import type { FamilyAssignment, MockChildResultItem, Result, TimetableEntry } from '@/services';
 
 export function meta() {
   return buildPortalMeta(PORTAL_SEO.parentChild);
@@ -44,16 +53,18 @@ export function meta() {
 // Access (parent) is checked by the parent layout; the database refuses anyone else's child (F6).
 export async function clientLoader({ params }: ClientLoaderFunctionArgs) {
   const studentId = params.studentId ?? '';
-  const [children, assignments, timetable] = await Promise.all([
+  const [children, assignments, timetable, mockResults] = await Promise.all([
     listMyChildren(),
     listChildAssignments(studentId),
     getChildTimetable(studentId),
+    listChildMockResults(studentId),
   ]);
-  return { studentId, children, assignments, timetable };
+  return { studentId, children, assignments, timetable, mockResults };
 }
 
 export default function ParentChildPage() {
-  const { studentId, children, assignments, timetable } = useLoaderData<typeof clientLoader>();
+  const { studentId, children, assignments, timetable, mockResults } =
+    useLoaderData<typeof clientLoader>();
 
   if (!children.ok) return <LoadError error={children.error} />;
   if (!assignments.ok && assignments.error !== 'notFound') {
@@ -87,11 +98,52 @@ export default function ParentChildPage() {
           )}
         </SectionCard>
 
+        <MockResults studentId={child.id} results={mockResults} />
+
         <SectionCard title={PARENT_CHILD_PAGE.timetableHeading}>
           <ChildTimetable timetable={timetable} />
         </SectionCard>
       </Stack>
     </>
+  );
+}
+
+/** Left out entirely for a child who has taken no mock test with components. */
+function MockResults({
+  studentId,
+  results,
+}: {
+  studentId: string;
+  results: Result<MockChildResultItem[]>;
+}) {
+  if (results.ok && results.data.length === 0) return null;
+  return (
+    <SectionCard title={MOCK_EXAM_RESULT.childSection}>
+      {!results.ok ? (
+        <LoadError error={results.error} />
+      ) : (
+        <Stack spacing={2}>
+          {results.data.map((item) => (
+            <Paper key={item.id} variant="outlined" sx={{ p: 3, overflowWrap: 'anywhere' }}>
+              <Typography sx={{ fontWeight: 700 }}>{item.title}</Typography>
+              {item.ready ? (
+                <Link
+                  component={RouterLink}
+                  to={parentChildMockResultPath(studentId, item.id)}
+                  aria-label={MOCK_EXAM_RESULT.viewFor(item.title)}
+                >
+                  {MOCK_EXAM_RESULT.view}
+                </Link>
+              ) : (
+                <Typography variant="body2" color="textSecondary">
+                  {pendingResultsText(item.resultsAt, new Date(), true)}
+                </Typography>
+              )}
+            </Paper>
+          ))}
+        </Stack>
+      )}
+    </SectionCard>
   );
 }
 

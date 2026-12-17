@@ -22,19 +22,38 @@ import { formatDateTime } from '@/lib/format';
 import { mockCodeState, validCodeCount } from '@/lib/mock-tests';
 import { usePortalAction } from '@/lib/use-portal-action';
 import { cancelMockCode, listMockCodes, makeMockCodes } from '@/services';
-import type { MockCode } from '@/services';
+import type { MockCode, Result } from '@/services';
 
 import { ConfirmDialog } from './ConfirmDialog';
 import { SectionCard } from './Panels';
+
+/** Where the codes come from: a single test's by default, or a mock test with components. */
+export type MockCodesApi = {
+  list: (testId: string) => Promise<Result<MockCode[]>>;
+  make: (testId: string, count: number) => Promise<Result<number>>;
+};
+
+const TEST_CODES: MockCodesApi = {
+  list: (testId) => listMockCodes(testId),
+  make: (testId, count) => makeMockCodes(testId, count),
+};
 
 type MockCodesPanelProps = {
   testId: string;
   needsCode: boolean;
   isDraft: boolean;
   isClosed: boolean;
+  /** Must be the same object on every render. */
+  api?: MockCodesApi;
 };
 
-export function MockCodesPanel({ testId, needsCode, isDraft, isClosed }: MockCodesPanelProps) {
+export function MockCodesPanel({
+  testId,
+  needsCode,
+  isDraft,
+  isClosed,
+  api = TEST_CODES,
+}: MockCodesPanelProps) {
   if (!needsCode) {
     return (
       <SectionCard title={MOCK_CODES.heading}>
@@ -45,10 +64,12 @@ export function MockCodesPanel({ testId, needsCode, isDraft, isClosed }: MockCod
       </SectionCard>
     );
   }
-  return <CodesList testId={testId} isClosed={isClosed} />;
+  return <CodesList testId={testId} isClosed={isClosed} api={api} />;
 }
 
-function CodesList({ testId, isClosed }: { testId: string; isClosed: boolean }) {
+type CodesListProps = { testId: string; isClosed: boolean; api: MockCodesApi };
+
+function CodesList({ testId, isClosed, api }: CodesListProps) {
   const [codes, setCodes] = useState<MockCode[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [countText, setCountText] = useState('10');
@@ -60,7 +81,7 @@ function CodesList({ testId, isClosed }: { testId: string; isClosed: boolean }) 
 
   useEffect(() => {
     let current = true;
-    void listMockCodes(testId).then((result) => {
+    void api.list(testId).then((result) => {
       if (!current) return;
       setLoadFailed(!result.ok);
       if (result.ok) setCodes(result.data);
@@ -68,7 +89,7 @@ function CodesList({ testId, isClosed }: { testId: string; isClosed: boolean }) 
     return () => {
       current = false;
     };
-  }, [testId, version]);
+  }, [api, testId, version]);
 
   function reload() {
     setVersion((value) => value + 1);
@@ -81,7 +102,7 @@ function CodesList({ testId, isClosed }: { testId: string; isClosed: boolean }) 
     if (count === null) return;
     let made = 0;
     const worked = await action.run(async () => {
-      const result = await makeMockCodes(testId, count);
+      const result = await api.make(testId, count);
       if (result.ok) made = result.data;
       return result;
     });

@@ -6,21 +6,29 @@ import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import FormHelperText from '@mui/material/FormHelperText';
 import FormLabel from '@mui/material/FormLabel';
 import IconButton from '@mui/material/IconButton';
 import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import { useRef, useState } from 'react';
 
-import { MOCK_QUESTION_DIALOG, MOCK_SCORING, QUESTION_LIMITS } from '@/constants';
+import {
+  MOCK_QUESTION_DIALOG,
+  MOCK_SCORING,
+  MOCK_WRITTEN_EDITOR,
+  MOCK_WRITTEN_LIMITS,
+  QUESTION_LIMITS,
+} from '@/constants';
 import { hasMockErrors, validateMockQuestion, wholeNumberFromText } from '@/lib/mock-tests';
 import type { MockQuestionErrors } from '@/lib/mock-tests';
 import { optionLetter } from '@/lib/questions';
 import { usePortalAction } from '@/lib/use-portal-action';
 import { saveMockQuestion } from '@/services';
-import type { MockAdminQuestion } from '@/services';
+import type { MockAdminQuestion, MockQuestionKind } from '@/services';
 
 import { FormDialog } from './FormDialog';
 import { MockFigureField } from './MockFigureField';
@@ -34,6 +42,8 @@ type MockQuestionDialogProps = {
   open: boolean;
   testId: string;
   existing: MockAdminQuestion | null;
+  /** Components of a mock test can have written questions; a single test can't. */
+  allowWritten?: boolean;
   onSaved: () => void;
   onClose: () => void;
 };
@@ -42,9 +52,14 @@ export function MockQuestionDialog({
   open,
   testId,
   existing,
+  allowWritten = false,
   onSaved,
   onClose,
 }: MockQuestionDialogProps) {
+  const [kind, setKind] = useState<MockQuestionKind>(existing?.kind ?? 'choice');
+  const written = kind === 'written';
+  const [wordLimitText, setWordLimitText] = useState(String(existing?.wordLimit ?? ''));
+  const [markingNotes, setMarkingNotes] = useState(existing?.markingNotes ?? '');
   const [prompt, setPrompt] = useState(existing?.prompt ?? '');
   const initialOptions = existing?.options.length ? existing.options : NEW_OPTIONS;
   const [options, setOptions] = useState<OptionField[]>(() =>
@@ -88,6 +103,11 @@ export function MockQuestionDialog({
       marks: wholeNumberFromText(marksText),
       figurePath: existing?.figure?.path,
       figureChange,
+      ...(allowWritten && {
+        kind,
+        wordLimit: wordLimitText.trim() === '' ? null : wholeNumberFromText(wordLimitText),
+        markingNotes,
+      }),
     };
     const found = validateMockQuestion(input);
     setErrors(found);
@@ -107,6 +127,28 @@ export function MockQuestionDialog({
       onSubmit={handleSubmit}
       onClose={onClose}
     >
+      {allowWritten && (
+        <FormControl component="fieldset">
+          <FormLabel component="legend">{MOCK_WRITTEN_EDITOR.kindLegend}</FormLabel>
+          <RadioGroup
+            row
+            value={kind}
+            onChange={(event) => setKind(event.target.value as MockQuestionKind)}
+          >
+            <FormControlLabel
+              value="choice"
+              control={<Radio />}
+              label={MOCK_WRITTEN_EDITOR.kindChoice}
+            />
+            <FormControlLabel
+              value="written"
+              control={<Radio />}
+              label={MOCK_WRITTEN_EDITOR.kindWritten}
+            />
+          </RadioGroup>
+        </FormControl>
+      )}
+
       <TextField
         label={MOCK_QUESTION_DIALOG.promptLabel}
         value={prompt}
@@ -121,50 +163,81 @@ export function MockQuestionDialog({
 
       <MockFigureField saved={existing?.figure} change={figureChange} onChange={setFigureChange} />
 
-      <FormControl error={Boolean(errors.options || errors.correctOption)} component="fieldset">
-        <FormLabel component="legend">{MOCK_QUESTION_DIALOG.optionsLegend}</FormLabel>
-        <Stack spacing={2} sx={{ mt: 2 }}>
-          {options.map((option, index) => {
-            const letter = optionLetter(index);
-            return (
-              <Stack key={option.key} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                <Radio
-                  checked={correctOption === index}
-                  onChange={() => setCorrectOption(index)}
-                  slotProps={{ input: { 'aria-label': MOCK_QUESTION_DIALOG.correctLabel(letter) } }}
-                />
-                <TextField
-                  size="small"
-                  label={MOCK_QUESTION_DIALOG.optionLabel(letter)}
-                  value={option.text}
-                  onChange={(event) => updateOption(index, event.target.value)}
-                  slotProps={{ htmlInput: { maxLength: QUESTION_LIMITS.optionMax } }}
-                  fullWidth
-                />
-                <IconButton
-                  aria-label={MOCK_QUESTION_DIALOG.removeOption(letter)}
-                  onClick={() => removeOption(index)}
-                  disabled={options.length <= QUESTION_LIMITS.optionsMin}
-                >
-                  <CloseIcon />
-                </IconButton>
-              </Stack>
-            );
-          })}
-        </Stack>
-        {(errors.options || errors.correctOption) && (
-          <FormHelperText>{errors.options || errors.correctOption}</FormHelperText>
-        )}
-        {options.length < QUESTION_LIMITS.optionsMax && (
-          <Button
-            startIcon={<AddIcon />}
-            onClick={addOption}
-            sx={{ alignSelf: 'flex-start', mt: 2 }}
-          >
-            {MOCK_QUESTION_DIALOG.addOption}
-          </Button>
-        )}
-      </FormControl>
+      {written ? (
+        <>
+          <TextField
+            label={MOCK_WRITTEN_EDITOR.wordLimitLabel}
+            type="number"
+            value={wordLimitText}
+            onChange={(event) => setWordLimitText(event.target.value)}
+            error={Boolean(errors.wordLimit)}
+            helperText={errors.wordLimit || MOCK_WRITTEN_EDITOR.wordLimitHint}
+            slotProps={{
+              htmlInput: {
+                min: MOCK_WRITTEN_LIMITS.wordLimitMin,
+                max: MOCK_WRITTEN_LIMITS.wordLimitMax,
+                step: 1,
+              },
+            }}
+          />
+          <TextField
+            label={MOCK_WRITTEN_EDITOR.notesLabel}
+            value={markingNotes}
+            onChange={(event) => setMarkingNotes(event.target.value)}
+            helperText={MOCK_WRITTEN_EDITOR.notesHint}
+            slotProps={{ htmlInput: { maxLength: MOCK_WRITTEN_LIMITS.notesMax } }}
+            multiline
+            minRows={3}
+          />
+        </>
+      ) : (
+        <FormControl error={Boolean(errors.options || errors.correctOption)} component="fieldset">
+          <FormLabel component="legend">{MOCK_QUESTION_DIALOG.optionsLegend}</FormLabel>
+          <Stack spacing={2} sx={{ mt: 2 }}>
+            {options.map((option, index) => {
+              const letter = optionLetter(index);
+              return (
+                <Stack key={option.key} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Radio
+                    checked={correctOption === index}
+                    onChange={() => setCorrectOption(index)}
+                    slotProps={{
+                      input: { 'aria-label': MOCK_QUESTION_DIALOG.correctLabel(letter) },
+                    }}
+                  />
+                  <TextField
+                    size="small"
+                    label={MOCK_QUESTION_DIALOG.optionLabel(letter)}
+                    value={option.text}
+                    onChange={(event) => updateOption(index, event.target.value)}
+                    slotProps={{ htmlInput: { maxLength: QUESTION_LIMITS.optionMax } }}
+                    fullWidth
+                  />
+                  <IconButton
+                    aria-label={MOCK_QUESTION_DIALOG.removeOption(letter)}
+                    onClick={() => removeOption(index)}
+                    disabled={options.length <= QUESTION_LIMITS.optionsMin}
+                  >
+                    <CloseIcon />
+                  </IconButton>
+                </Stack>
+              );
+            })}
+          </Stack>
+          {(errors.options || errors.correctOption) && (
+            <FormHelperText>{errors.options || errors.correctOption}</FormHelperText>
+          )}
+          {options.length < QUESTION_LIMITS.optionsMax && (
+            <Button
+              startIcon={<AddIcon />}
+              onClick={addOption}
+              sx={{ alignSelf: 'flex-start', mt: 2 }}
+            >
+              {MOCK_QUESTION_DIALOG.addOption}
+            </Button>
+          )}
+        </FormControl>
+      )}
 
       <TextField
         label={MOCK_SCORING.marksLabel}
@@ -183,7 +256,10 @@ export function MockQuestionDialog({
         value={explanation}
         onChange={(event) => setExplanation(event.target.value)}
         error={Boolean(errors.explanation)}
-        helperText={errors.explanation || MOCK_QUESTION_DIALOG.explanationHint}
+        helperText={
+          errors.explanation ||
+          (written ? MOCK_WRITTEN_EDITOR.explanationHint : MOCK_QUESTION_DIALOG.explanationHint)
+        }
         slotProps={{ htmlInput: { maxLength: QUESTION_LIMITS.explanationMax } }}
         multiline
         minRows={2}

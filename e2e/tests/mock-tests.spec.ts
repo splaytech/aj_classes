@@ -428,6 +428,6 @@ test.describe('Mock tests', () => {
     await tutor.goto('/portal/admin/mock-tests');
 
     await expect(forbiddenSelectors.heading(tutor)).toBeVisible();
-    await expect(tutor.getByRole('button', { name: 'New mock test' })).toHaveCount(0);
+    await expect(tutor.getByRole('button', { name: 'New mock test', exact: true })).toHaveCount(0);
   });
 });

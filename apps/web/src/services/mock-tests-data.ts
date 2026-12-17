@@ -55,11 +55,14 @@ export type MockQuestionRow = {
   id: string;
   position: number;
   prompt: string;
-  options: string[];
+  options: string[] | null;
   marks: number;
-  correct_option: number;
+  correct_option: number | null;
   explanation: string;
   figure_path?: string | null;
+  kind?: string;
+  word_limit?: number | null;
+  marking_notes?: string;
 };
 
 /** JSON from mock_test_open. */
@@ -92,6 +95,11 @@ export type MockOpenJson = {
     correct_option?: number;
     explanation?: string;
     marks_earned?: number;
+    kind?: string;
+    word_limit?: number | null;
+    answer_text?: string | null;
+    awarded_marks?: number;
+    marker_comment?: string;
   }[];
 };
 
@@ -119,7 +127,7 @@ export type MockCodeRow = {
 };
 
 export const MOCK_QUESTION_COLUMNS =
-  'id, position, prompt, options, marks, correct_option, explanation, figure_path';
+  'id, position, prompt, options, marks, correct_option, explanation, figure_path, kind, word_limit, marking_notes';
 
 export function toMockTags(row: MockTagRow): MockTags {
   return {
@@ -179,16 +187,21 @@ export function toMockAdminQuestion(row: MockQuestionRow): MockAdminQuestion {
     id: row.id,
     position: row.position,
     prompt: row.prompt,
-    options: row.options,
+    options: row.options ?? [],
     marks: row.marks,
     correctOption: row.correct_option,
     explanation: row.explanation,
   };
+  if (row.kind === 'written') {
+    question.kind = 'written';
+    question.wordLimit = row.word_limit ?? null;
+    question.markingNotes = row.marking_notes ?? '';
+  }
   if (row.figure_path) question.figure = { path: row.figure_path, url: null };
   return question;
 }
 
-function toMockTakeQuestion(json: MockOpenJson['questions'][number]): MockTakeQuestion {
+export function toMockTakeQuestion(json: MockOpenJson['questions'][number]): MockTakeQuestion {
   const question: MockTakeQuestion = {
     id: json.id,
     position: json.position,
@@ -197,6 +210,13 @@ function toMockTakeQuestion(json: MockOpenJson['questions'][number]): MockTakeQu
     selectedOption: json.selected_option,
     marks: json.marks,
   };
+  if (json.kind === 'written') {
+    question.kind = 'written';
+    question.wordLimit = json.word_limit ?? null;
+    question.answerText = json.answer_text ?? null;
+    if (json.awarded_marks !== undefined) question.awardedMarks = json.awarded_marks;
+    if (json.marker_comment !== undefined) question.markerComment = json.marker_comment;
+  }
   if (json.correct_option !== undefined) question.correctOption = json.correct_option;
   if (json.explanation !== undefined) question.explanation = json.explanation;
   if (json.marks_earned !== undefined) question.marksEarned = json.marks_earned;

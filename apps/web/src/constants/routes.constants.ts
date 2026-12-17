@@ -61,6 +61,7 @@ export const PORTAL_ROUTES = {
   adminUsers: '/portal/admin/users',
   // Mock tests: admins write them, students, parents and signed-up users take them.
   adminMockTests: '/portal/admin/mock-tests',
+  marking: '/portal/marking', // written mock test answers, for tutors and admins
   studentMockTests: '/portal/student/mock-tests',
   parentMockTests: '/portal/parent/mock-tests',
   userMockTests: '/portal/user/mock-tests',
@@ -78,9 +79,27 @@ export const PORTAL_ROUTE_PATTERNS = {
   parentChildAssignment: '/portal/parent/children/:studentId/assignments/:assignmentId',
   adminMockTest: '/portal/admin/mock-tests/:testId',
   adminMockTestResults: '/portal/admin/mock-tests/:testId/results',
+  adminMockExam: '/portal/admin/mock-exams/:examId',
+  adminMockComponent: '/portal/admin/mock-exams/:examId/components/:componentId',
+  markingComponent: '/portal/marking/:componentId',
   studentMockTest: '/portal/student/mock-tests/:testId',
   parentMockTest: '/portal/parent/mock-tests/:testId',
   userMockTest: '/portal/user/mock-tests/:testId',
+  adminMockExamResults: '/portal/admin/mock-exams/:examId/results',
+  studentMockExamResult: '/portal/student/mock-tests/exams/:examId/result',
+  parentMockExamResult: '/portal/parent/mock-tests/exams/:examId/result',
+  userMockExamResult: '/portal/user/mock-tests/exams/:examId/result',
+  studentMockLeaderboard: '/portal/student/mock-tests/exams/:examId/leaderboard',
+  parentMockLeaderboard: '/portal/parent/mock-tests/exams/:examId/leaderboard',
+  userMockLeaderboard: '/portal/user/mock-tests/exams/:examId/leaderboard',
+  parentChildMockResult: '/portal/parent/children/:studentId/mock-tests/:examId',
+  parentChildMockLeaderboard: '/portal/parent/children/:studentId/mock-tests/:examId/leaderboard',
+  studentMockExam: '/portal/student/mock-tests/exams/:examId',
+  parentMockExam: '/portal/parent/mock-tests/exams/:examId',
+  userMockExam: '/portal/user/mock-tests/exams/:examId',
+  studentMockComponent: '/portal/student/mock-tests/exams/:examId/:componentId',
+  parentMockComponent: '/portal/parent/mock-tests/exams/:examId/:componentId',
+  userMockComponent: '/portal/user/mock-tests/exams/:examId/:componentId',
 } as const;
 
 /** The portal areas whose people can take mock tests (tutors and admins cannot). */
@@ -209,3 +228,47 @@ export const ELEMENT_IDS = {
   contactFieldPrefix: 'contact-',
   contactDetailsHeading: 'contact-details-heading',
 } as const;
+
+export function adminMockExamPath(examId: string): string {
+  return `/portal/admin/mock-exams/${examId}`;
+}
+
+export function adminMockComponentPath(examId: string, componentId: string): string {
+  return `${adminMockExamPath(examId)}/components/${componentId}`;
+}
+
+export function mockExamPath(area: MockTakerArea, examId: string): string {
+  return `${mockTestsPath(area)}/exams/${examId}`;
+}
+
+export function mockComponentPath(
+  area: MockTakerArea,
+  examId: string,
+  componentId: string,
+): string {
+  return `${mockExamPath(area, examId)}/${componentId}`;
+}
+
+export function adminMockExamResultsPath(examId: string): string {
+  return `${adminMockExamPath(examId)}/results`;
+}
+
+export function mockExamResultPath(area: MockTakerArea, examId: string): string {
+  return `${mockExamPath(area, examId)}/result`;
+}
+
+export function mockLeaderboardPath(area: MockTakerArea, examId: string): string {
+  return `${mockExamPath(area, examId)}/leaderboard`;
+}
+
+export function parentChildMockResultPath(studentId: string, examId: string): string {
+  return `${parentChildPath(studentId)}/mock-tests/${examId}`;
+}
+
+export function parentChildMockLeaderboardPath(studentId: string, examId: string): string {
+  return `${parentChildMockResultPath(studentId, examId)}/leaderboard`;
+}
+
+export function markingComponentPath(componentId: string): string {
+  return `${PORTAL_ROUTES.marking}/${componentId}`;
+}

@@ -1,0 +1,152 @@
+title: UCAT and GAMSAT Preparation | AJ Classes
+meta theme-color: #2563eb
+meta description: New for 2027: small-group preparation for the UCAT and GAMSAT medical and health-science entry tests. Classes start in January 2027.
+meta og:type: website
+meta og:site_name: AJ Classes
+meta og:locale: en_AU
+meta og:title: UCAT and GAMSAT Preparation | AJ Classes
+meta og:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta og:url: https://ajclasses.com.au/programmes/ucat-and-gamsat
+meta og:image: https://ajclasses.com.au/og-image.png
+meta og:image:width: 1200
+meta og:image:height: 630
+meta og:image:alt: AJ Classes: Selective Entry Exam Tutoring
+meta twitter:card: summary_large_image
+meta twitter:title: UCAT and GAMSAT Preparation | AJ Classes
+meta twitter:description: Expert coaching for the Victorian selective entry exam. Register your interest today.
+meta twitter:image: https://ajclasses.com.au/og-image.png
+canonical: https://ajclasses.com.au/programmes/ucat-and-gamsat
+structured data:
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Course",
+      "name": "UCAT and GAMSAT preparation",
+      "description": "New for 2027: small-group preparation for the UCAT and GAMSAT medical and health-science entry tests. Classes start in January 2027.",
+      "url": "https://ajclasses.com.au/programmes/ucat-and-gamsat",
+      "inLanguage": "en-AU",
+      "provider": {
+        "@type": "EducationalOrganization",
+        "@id": "https://ajclasses.com.au/#organization",
+        "name": "AJ Classes",
+        "url": "https://ajclasses.com.au/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ajclasses.com.au/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Programmes",
+          "item": "https://ajclasses.com.au/#programmes"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "UCAT and GAMSAT preparation",
+          "item": "https://ajclasses.com.au/programmes/ucat-and-gamsat"
+        }
+      ]
+    }
+  ]
+}
+--- page ---
+Skip to main content
+[aria-label] AJ Classes home
+[alt] AJ Classes logo
+AJ
+Classes
+Open menu
+[aria-label] Main navigation
+Programmes
+Selective Entry Exam
+Interviews
+SEAL and Scholarships
+NAPLAN
+ICAS
+Maths, Science and English
+VCE Tutoring
+VCE Subject Selection
+UCAT and GAMSAT
+New
+Our Approach
+About
+Contact
+We're hiring
+[aria-label] Sign in to the AJ Classes portal (staff, students and parents)
+Sign in
+Register Interest
+Medicine and health
+New
+UCAT and GAMSAT preparation
+New for 2027: preparation for the entry tests to medicine and other health-science degrees. Enrolments are open now, and classes start in January 2027.
+Small groups, in person in
+Williams Landing
+,
+Truganina
+ and
+Craigieburn
+, or online anywhere in Australia.
+Register interest
+About the UCAT and GAMSAT
+The UCAT ANZ is used by many universities in Australia and New Zealand for entry to undergraduate medicine, dentistry and some other health-science degrees. Most students sit it in Year 12.
+The GAMSAT, run by ACER, is used for entry to graduate-entry medicine and some other health courses. It is taken by university students and graduates.
+How we help
+Clear strategies for each part of the test
+Practice questions under strict time limits
+Feedback that targets each student’s weakest areas
+Register interest
+Other programmes
+Selective entry exam preparation
+Selective school and scholarship interviews
+SEAL and scholarship preparation
+NAPLAN preparation
+ICAS preparation
+Maths, Science and English tutoring
+VCE tutoring
+VCE subject-selection counselling
+← Back to home
+[alt] AJ Classes logo
+AJ
+Classes
+Every student can rise.
+Stay in the loop
+A weekly update for parents and guardians: news, events, enrolments and study tips.
+Parent or guardian email
+By subscribing, you agree to receive AJ Classes updates by email. We'll email you a link to confirm. Unsubscribe any time.
+Subscribe
+Contact
+hello@ajclasses.com.au
++61 469 800 685
+4 Patchouli St, Truganina VIC 3029
+Williams Landing, Truganina and Craigieburn VIC · Online across Australia
+Follow AJ Classes
+[aria-label] AJ Classes on social media
+Instagram
+Facebook
+YouTube
+TikTok
+WhatsApp
+[aria-label] Tutoring areas
+Tutoring near you
+Melbourne's West
+Melbourne's North
+© <year> AJ Classes. All rights reserved.
+Fees
+Videos
+FAQ
+Parent guides
+We're hiring
+Privacy Policy
+Sign in
+We work to keep this website accurate, but details such as class times and fees can change. Please check with us before you decide.
+[aria-label] Chat with AJ Classes on WhatsApp (opens WhatsApp)
+Chat on WhatsApp

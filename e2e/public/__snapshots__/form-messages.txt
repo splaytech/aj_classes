@@ -1,0 +1,27 @@
+Your name
+
+Please enter your name.
+
+Email
+
+Please enter your email address.
+
+Phone (optional)
+How can we help? (optional)
+Email me about AJ Classes updates and enrolment openings.
+
+By submitting, you confirm you’ve read our Privacy Policy.
+
+Register interest
+---
+Message sent
+
+Thank you! We've received your details and will be in touch within 3 business days.
+---
+Parent or guardian email
+
+By subscribing, you agree to receive AJ Classes updates by email. We'll email you a link to confirm. Unsubscribe any time.
+
+Please enter a valid email address, like name@example.com.
+
+Subscribe

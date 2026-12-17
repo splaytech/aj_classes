@@ -1,4 +1,5 @@
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -51,6 +52,16 @@
 .topic {
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
+}
+
+/* Heard by screen readers, not seen. */
+.spoken {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .grid {

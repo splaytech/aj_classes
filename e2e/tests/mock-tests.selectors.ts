@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 export const adminMockTestSelectors = {
-  newButton: (page: Page) => page.getByRole('button', { name: 'New mock test' }),
+  newButton: (page: Page) => page.getByRole('button', { name: 'New mock test', exact: true }),
   titleField: (page: Page) => page.getByRole('textbox', { name: /^Title/ }),
   createButton: (page: Page) => page.getByRole('button', { name: 'Create mock test' }),
 

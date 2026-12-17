@@ -4,6 +4,7 @@
 #   E2E smoke        — the Playwright suite (e2e/) on the dev server against a fresh local Supabase
 #   Lighthouse       — mobile Lighthouse budget and the CSP sweep on the local production mirror
 #   Structured data  — the JSON-LD on every pre-rendered page
+#   Public website   — words, pixels, links, forms and accessibility (e2e/public/README.md)
 # No job may reach the hosted Supabase project (AC-6.14, ADR-0006): E2E uses only the local
 # stack's keys, read at run time; Lighthouse and structured data build with no Supabase config.
 # This file holds no hosted URL, key or secret. How to run each gate locally:
@@ -156,6 +157,37 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: csp-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
+
+  public-site:
+    name: Public website
+    runs-on: ubuntu-latest
+    # The same image as e2e/public/support/linux.sh, so screenshots match the committed baselines.
+    container: mcr.microsoft.com/playwright:v1.64.0-noble
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Words, pixels, links, forms, search tags and accessibility
+        run: pnpm --filter aj-classes-e2e test:public
+      # Only after a green run: a second run would replace a failed run's report.
+      - name: Links to other sites (never fails the run)
+        continue-on-error: true
+        run: pnpm --filter aj-classes-e2e exec playwright test -c playwright.public.config.ts external
+        env:
+          CHECK_EXTERNAL: '1'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-site-report
           path: |
             e2e/playwright-report
             e2e/test-results

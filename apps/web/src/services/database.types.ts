@@ -612,22 +612,119 @@ export type Database = {
           },
         ];
       };
-      mock_test_answers: {
+      mock_exams: {
         Row: {
-          attempt_id: string;
-          question_id: string;
-          selected_option: number;
+          any_year: boolean;
+          closes_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          instructions: string;
+          needs_code: boolean;
+          opens_at: string | null;
+          published_at: string | null;
+          released_at: string | null;
+          released_by: string | null;
+          results_at: string | null;
+          show_component_scores: boolean;
+          status: string;
+          stream: string | null;
+          subject: string | null;
+          title: string;
+          updated_at: string;
+          year_levels: number[];
         };
         ComputedFields: never;
         Insert: {
-          attempt_id: string;
-          question_id: string;
-          selected_option: number;
+          any_year?: boolean;
+          closes_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          instructions?: string;
+          needs_code?: boolean;
+          opens_at?: string | null;
+          published_at?: string | null;
+          released_at?: string | null;
+          released_by?: string | null;
+          results_at?: string | null;
+          show_component_scores?: boolean;
+          status?: string;
+          stream?: string | null;
+          subject?: string | null;
+          title: string;
+          updated_at?: string;
+          year_levels?: number[];
         };
         Update: {
+          any_year?: boolean;
+          closes_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          instructions?: string;
+          needs_code?: boolean;
+          opens_at?: string | null;
+          published_at?: string | null;
+          released_at?: string | null;
+          released_by?: string | null;
+          results_at?: string | null;
+          show_component_scores?: boolean;
+          status?: string;
+          stream?: string | null;
+          subject?: string | null;
+          title?: string;
+          updated_at?: string;
+          year_levels?: number[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'mock_exams_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'mock_exams_released_by_fkey';
+            columns: ['released_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      mock_test_answers: {
+        Row: {
+          answer_text: string | null;
+          attempt_id: string;
+          awarded_marks: number | null;
+          marked_at: string | null;
+          marked_by: string | null;
+          marker_comment: string;
+          question_id: string;
+          selected_option: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_text?: string | null;
+          attempt_id: string;
+          awarded_marks?: number | null;
+          marked_at?: string | null;
+          marked_by?: string | null;
+          marker_comment?: string;
+          question_id: string;
+          selected_option?: number | null;
+        };
+        Update: {
+          answer_text?: string | null;
           attempt_id?: string;
+          awarded_marks?: number | null;
+          marked_at?: string | null;
+          marked_by?: string | null;
+          marker_comment?: string;
           question_id?: string;
-          selected_option?: number;
+          selected_option?: number | null;
         };
         Relationships: [
           {
@@ -635,6 +732,13 @@ export type Database = {
             columns: ['attempt_id'];
             isOneToOne: false;
             referencedRelation: 'mock_test_attempts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'mock_test_answers_marked_by_fkey';
+            columns: ['marked_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
           {
@@ -736,47 +840,56 @@ export type Database = {
       };
       mock_test_questions: {
         Row: {
-          correct_option: number;
+          correct_option: number | null;
           created_at: string;
           explanation: string;
           figure_path: string | null;
           id: string;
+          kind: string;
+          marking_notes: string;
           marks: number;
-          options: string[];
+          options: string[] | null;
           passage_id: string | null;
           position: number;
           prompt: string;
           test_id: string;
           updated_at: string;
+          word_limit: number | null;
         };
         ComputedFields: never;
         Insert: {
-          correct_option: number;
+          correct_option?: number | null;
           created_at?: string;
           explanation?: string;
           figure_path?: string | null;
           id?: string;
+          kind?: string;
+          marking_notes?: string;
           marks?: number;
-          options: string[];
+          options?: string[] | null;
           passage_id?: string | null;
           position?: number;
           prompt: string;
           test_id: string;
           updated_at?: string;
+          word_limit?: number | null;
         };
         Update: {
-          correct_option?: number;
+          correct_option?: number | null;
           created_at?: string;
           explanation?: string;
           figure_path?: string | null;
           id?: string;
+          kind?: string;
+          marking_notes?: string;
           marks?: number;
-          options?: string[];
+          options?: string[] | null;
           passage_id?: string | null;
           position?: number;
           prompt?: string;
           test_id?: string;
           updated_at?: string;
+          word_limit?: number | null;
         };
         Relationships: [
           {
@@ -801,10 +914,12 @@ export type Database = {
           closes_at: string | null;
           created_at: string;
           created_by: string | null;
+          exam_id: string | null;
           id: string;
           instructions: string;
           needs_code: boolean;
           pass_mark: number | null;
+          position: number | null;
           released_at: string | null;
           released_by: string | null;
           status: string;
@@ -813,6 +928,7 @@ export type Database = {
           time_limit_minutes: number | null;
           title: string;
           updated_at: string;
+          weight: number | null;
           year_levels: number[];
         };
         ComputedFields: never;
@@ -821,10 +937,12 @@ export type Database = {
           closes_at?: string | null;
           created_at?: string;
           created_by?: string | null;
+          exam_id?: string | null;
           id?: string;
           instructions?: string;
           needs_code?: boolean;
           pass_mark?: number | null;
+          position?: number | null;
           released_at?: string | null;
           released_by?: string | null;
           status?: string;
@@ -833,6 +951,7 @@ export type Database = {
           time_limit_minutes?: number | null;
           title: string;
           updated_at?: string;
+          weight?: number | null;
           year_levels?: number[];
         };
         Update: {
@@ -840,10 +959,12 @@ export type Database = {
           closes_at?: string | null;
           created_at?: string;
           created_by?: string | null;
+          exam_id?: string | null;
           id?: string;
           instructions?: string;
           needs_code?: boolean;
           pass_mark?: number | null;
+          position?: number | null;
           released_at?: string | null;
           released_by?: string | null;
           status?: string;
@@ -852,6 +973,7 @@ export type Database = {
           time_limit_minutes?: number | null;
           title?: string;
           updated_at?: string;
+          weight?: number | null;
           year_levels?: number[];
         };
         Relationships: [
@@ -860,6 +982,13 @@ export type Database = {
             columns: ['created_by'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'mock_tests_exam_id_fkey';
+            columns: ['exam_id'];
+            isOneToOne: false;
+            referencedRelation: 'mock_exams';
             referencedColumns: ['id'];
           },
           {
@@ -1130,31 +1259,13 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      admin_record_payment: {
-        Args: {
-          amount_cents: number;
-          invoice_ref: string;
-          note: string;
-          paid: string;
-          payer: string;
-          reference: string;
-        };
-        Returns: Json;
-      };
-      admin_assign_payment: {
-        Args: { family_code: string; payment: string };
-        Returns: undefined;
-      };
-      admin_delete_payment: { Args: { payment: string }; Returns: undefined };
-      admin_set_student_family: {
-        Args: { family_code: string; student: string };
-        Returns: string;
-      };
       accept_care_terms: {
         Args: { accepts_health_terms: boolean; accepts_pickup_terms: boolean };
         Returns: undefined;
       };
       accept_policy_update: { Args: Record<PropertyKey, never>; Returns: undefined };
+      admin_assign_payment: { Args: { family_code: string; payment: string }; Returns: undefined };
+      admin_delete_payment: { Args: { payment: string }; Returns: undefined };
       admin_email_problems: {
         Args: { max_rows?: number };
         Returns: {
@@ -1230,12 +1341,24 @@ export type Database = {
       };
       admin_promote_user: { Args: { target: string; target_student: string }; Returns: undefined };
       admin_record_consent: { Args: { target_student: string }; Returns: undefined };
+      admin_record_payment: {
+        Args: {
+          amount_cents: number;
+          invoice_ref: string;
+          note: string;
+          paid: string;
+          payer: string;
+          reference: string;
+        };
+        Returns: Json;
+      };
       admin_set_active: { Args: { active: boolean; target: string }; Returns: undefined };
       admin_set_role: {
         Args: { new_role: Database['public']['Enums']['app_role']; target: string };
         Returns: undefined;
       };
       admin_set_sign_up_open: { Args: { is_open: boolean }; Returns: undefined };
+      admin_set_student_family: { Args: { family_code: string; student: string }; Returns: string };
       admin_unlink_parent: {
         Args: { target_parent: string; target_student: string };
         Returns: undefined;
@@ -1269,13 +1392,104 @@ export type Database = {
       invite_token_store: { Args: { hash: string; target: string }; Returns: string };
       mock_cancel_code: { Args: { target: string }; Returns: undefined };
       mock_close_now: { Args: { target: string }; Returns: undefined };
+      mock_component_open: { Args: { target: string }; Returns: Json };
+      mock_component_passages: { Args: { target: string }; Returns: Json };
+      mock_component_save_answer: {
+        Args: { chosen_option: number; target_question: string; target_test: string };
+        Returns: undefined;
+      };
+      mock_component_save_text: {
+        Args: { response: string; target_question: string; target_test: string };
+        Returns: undefined;
+      };
+      mock_component_start: { Args: { target: string }; Returns: undefined };
+      mock_component_submit: { Args: { target: string }; Returns: undefined };
+      mock_exam_add_component: {
+        Args: {
+          instructions: string;
+          minutes: number;
+          name: string;
+          pass?: number;
+          target: string;
+          weighting: number;
+        };
+        Returns: string;
+      };
+      mock_exam_admin_results: { Args: { target: string }; Returns: Json };
+      mock_exam_codes: {
+        Args: { target: string };
+        Returns: {
+          cancelled_at: string;
+          code: string;
+          created_at: string;
+          id: string;
+          used_at: string;
+          used_by_name: string;
+        }[];
+      };
+      mock_exam_leaderboard: { Args: { target: string; target_student?: string }; Returns: Json };
+      mock_exam_make_codes: { Args: { how_many: number; target: string }; Returns: number };
+      mock_exam_move_component: { Args: { step: number; target: string }; Returns: undefined };
+      mock_exam_open: { Args: { target: string }; Returns: Json };
+      mock_exam_release: { Args: { target: string }; Returns: undefined };
+      mock_exam_result: { Args: { target: string }; Returns: Json };
+      mock_exam_split_weights: { Args: { target: string }; Returns: undefined };
+      mock_exam_withdraw: { Args: { target: string }; Returns: undefined };
+      mock_exams_admin_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          closes_at: string;
+          component_count: number;
+          id: string;
+          opens_at: string;
+          question_count: number;
+          results_at: string;
+          status: string;
+          taker_count: number;
+          title: string;
+          updated_at: string;
+        }[];
+      };
+      mock_exams_for_me: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          any_year: boolean;
+          closes_at: string;
+          component_count: number;
+          done_count: number;
+          id: string;
+          needs_code: boolean;
+          opens_at: string;
+          results_at: string;
+          results_ready: boolean;
+          running: boolean;
+          stream: string;
+          subject: string;
+          title: string;
+          unlocked: boolean;
+          year_levels: number[];
+        }[];
+      };
       mock_make_codes: { Args: { how_many: number; target: string }; Returns: number };
+      mock_marking_answers: { Args: { target: string }; Returns: Json };
+      mock_marking_queue: { Args: Record<PropertyKey, never>; Returns: Json };
       mock_move_question: { Args: { step: number; target: string }; Returns: undefined };
       mock_redeem_code: { Args: { code: string; target: string }; Returns: Json };
+      mock_redeem_exam_code: { Args: { code: string; target: string }; Returns: Json };
       mock_release: { Args: { closes?: string; target: string }; Returns: undefined };
       mock_save_answer: {
         Args: { chosen_option: number; target_question: string; target_test: string };
         Returns: undefined;
+      };
+      mock_save_mark: {
+        Args: {
+          awarded: number;
+          feedback?: string;
+          seen?: string;
+          target_attempt: string;
+          target_question: string;
+        };
+        Returns: string;
       };
       mock_set_closing: { Args: { closes: string; target: string }; Returns: undefined };
       mock_start: { Args: { target: string }; Returns: undefined };
@@ -1446,6 +1660,16 @@ export type Database = {
         }[];
       };
       parent_give_consent: { Args: { target_student: string }; Returns: undefined };
+      parent_mock_result: { Args: { target_exam: string; target_student: string }; Returns: Json };
+      parent_mock_results: {
+        Args: { target_student: string };
+        Returns: {
+          id: string;
+          ready: boolean;
+          results_at: string;
+          title: string;
+        }[];
+      };
       request_account_deletion: { Args: Record<PropertyKey, never>; Returns: string };
       set_my_consents: {
         Args: {

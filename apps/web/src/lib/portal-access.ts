@@ -135,8 +135,9 @@ export function decidePortalAccess(
       ? ALLOW
       : { kind: 'redirect', to: withNext(PORTAL_ROUTES.twoStepSetup, currentPath) };
   }
+  // Tutors may link one too: marking mock test answers needs a two-step session.
   if (area === 'twoStepSetup') {
-    return role === 'admin' ? ALLOW : { kind: 'redirect', to: home };
+    return isStaffRole(role) ? ALLOW : { kind: 'redirect', to: home };
   }
 
   // 7a. The updated policies: every account accepts them once, before any other page (Saurabh,
