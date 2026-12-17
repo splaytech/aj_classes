@@ -16,17 +16,17 @@ vi.mock('@/services', () => ({
   recordPayment: vi.fn(),
 }));
 
-const FAMILY = { code: 'AJ-1001', studentNames: ['Aarav Demo', 'Riya Demo'] };
+const FAMILY = { code: 'AA-01', holders: ['Aarav Demo'] };
 
 const MATCHED: Payment = {
   id: 'p1',
   paidOn: '2026-12-10',
   amountCents: 66000,
   payerName: 'Pat Parent',
-  reference: 'AJ-1001 Term 1',
+  reference: 'AA-01 Term 1',
   invoiceRef: 'INV-12',
   note: '',
-  family: FAMILY,
+  paymentCode: FAMILY,
 };
 
 const LOOSE: Payment = {
@@ -37,7 +37,7 @@ const LOOSE: Payment = {
   reference: 'for the kids',
   invoiceRef: '',
   note: '',
-  family: null,
+  paymentCode: null,
 };
 
 function renderPage(payments: Payment[]) {
@@ -58,18 +58,18 @@ beforeEach(() => {
 });
 
 describe('Admin → Payments', () => {
-  it('lists matched payments with the family, and unmatched ones apart', async () => {
+  it('lists matched payments with the payment code, and unmatched ones apart', async () => {
     renderPage([MATCHED, LOOSE]);
 
-    expect(await screen.findByText('AJ-1001')).toBeVisible();
-    expect(screen.getByText(FAMILY.studentNames.join(CLOCK.listSeparator))).toBeVisible();
+    expect(await screen.findByText('AA-01')).toBeVisible();
+    expect(screen.getByText(FAMILY.holders.join(CLOCK.listSeparator))).toBeVisible();
     expect(screen.getByText(PAYMENTS_PAGE.list.total(1, '$660.00'))).toBeVisible();
     // The unmatched one is not in the table: it is under Unmatched with its amount.
     expect(screen.getByText(/\$50\.00/)).toBeVisible();
     expect(screen.getByRole('button', { name: PAYMENTS_PAGE.unmatched.assign })).toBeDisabled();
   });
 
-  it('finds payments by family code, name or description', async () => {
+  it('finds payments by payment code, name or description', async () => {
     const user = setupUser();
     renderPage([
       MATCHED,
@@ -77,15 +77,13 @@ describe('Admin → Payments', () => {
         ...MATCHED,
         id: 'p3',
         payerName: 'Other Person',
-        family: { code: 'AJ-1002', studentNames: ['Zed'] },
+        paymentCode: { code: 'AA-02', holders: ['Zed'] },
       },
     ]);
 
-    await user.type(await screen.findByLabelText(PAYMENTS_PAGE.list.searchLabel), 'aj-1002');
+    await user.type(await screen.findByLabelText(PAYMENTS_PAGE.list.searchLabel), 'aa-02');
 
-    expect(
-      screen.queryByText(FAMILY.studentNames.join(CLOCK.listSeparator)),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(FAMILY.holders.join(CLOCK.listSeparator))).not.toBeInTheDocument();
     expect(screen.getByText('Zed')).toBeVisible();
     expect(screen.getByText(PAYMENTS_PAGE.list.total(1, '$660.00'))).toBeVisible();
   });
@@ -101,27 +99,27 @@ describe('Admin → Payments', () => {
     expect(recordPayment).not.toHaveBeenCalled();
   });
 
-  it('records a payment in cents and says which family it matched', async () => {
-    vi.mocked(recordPayment).mockResolvedValue({ ok: true, data: { id: 'n1', code: 'AJ-1001' } });
+  it('records a payment in cents and says which code it matched', async () => {
+    vi.mocked(recordPayment).mockResolvedValue({ ok: true, data: { id: 'n1', code: 'AA-01' } });
     const user = setupUser();
     renderPage([]);
 
     await user.type(await screen.findByLabelText(PAYMENTS_PAGE.record.amountLabel), '330.50');
     await user.type(screen.getByLabelText(PAYMENTS_PAGE.record.payerLabel), ' Pat Parent ');
-    await user.type(screen.getByLabelText(PAYMENTS_PAGE.record.referenceLabel), 'AJ-1001 term 1');
+    await user.type(screen.getByLabelText(PAYMENTS_PAGE.record.referenceLabel), 'AA-01 term 1');
     await user.click(screen.getByRole('button', { name: PAYMENTS_PAGE.record.submit }));
 
-    expect(await screen.findByText(PAYMENTS_PAGE.record.matched('AJ-1001'))).toBeVisible();
+    expect(await screen.findByText(PAYMENTS_PAGE.record.matched('AA-01'))).toBeVisible();
     expect(recordPayment).toHaveBeenCalledWith(
       expect.objectContaining({
         amountCents: 33050,
         payerName: 'Pat Parent',
-        reference: 'AJ-1001 term 1',
+        reference: 'AA-01 term 1',
       }),
     );
   });
 
-  it('says so when no family code was found in the description', async () => {
+  it('says so when no payment code was found in the description', async () => {
     vi.mocked(recordPayment).mockResolvedValue({ ok: true, data: { id: 'n1', code: null } });
     const user = setupUser();
     renderPage([]);
@@ -139,13 +137,13 @@ describe('Admin → Payments', () => {
     const user = setupUser();
     renderPage([LOOSE]);
 
-    await user.type(await screen.findByLabelText(PAYMENTS_PAGE.unmatched.codeLabel), 'aj-9999');
+    await user.type(await screen.findByLabelText(PAYMENTS_PAGE.unmatched.codeLabel), 'aa-99');
     await user.click(screen.getByRole('button', { name: PAYMENTS_PAGE.unmatched.assign }));
     expect(await screen.findByText(PORTAL_ERRORS.familyNotFound)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: PAYMENTS_PAGE.unmatched.assign }));
-    expect(await screen.findByText(PAYMENTS_PAGE.unmatched.assigned('AJ-9999'))).toBeVisible();
-    expect(assignPayment).toHaveBeenLastCalledWith('p2', 'aj-9999');
+    expect(await screen.findByText(PAYMENTS_PAGE.unmatched.assigned('AA-99'))).toBeVisible();
+    expect(assignPayment).toHaveBeenLastCalledWith('p2', 'aa-99');
   });
 
   it('deletes a payment only after a confirmation', async () => {

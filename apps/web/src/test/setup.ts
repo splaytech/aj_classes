@@ -7,6 +7,8 @@ import { afterEach, beforeEach, vi } from 'vitest';
 // The "mock tests go live on Friday" bar depends on today's date, so no page test sees it unless
 // it asks (MockNoticeBar.test.tsx puts the real hook back).
 vi.mock('@/lib/use-launch-bar', () => ({ useLaunchBar: () => false }));
+// Likewise the payment code card loads from the database; only its own tests ask for it.
+vi.mock('@/lib/use-payment-codes', () => ({ usePaymentCodes: () => null }));
 
 // Unit tests never reach a real server. The site header checks for news on every render, and
 // the test environment reads the local Supabase URL from .env.local, so without this a test

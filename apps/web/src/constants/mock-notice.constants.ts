@@ -12,7 +12,7 @@ export const MOCK_NOTICE = {
     price: '$5 per mock test, free for AJ Classes students.',
     terms: '*T&Cs apply.',
     payIntro:
-      'Not an AJ Classes student? Pay by PayID with your family code, shown on your profile after you sign in, and we will email you the code for the test.',
+      'Not an AJ Classes student? Pay by PayID with your payment code, shown on your home page after you sign in, and we will email you the code for the test.',
     howToPay: 'How to pay',
   },
 } as const;

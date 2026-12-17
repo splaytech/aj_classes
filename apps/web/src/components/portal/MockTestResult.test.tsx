@@ -59,13 +59,7 @@ describe('MockTestResult', () => {
 
     expect(screen.getByText('1 of 2 marks (50%)')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
-    expect(
-      screen.queryByText(
-        new RegExp(
-          `^(${MOCK_RESULT.yourAnswer}|${MOCK_RESULT.correctAnswer}|${MOCK_RESULT.explanation}):`,
-        ),
-      ),
-    ).toBeNull();
+    expect(screen.queryByText(new RegExp('^(Your answer|Correct answer|Explanation):'))).toBeNull();
   });
 
   const CLOSED = '2020-01-01T09:00:00.000Z';

@@ -3,7 +3,7 @@
 
 import Box from '@mui/material/Box';
 
-import { MockTestsLinkCard } from '@/components/portal';
+import { MockTestsLinkCard, PaymentCodeCard } from '@/components/portal';
 import { PublicPostsList } from '@/components/posts/PublicPostsList';
 import { PORTAL_SEO, POSTS_PUBLIC_PAGE } from '@/constants';
 import { buildPortalMeta } from '@/lib/seo';
@@ -19,6 +19,9 @@ export default function UserHome() {
       <p>{POSTS_PUBLIC_PAGE.intro}</p>
       <Box sx={{ mb: 4 }}>
         <MockTestsLinkCard area="user" />
+      </Box>
+      <Box sx={{ mb: 4 }}>
+        <PaymentCodeCard />
       </Box>
       <PublicPostsList />
     </>

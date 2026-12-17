@@ -21,8 +21,6 @@ export const MOCK_EXAM_RESULT = {
   weighting: 'Weighting',
   notAttempted: 'Not attempted',
   barFor: (name: string) => `${name} score`,
-  answersHeading: 'Answers and explanations',
-  answersIntro: 'Open a component to see your answers, the correct answers and the explanations.',
   view: 'View result',
   viewFor: (title: string) => `View result for ${title}`,
   leaderboard: 'Leaderboard',

@@ -1,6 +1,6 @@
 title: How to pay | AJ Classes
 meta theme-color: #2563eb
-meta description: Pay AJ Classes fees by PayID or bank transfer, using your family code.
+meta description: Pay AJ Classes fees by PayID or bank transfer, using your payment code.
 meta og:type: website
 meta og:site_name: AJ Classes
 meta og:locale: en_AU
@@ -44,7 +44,7 @@ Sign in
 Register Interest
 Fees
 How to pay
-Pay by PayID from your banking app. Put your family code in the payment description so we can match your payment to the right students.
+Pay by PayID from your banking app. Put your payment code in the payment description so we can match your payment to the right person.
 Our PayID
 PayID type
 ABN
@@ -54,15 +54,15 @@ Your bank will show
 AJ Classes
 If the name is different, stop and contact us before you pay.
 Three steps
-Find your family code
-It looks like AJ-1001. You can see it on your home page after you sign in to the portal, and on your invoice. One code covers all your children.
+Find your payment code
+It looks like AA-01. Everyone has their own, so a student, a parent and a signed-up user each have a different one. Sign in to the portal and you will see yours on your home page and on your Account page.
 Pay to our PayID
 In your banking app choose Pay anyone, then PayID, and enter our ABN. The amount is on your invoice. Fees are plus GST.
-Put your code in the description
-Type your family code in the payment description, for example “AJ-1001 Term 1”. Without it we may not know who paid.
+Put the code in the description
+Type the payment code of the person you are paying for in the payment description, for example “AA-01 Term 1”. Without it we may not know who paid.
 After you pay
 We match payments to invoices by hand, so it can take a few days to show as paid.
-Can’t find your code, or something looks wrong?
+Can’t find your payment code, or something looks wrong?
 Email us
 See our fees
 [alt] AJ Classes logo

@@ -15,6 +15,7 @@ import {
   LoadError,
   MockTestsLinkCard,
   PageHeader,
+  PaymentCodeCard,
   PastClassChip,
   ProgressSummary,
   SectionCard,
@@ -65,6 +66,7 @@ export default function StudentHomePage() {
       />
       <Stack spacing={4}>
         <MockTestsLinkCard area="student" />
+        <PaymentCodeCard />
         <ProgressSummary progress={familyProgress(loaded.data)} />
 
         <SectionCard title={STUDENT_HOME.toDo.heading}>

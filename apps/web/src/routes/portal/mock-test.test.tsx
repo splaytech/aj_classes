@@ -224,7 +224,7 @@ describe('mock test page, in progress and submitted', () => {
     renderTest([{ ok: true, data: IN_PROGRESS }]);
 
     expect(await screen.findByRole('radiogroup', { name: 'First?' })).toBeVisible();
-    expect(screen.queryByText(MOCK_RESULT.correctAnswer)).not.toBeInTheDocument();
+    expect(screen.queryByText('Correct answer')).not.toBeInTheDocument();
     expect(screen.queryByText(MOCK_RESULT.heading)).not.toBeInTheDocument();
   });
 
@@ -232,9 +232,7 @@ describe('mock test page, in progress and submitted', () => {
     renderTest([{ ok: true, data: SUBMITTED }]);
 
     expect(await screen.findByText('1 of 2 marks (50%)')).toBeInTheDocument();
-    expect(
-      screen.queryByText(MOCK_RESULT.line(MOCK_RESULT.explanation, 'Because.')),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Explanation: Because.')).not.toBeInTheDocument();
     expect(screen.queryByText('First?')).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: MOCK_TAKE_PAGE.start })).not.toBeInTheDocument();

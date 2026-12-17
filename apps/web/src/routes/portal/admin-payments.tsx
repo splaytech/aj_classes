@@ -42,8 +42,8 @@ export async function clientLoader() {
 function matches(payment: Payment, needle: string): boolean {
   if (!needle) return true;
   const text = [
-    payment.family?.code,
-    ...(payment.family?.studentNames ?? []),
+    payment.paymentCode?.code,
+    ...(payment.paymentCode?.holders ?? []),
     payment.payerName,
     payment.reference,
     payment.invoiceRef,
@@ -67,9 +67,9 @@ export default function AdminPaymentsPage() {
   if (!loaded.ok) return <LoadError error={loaded.error} />;
 
   const texts = PAYMENTS_PAGE;
-  const unmatched = loaded.data.filter((payment) => payment.family === null);
+  const unmatched = loaded.data.filter((payment) => payment.paymentCode === null);
   const needle = search.trim().toLowerCase();
-  const matched = loaded.data.filter((payment) => payment.family && matches(payment, needle));
+  const matched = loaded.data.filter((payment) => payment.paymentCode && matches(payment, needle));
   const matchedTotal = matched.reduce((sum, payment) => sum + payment.amountCents, 0);
 
   function set(field: keyof typeof draft, value: string) {
@@ -282,9 +282,9 @@ export default function AdminPaymentsPage() {
                   <TableCell align="right">{formatCents(payment.amountCents)}</TableCell>
                   <TableCell>{payment.payerName}</TableCell>
                   <TableCell>
-                    <Typography sx={{ fontWeight: 700 }}>{payment.family?.code}</Typography>
+                    <Typography sx={{ fontWeight: 700 }}>{payment.paymentCode?.code}</Typography>
                     <Typography variant="body2" color="textSecondary">
-                      {payment.family?.studentNames.join(CLOCK.listSeparator)}
+                      {payment.paymentCode?.holders.join(CLOCK.listSeparator)}
                     </Typography>
                   </TableCell>
                   <TableCell sx={{ overflowWrap: 'anywhere' }}>{payment.reference}</TableCell>

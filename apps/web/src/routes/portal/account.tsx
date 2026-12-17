@@ -6,7 +6,13 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLoaderData, useRevalidator } from 'react-router';
 
-import { CodeInput, FormAlert, FormStatus, PasswordInput } from '@/components/portal';
+import {
+  CodeInput,
+  FormAlert,
+  FormStatus,
+  PasswordInput,
+  PaymentCodeCard,
+} from '@/components/portal';
 import formStyles from '@/components/portal/PortalForm.module.css';
 import { Button } from '@/components/ui';
 import {
@@ -67,6 +73,7 @@ export default function AccountPage() {
         <dt>{ACCOUNT_PAGE.role}</dt>
         <dd>{ROLE_LABELS[role]}</dd>
       </dl>
+      <PaymentCodeCard />
       {canChangePassword && <ChangePasswordSection />}
       {isStaffRole(role) && <TwoStepSection isAdmin={role === 'admin'} />}
     </div>
