@@ -15,7 +15,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Link } from 'react-router';
 
-import { MOCK_PAPER, MOCK_TAKE_PAGE, PORTAL_ERRORS } from '@/constants';
+import {
+  MOCK_PAPER,
+  MOCK_TAKE_PAGE,
+  MOCK_WRITTEN_ANSWER,
+  MOCK_WRITTEN_SAVE_MAX_WAIT_MS,
+  PORTAL_ERRORS,
+} from '@/constants';
 import { testPages, unansweredCount } from '@/lib/mock-tests';
 import { useAnswerAutosave } from '@/lib/use-answer-autosave';
 import { useCountdown } from '@/lib/use-countdown';
@@ -31,8 +37,20 @@ import { MockQuestionIndex } from './MockQuestionIndex';
 import { MockSubmitDialog } from './MockSubmitDialog';
 import { SIDE_BY_SIDE } from './passage-layout';
 
-// Only a chosen option is ever saved; a written answer does not exist in a mock test.
-const NOT_AN_OPTION: Result = { ok: false, error: 'invalidInput' };
+// A single test has no written questions, so it gives no way to save text.
+const CANNOT_SAVE: Result = { ok: false, error: 'invalidInput' };
+
+/** What the database holds for each question: an option, a written text, or nothing. */
+type Saved = Record<string, number | string | null>;
+
+function savedAnswers(questions: MockTestView['questions']): Saved {
+  return Object.fromEntries(
+    questions.map((question) => [
+      question.id,
+      question.kind === 'written' ? (question.answerText ?? null) : question.selectedOption,
+    ]),
+  );
+}
 
 type MockTestTakeFormProps = {
   test: MockTestView;
@@ -46,6 +64,13 @@ type MockTestTakeFormProps = {
   focusOnShow?: boolean;
   /** Where Exit goes; answers are already saved. */
   exitTo?: string;
+  /** A component of a mock test saves and submits through its own functions. */
+  onSave?: (testId: string, questionId: string, option: number) => Promise<Result>;
+  onSubmit?: (testId: string) => Promise<Result<unknown>>;
+  /** Saves a written answer. Only a component of a mock test has any. */
+  onSaveText?: (testId: string, questionId: string, text: string) => Promise<Result>;
+  /** A component may be handed in with nothing answered: it shows no answers afterwards. */
+  allowBlank?: boolean;
 };
 
 export function MockTestTakeForm({
@@ -55,15 +80,22 @@ export function MockTestTakeForm({
   onSubmitted,
   focusOnShow = false,
   exitTo,
+  onSave = saveMockAnswer,
+  onSubmit = submitMockTest,
+  onSaveText,
+  allowBlank = false,
 }: MockTestTakeFormProps) {
   const [answers, setAnswers] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(test.questions.map((question) => [question.id, question.selectedOption])),
   );
+  const [texts, setTexts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(test.questions.map(({ id, answerText }) => [id, answerText ?? ''])),
+  );
+  // Written answers whose last save failed, to send again before submitting.
+  const unsavedTexts = useRef(new Map<string, string>());
   // What the database holds: the counts use this, so a choice whose save failed stays on screen
   // (AC 28) but counts as unanswered, and the confirmation never says "all answered" over a blank.
-  const [saved, setSaved] = useState<Record<string, number | null>>(() =>
-    Object.fromEntries(test.questions.map((question) => [question.id, question.selectedOption])),
-  );
+  const [saved, setSaved] = useState<Saved>(() => savedAnswers(test.questions));
   const [confirming, setConfirming] = useState(false);
   const [needsAnswer, setNeedsAnswer] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
@@ -83,21 +115,34 @@ export function MockTestTakeForm({
     headings.current.get(focusRequest.id)?.focus({ preventScroll: !focusRequest.scroll });
   }, [focusRequest]);
 
+  const saveText = useCallback(
+    async (questionId: string, text: string): Promise<Result> => {
+      const result = onSaveText ? await onSaveText(test.id, questionId, text) : CANNOT_SAVE;
+      if (result.ok) {
+        unsavedTexts.current.delete(questionId);
+        setSaved((current) => ({ ...current, [questionId]: text.trim() ? text : null }));
+      } else unsavedTexts.current.set(questionId, text);
+      return result;
+    },
+    [test.id, onSaveText],
+  );
   const save = useCallback(
     async (questionId: string, change: AnswerChange): Promise<Result> => {
-      if (!('option' in change) || change.option === null) return NOT_AN_OPTION;
+      if ('text' in change) return saveText(questionId, change.text);
       const option = change.option;
-      const result = await saveMockAnswer(test.id, questionId, option);
+      if (option === null) return CANNOT_SAVE;
+      const result = await onSave(test.id, questionId, option);
       if (result.ok) setSaved((current) => ({ ...current, [questionId]: option }));
       return result;
     },
-    [test.id],
+    [test.id, onSave, saveText],
   );
-  const autosave = useAnswerAutosave(save);
+  const autosave = useAnswerAutosave(save, MOCK_WRITTEN_SAVE_MAX_WAIT_MS);
 
   const total = test.questions.length;
   const unanswered = unansweredCount(test.questions, saved);
   const anySaved = unanswered < total;
+  const canSubmit = allowBlank || anySaved;
   const pages = testPages(test.questions, passages);
   const page = pages[pageIndex] as (typeof pages)[number];
   const first = page.items[0] as (typeof page.items)[number];
@@ -107,18 +152,24 @@ export function MockTestTakeForm({
 
   // Runs once, when the time is up: the ref stops a second submit.
   useEffect(() => {
-    if (!timeUp || !anySaved || autoSubmitted.current) return;
+    if (!timeUp || !canSubmit || autoSubmitted.current) return;
     autoSubmitted.current = true;
     setConfirming(false);
     void submit();
     // Not on every `submit` change: only the time running out may trigger it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeUp, anySaved]);
+  }, [timeUp, canSubmit]);
 
   function chooseOption(questionId: string, option: number) {
     setNeedsAnswer(false);
     setAnswers((current) => ({ ...current, [questionId]: option }));
     autosave.saveOption(questionId, option);
+  }
+
+  function typeText(questionId: string, text: string) {
+    setNeedsAnswer(false);
+    setTexts((current) => ({ ...current, [questionId]: text }));
+    autosave.saveTextSoon(questionId, text);
   }
 
   const entries = test.questions.map(({ id }) => ({
@@ -145,16 +196,26 @@ export function MockTestTakeForm({
   }
 
   function askToSubmit() {
-    const anyChosen = Object.values(answers).some((option) => option != null);
+    const anyChosen = allowBlank || Object.values(answers).some((option) => option != null);
     setNeedsAnswer(!anyChosen);
     if (anyChosen) setConfirming(true);
+  }
+
+  function timeUpMessage(sendable: boolean, failed: boolean) {
+    if (!sendable) return MOCK_PAPER.timeUpNothing;
+    return failed ? MOCK_PAPER.timeUpFailed : MOCK_PAPER.timeUpSubmitting;
   }
 
   async function submit() {
     setConfirming(false);
     const done = await submitAction.run(async () => {
       await autosave.flushAll();
-      return submitMockTest(test.id);
+      for (const [questionId, text] of [...unsavedTexts.current]) {
+        const again = await saveText(questionId, text);
+        // Handing in would lose what was typed. With the time gone there is nothing to wait for.
+        if (!again.ok && !timeUp) return again;
+      }
+      return onSubmit(test.id);
     });
     if (done) onSubmitted();
   }
@@ -245,14 +306,16 @@ export function MockTestTakeForm({
             </Box>
             {timeUp && (
               <Alert severity="warning">
-                {anySaved ? MOCK_PAPER.timeUpSubmitting : MOCK_PAPER.timeUpNothing}
+                {timeUpMessage(canSubmit, submitAction.error !== '')}
               </Alert>
             )}
             {autosave.lastError && (
               <Alert severity="error">
-                {autosave.lastError === 'network'
-                  ? MOCK_TAKE_PAGE.saveFailed
-                  : PORTAL_ERRORS[autosave.lastError]}
+                {autosave.lastError !== 'network'
+                  ? PORTAL_ERRORS[autosave.lastError]
+                  : unsavedTexts.current.size > 0
+                    ? MOCK_WRITTEN_ANSWER.saveFailed
+                    : MOCK_TAKE_PAGE.saveFailed}
               </Alert>
             )}
             {needsAnswer && <Alert severity="error">{PORTAL_ERRORS.mockNoAnswers}</Alert>}
@@ -343,6 +406,9 @@ export function MockTestTakeForm({
                   marked={marks.has(question.id)}
                   onToggleMark={() => toggleMark(question.id)}
                   onOption={(option) => chooseOption(question.id, option)}
+                  text={texts[question.id] ?? ''}
+                  onText={(text) => typeText(question.id, text)}
+                  onTextBlur={() => void autosave.flushText(question.id)}
                 />
               ))}
               {last && (

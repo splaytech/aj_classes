@@ -12,12 +12,14 @@ export const WRITTEN_SAVE_DELAY_MS = 800;
 
 type SaveAnswer = (questionId: string, change: AnswerChange) => Promise<Result>;
 
-export function useAnswerAutosave(saveAnswer: SaveAnswer) {
+/** maxWaitMs: also save this often while typing never pauses. */
+export function useAnswerAutosave(saveAnswer: SaveAnswer, maxWaitMs = Infinity) {
   const [states, setStates] = useState<Record<string, SaveState>>({});
   const [lastError, setLastError] = useState<ErrorKey | null>(null);
   const queues = useRef(new Map<string, Promise<void>>());
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const waitingText = useRef(new Map<string, string>());
+  const waitingSince = useRef(new Map<string, number>());
 
   function run(questionId: string, change: AnswerChange): Promise<void> {
     setStates((current) => ({ ...current, [questionId]: 'saving' }));
@@ -38,6 +40,7 @@ export function useAnswerAutosave(saveAnswer: SaveAnswer) {
     const text = waitingText.current.get(questionId);
     if (text === undefined) return queues.current.get(questionId) ?? Promise.resolve();
     waitingText.current.delete(questionId);
+    waitingSince.current.delete(questionId);
     return run(questionId, { text });
   }
 
@@ -48,9 +51,12 @@ export function useAnswerAutosave(saveAnswer: SaveAnswer) {
   function saveTextSoon(questionId: string, text: string) {
     waitingText.current.set(questionId, text);
     clearTimeout(timers.current.get(questionId));
+    const since = waitingSince.current.get(questionId) ?? Date.now();
+    waitingSince.current.set(questionId, since);
+    const delay = Math.max(0, Math.min(WRITTEN_SAVE_DELAY_MS, since + maxWaitMs - Date.now()));
     timers.current.set(
       questionId,
-      setTimeout(() => void flushText(questionId), WRITTEN_SAVE_DELAY_MS),
+      setTimeout(() => void flushText(questionId), delay),
     );
   }
 

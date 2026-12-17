@@ -307,13 +307,17 @@ export const MOCK_PAPER = {
   textTile: 'reading texts',
   speaker: (name: string) => `${name}: `,
   textLabel: (title: string) => `Text: ${title}`,
-  textFor: (first: number, last: number) => `Questions ${first}–${last} are about this text.`,
+  textFor: (first: number, last: number) =>
+    first === last
+      ? `Question ${first} is about this text.`
+      : `Questions ${first}–${last} are about this text.`,
   questionRange: (first: number, last: number, total: number) =>
     `Questions ${first}–${last} of ${total}`,
   beforeHeading: 'Before you begin',
   timeLeft: (clock: string) => `Time left ${clock}`,
   timeUp: 'Time is up.',
   timeUpSubmitting: 'Time is up. Submitting your answers…',
+  timeUpFailed: 'Time is up and your answers are not submitted yet. Press Submit to try again.',
   timeUpNothing: 'Time is up and no answers were saved, so there is nothing to submit.',
   warnings: { 300: '5 minutes left.', 60: '1 minute left.' } as Record<number, string>,
   showGrid: 'All questions',

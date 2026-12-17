@@ -146,10 +146,9 @@ describe('decidePortalAccess (design §11.3)', () => {
     expect(decidePortalAccess(adminFull, 'admin', '/portal/admin')).toEqual({ kind: 'allow' });
   });
 
-  it('keeps tutors out of two-step setup, and sends finished admins home from the code step', () => {
+  it('lets tutors set up two-step (marking needs it), and sends finished admins home from the code step', () => {
     expect(decidePortalAccess(tutor, 'twoStepSetup', '/portal/account/two-step/setup')).toEqual({
-      kind: 'redirect',
-      to: '/portal/tutor',
+      kind: 'allow',
     });
     expect(decidePortalAccess(adminFull, 'twoStepVerify', '/portal/login/verify')).toEqual({
       kind: 'redirect',

@@ -12,6 +12,7 @@ import type { FormEvent } from 'react';
 import { MOCK_CODE_ENTRY } from '@/constants';
 import { usePortalAction } from '@/lib/use-portal-action';
 import { redeemMockCode } from '@/services';
+import type { Result } from '@/services';
 
 import { SectionCard } from './Panels';
 
@@ -19,9 +20,11 @@ type MockCodeFormProps = {
   testId: string;
   /** Called once the test is unlocked, so the page can reload and show Start. */
   onUnlocked: () => void;
+  /** A mock test with components redeems through its own function. */
+  redeem?: (testId: string, code: string) => Promise<Result>;
 };
 
-export function MockCodeForm({ testId, onUnlocked }: MockCodeFormProps) {
+export function MockCodeForm({ testId, onUnlocked, redeem = redeemMockCode }: MockCodeFormProps) {
   const [code, setCode] = useState('');
   const [emptyError, setEmptyError] = useState(false);
   const action = usePortalAction();
@@ -31,8 +34,7 @@ export function MockCodeForm({ testId, onUnlocked }: MockCodeFormProps) {
     const empty = code.trim() === '';
     setEmptyError(empty);
     if (empty) return;
-    if (await action.run(() => redeemMockCode(testId, code), MOCK_CODE_ENTRY.unlocked))
-      onUnlocked();
+    if (await action.run(() => redeem(testId, code), MOCK_CODE_ENTRY.unlocked)) onUnlocked();
   }
 
   return (

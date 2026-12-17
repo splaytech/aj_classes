@@ -36,14 +36,14 @@ describe('Privacy Policy content', () => {
     expect(collect?.text).toContain('(see Job applications)');
   });
 
-  it('says what a mock test keeps and that admins see the name and score (ruling S-2)', () => {
+  it('says what a mock test keeps and who sees it (ruling S-2, updated 16 Dec 2026)', () => {
     const portal = PRIVACY.sections.find((item) => item.heading === PORTAL_HEADING);
     expect(portal?.text).toContain(
-      'If you take a mock test, we keep your answers and score until your account is deleted, and AJ Classes admins can see your name and score.',
+      'we keep your answers, including anything you write, your scores and any teacher’s comments until your account is deleted. AJ Classes admins can see your name and scores.',
     );
-    expect(portal?.text).toContain(
-      'We compare your mock test score with the scores of others who took the same test, and show you only your own standing. No one is shown another person’s name or score.',
-    );
+    expect(portal?.text).toContain('your name is not shown on the marking screen');
+    expect(portal?.text).toContain('can see each final score, rank and percentile, without names');
+    expect(portal?.text).toContain('but not their answers. No one is shown another person’s name.');
   });
 
   it('says parents and guardians can sign up, and what a signed-up account gets (open sign-up AC-43)', () => {

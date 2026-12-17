@@ -195,8 +195,8 @@ reset role;
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_tests'
              and privilege_type = 'UPDATE'),
-  array['any_year','instructions','needs_code','pass_mark','stream','subject','time_limit_minutes','title','year_levels'],
-  'case 1 (AC 7): authenticated may update on mock_tests exactly the old columns plus pass_mark (needs_code 20261204100000, time limit 20261212100000)');
+  array['any_year','instructions','needs_code','pass_mark','stream','subject','time_limit_minutes','title','weight','year_levels'],
+  'case 1 (AC 7): authenticated may update on mock_tests exactly the old columns plus pass_mark (needs_code 20261204100000, time limit 20261212100000, weighting 20261216100000)');
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_tests'
              and privilege_type = 'INSERT'),
@@ -205,13 +205,13 @@ select is((select array_agg(column_name::text order by column_name) from informa
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_test_questions'
              and privilege_type = 'UPDATE'),
-  array['correct_option','explanation','figure_path','marks','options','passage_id','prompt'],
-  'case 1 (AC 7): authenticated may update on mock_test_questions exactly the old columns plus marks (and figure_path, 20261206100000)');
+  array['correct_option','explanation','figure_path','kind','marking_notes','marks','options','passage_id','prompt','word_limit'],
+  'case 1 (AC 7): authenticated may update on mock_test_questions exactly the old columns plus marks (and figure_path, 20261206100000; written questions, 20261218100000)');
 select is((select array_agg(column_name::text order by column_name) from information_schema.column_privileges
            where grantee = 'authenticated' and table_schema = 'public' and table_name = 'mock_test_questions'
              and privilege_type = 'INSERT'),
-  array['correct_option','explanation','figure_path','marks','options','passage_id','prompt','test_id'],
-  'case 1 (AC 7): authenticated may insert on mock_test_questions exactly the old columns plus marks (and figure_path, 20261206100000)');
+  array['correct_option','explanation','figure_path','kind','marking_notes','marks','options','passage_id','prompt','test_id','word_limit'],
+  'case 1 (AC 7): authenticated may insert on mock_test_questions exactly the old columns plus marks (and figure_path, 20261206100000; written questions, 20261218100000)');
 
 -- ===========================================================================
 -- Case 2: freeze (AC 3, 9)
