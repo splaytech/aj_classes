@@ -26,8 +26,8 @@ import {
   SectionCard,
 } from '@/components/portal';
 import {
+  ADMIN_PAYMENT_CODE,
   ADMIN_STUDENT_PAGE,
-  FAMILY_ADMIN,
   PARENT_INVITE_DIALOG,
   PORTAL_ERRORS,
   PORTAL_ROUTES,
@@ -48,7 +48,6 @@ import {
   recordConsent,
   resendInvite,
   setAccountActive,
-  setStudentFamily,
   unlinkParent,
 } from '@/services';
 import type { FamilyAccount, ParentInviteOutcome, StudentFamily } from '@/services';
@@ -88,7 +87,7 @@ export default function AdminStudentPage() {
         </Alert>
       )}
       <Stack spacing={4}>
-        <FamilyCodeSection student={student} onChanged={refresh} />
+        <PaymentCodeSection student={student} />
         <ConsentSection student={student} onChanged={refresh} />
         <StudentAccountSection student={student} onChanged={refresh} />
         <ParentsSection student={student} onChanged={refresh} />
@@ -107,77 +106,16 @@ function ActionAlerts({ action }: { action: PortalAction }) {
   );
 }
 
-/** The family code on payments. Brothers and sisters join one family by entering its code. */
-function FamilyCodeSection({ student, onChanged }: SectionProps) {
-  const texts = FAMILY_ADMIN;
-  const action = usePortalAction();
-  const [code, setCode] = useState('');
-  const [confirmingNew, setConfirmingNew] = useState(false);
-  const others = student.familyCode.studentNames.filter((name) => name !== student.fullName);
-
-  async function move(target: string) {
-    let newCode = '';
-    const moved = await action.run(async () => {
-      const result = await setStudentFamily(student.id, target);
-      if (result.ok) newCode = result.data;
-      return result;
-    });
-    setConfirmingNew(false);
-    if (moved) {
-      action.announce(texts.done(newCode));
-      setCode('');
-      onChanged();
-    }
-  }
+/** The code this student puts in a payment description. It is theirs alone and never changes. */
+function PaymentCodeSection({ student }: { student: StudentFamily }) {
+  const texts = ADMIN_PAYMENT_CODE;
 
   return (
     <SectionCard title={texts.heading}>
-      <Stack spacing={2}>
+      <Stack spacing={1}>
         <Typography color="textSecondary">{texts.intro}</Typography>
-        <Typography sx={{ fontWeight: 700 }}>
-          {texts.currentLine(student.familyCode.code)}
-        </Typography>
-        {others.length > 0 && (
-          <Typography color="textSecondary">{texts.sharedWith(others.join(', '))}</Typography>
-        )}
-        <ActionAlerts action={action} />
-        <Stack
-          component="form"
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={2}
-          onSubmit={(event: FormEvent) => {
-            event.preventDefault();
-            if (code.trim()) void move(code.trim());
-          }}
-        >
-          <TextField
-            size="small"
-            label={texts.codeLabel}
-            helperText={texts.codeHint}
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
-          <Box>
-            <Button type="submit" variant="contained" disabled={action.busy || !code.trim()}>
-              {action.busy ? texts.joining : texts.join}
-            </Button>
-          </Box>
-        </Stack>
-        <Box>
-          <Button disabled={action.busy} onClick={() => setConfirmingNew(true)}>
-            {texts.startNew}
-          </Button>
-        </Box>
+        <Typography sx={{ fontWeight: 700 }}>{texts.currentLine(student.paymentCode)}</Typography>
       </Stack>
-      <ConfirmDialog
-        open={confirmingNew}
-        title={texts.confirmNewTitle}
-        text={texts.confirmNewText(student.fullName)}
-        confirmLabel={texts.startNew}
-        busy={action.busy}
-        onConfirm={() => move('')}
-        onClose={() => setConfirmingNew(false)}
-      />
     </SectionCard>
   );
 }

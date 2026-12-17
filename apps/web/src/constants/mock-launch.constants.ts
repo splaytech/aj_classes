@@ -36,11 +36,11 @@ export const MOCK_CLOCK = {
 /** Under Mock tests in a signed-up user's or a parent's account. Students are not shown it. */
 export const MOCK_CODE_NOTE = {
   user: {
-    text: 'To take a mock test you need a code. Pay $5 using PayID to get your code. Put the email address you signed up with in the payment description, and we will email you the code.',
+    text: 'To take a mock test you need a code. Pay $5 using PayID to get your code. Put your payment code, shown on your home page, in the payment description, and we will email you the mock test code.',
     howToPay: 'How to pay',
   },
   parent: {
-    text: 'Please check your email from AJ Classes for your free code. For more codes, contact AJ Classes or pay using PayID.',
+    text: 'Please check your email from AJ Classes for your free mock test code. For more codes, contact AJ Classes or pay $5 using PayID with your payment code.',
     contact: 'Contact AJ Classes',
     howToPay: 'How to pay',
   },

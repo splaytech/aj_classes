@@ -1069,6 +1069,7 @@ export type Database = {
           conduct_accepted_at: string | null;
           created_at: string;
           email: string;
+          family_id: string | null;
           full_name: string;
           health_terms_accepted_at: string | null;
           id: string;
@@ -1100,6 +1101,7 @@ export type Database = {
           conduct_accepted_at?: string | null;
           created_at?: string;
           email: string;
+          family_id?: string | null;
           full_name?: string;
           health_terms_accepted_at?: string | null;
           id: string;
@@ -1130,6 +1132,7 @@ export type Database = {
           conduct_accepted_at?: string | null;
           created_at?: string;
           email?: string;
+          family_id?: string | null;
           full_name?: string;
           health_terms_accepted_at?: string | null;
           id?: string;
@@ -1153,7 +1156,15 @@ export type Database = {
           updated_at?: string;
           video_publicity_consent_at?: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'profiles_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       student_guardians: {
         Row: {
@@ -1358,7 +1369,6 @@ export type Database = {
         Returns: undefined;
       };
       admin_set_sign_up_open: { Args: { is_open: boolean }; Returns: undefined };
-      admin_set_student_family: { Args: { family_code: string; student: string }; Returns: string };
       admin_unlink_parent: {
         Args: { target_parent: string; target_student: string };
         Returns: undefined;
@@ -1431,6 +1441,14 @@ export type Database = {
       mock_exam_make_codes: { Args: { how_many: number; target: string }; Returns: number };
       mock_exam_move_component: { Args: { step: number; target: string }; Returns: undefined };
       mock_exam_open: { Args: { target: string }; Returns: Json };
+      mock_exam_public_notice: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          closes_at: string;
+          opens_at: string;
+          title: string;
+        }[];
+      };
       mock_exam_release: { Args: { target: string }; Returns: undefined };
       mock_exam_result: { Args: { target: string }; Returns: Json };
       mock_exam_split_weights: { Args: { target: string }; Returns: undefined };
@@ -1574,6 +1592,14 @@ export type Database = {
           full_name: string;
           role: Database['public']['Enums']['app_role'];
           year_level: number;
+        }[];
+      };
+      my_payment_codes: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          code: string;
+          holder: string;
+          is_own: boolean;
         }[];
       };
       my_sign_up: {

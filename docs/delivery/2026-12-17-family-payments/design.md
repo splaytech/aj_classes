@@ -40,3 +40,13 @@ Zoho invoices, part-payment tracking against an invoice balance.
 - [x] Family code: parent portal card, admin student page (roster column deferred)
 - [x] Admin payments page: record, unmatched, assign, delete, totals
 - [x] Full check, PR
+
+## Change, 17 Dec 2026 (Saurabh): one payment code per person
+The shared family code was replaced by a code for every person: each student, and each account that is
+not a student's (parent, signed-up user, tutor, admin). Codes run `AA-01` to `AA-99`, then `AB-01` and
+on to `ZZ-99` (66,924). Migration `20261223100000_payment_codes.sql`: new sequence and format, existing
+codes re-issued, one code per student (no more sharing between brothers and sisters), a code for
+every other account (a trigger gives new accounts one), the "move a student into another family"
+function removed, a description is matched only when it names exactly one code, and
+`my_payment_codes()` tells a signed-in person their own code and a parent their children's. The table is
+still called `families` (it only holds the code). A student's own account shows the student record's code.

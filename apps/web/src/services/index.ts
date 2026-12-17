@@ -44,10 +44,9 @@ export { createPost, deletePost, listPosts, updatePost } from './posts.service';
 export {
   assignPayment,
   deletePayment,
-  listMyFamilyCodes,
+  getMyPaymentCodes,
   listPayments,
   recordPayment,
-  setStudentFamily,
 } from './payments.service';
 export { hasPublishedPosts, listPublicPosts } from './public-posts.client';
 export { getMockNotice } from './public-mock-notice.client';
@@ -281,7 +280,8 @@ export type {
   StaffMember,
   StaffProfile,
   StudentFamily,
-  FamilyCode,
+  MyPaymentCodes,
+  PaymentCode,
   Payment,
   PaymentInput,
   RecordedPayment,

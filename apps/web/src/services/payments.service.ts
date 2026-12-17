@@ -1,14 +1,25 @@
-// Family codes and payments (docs/delivery/2026-12-17-family-payments). Reads go to the database
-// (RLS: admins read every payment, a parent reads only their own family's code); writes go
-// through admin functions that find the family from the code in the bank description.
+// Payment codes and payments (docs/delivery/2026-12-17-family-payments). Every person has their own
+// code (AA-01 to ZZ-99). Reads go to the database (RLS: admins read every payment and code; a person
+// reads their own code and a parent their children's); writes go through admin functions that find
+// the person from the one code in the bank description.
 
 import { toErrorKey } from './auth-errors';
-import { getFamilyClient } from './family-client';
 import { attempt, fail, succeed } from './result';
 import { getSupabase } from './supabase.client';
-import type { FamilyCode, Payment, PaymentInput, RecordedPayment, Result } from './types';
+import type {
+  MyPaymentCodes,
+  Payment,
+  PaymentCode,
+  PaymentInput,
+  RecordedPayment,
+  Result,
+} from './types';
 
-type FamilyRow = { code: string; students: { full_name: string }[] };
+type CodeRow = {
+  code: string;
+  students: { full_name: string }[];
+  accounts: { full_name: string; email: string }[];
+};
 
 type PaymentRow = {
   id: string;
@@ -18,18 +29,17 @@ type PaymentRow = {
   reference: string;
   invoice_ref: string;
   note: string;
-  family: FamilyRow | null;
+  family: CodeRow | null;
 };
 
 const MOST_RECENT = 1000;
 
-function toFamilyCode(row: FamilyRow): FamilyCode {
-  return {
-    code: row.code,
-    studentNames: row.students
-      .map((student) => student.full_name)
-      .sort((a, b) => a.localeCompare(b)),
-  };
+function toPaymentCode(row: CodeRow): PaymentCode {
+  const holders = [
+    ...row.students.map((student) => student.full_name),
+    ...row.accounts.map((account) => account.full_name || account.email),
+  ];
+  return { code: row.code, holders: holders.sort((a, b) => a.localeCompare(b)) };
 }
 
 export async function listPayments(): Promise<Result<Payment[]>> {
@@ -38,7 +48,7 @@ export async function listPayments(): Promise<Result<Payment[]>> {
     const { data, error } = await supabase
       .from('family_payments')
       .select(
-        'id, paid_on, amount_cents, payer_name, reference, invoice_ref, note, family:families(code, students(full_name))',
+        'id, paid_on, amount_cents, payer_name, reference, invoice_ref, note, family:families(code, students(full_name), accounts:profiles(full_name, email))',
       )
       .order('paid_on', { ascending: false })
       .order('created_at', { ascending: false })
@@ -54,7 +64,7 @@ export async function listPayments(): Promise<Result<Payment[]>> {
         reference: row.reference,
         invoiceRef: row.invoice_ref,
         note: row.note,
-        family: row.family && toFamilyCode(row.family),
+        paymentCode: row.family && toPaymentCode(row.family),
       })),
     );
   });
@@ -77,7 +87,7 @@ export async function recordPayment(input: PaymentInput): Promise<Result<Recorde
   });
 }
 
-/** Matches a payment to the family with this code. */
+/** Matches a payment to the person with this code. */
 export async function assignPayment(paymentId: string, code: string): Promise<Result> {
   return attempt(async () => {
     const supabase = await getSupabase();
@@ -97,28 +107,18 @@ export async function deletePayment(paymentId: string): Promise<Result> {
   });
 }
 
-/** Moves a student into the family with this code; a blank code gives them a new family. */
-export async function setStudentFamily(studentId: string, code: string): Promise<Result<string>> {
+/** The signed-in person's own code, and a parent's children's codes (the database decides). */
+export async function getMyPaymentCodes(): Promise<Result<MyPaymentCodes>> {
   return attempt(async () => {
     const supabase = await getSupabase();
-    const { data, error } = await supabase.rpc('admin_set_student_family', {
-      student: studentId,
-      family_code: code,
-    });
-    return error ? fail(toErrorKey(error)) : succeed(data as string);
-  });
-}
-
-/** The parent's own families: the code to put in the payment description. */
-export async function listMyFamilyCodes(): Promise<Result<FamilyCode[]>> {
-  return attempt(async () => {
-    const supabase = await getFamilyClient('parent');
-    if (!supabase) return fail('notAllowed');
-    const { data, error } = await supabase
-      .from('families')
-      .select('code, students(full_name)')
-      .order('code');
+    const { data, error } = await supabase.rpc('my_payment_codes');
     if (error) return fail(toErrorKey(error));
-    return succeed((data as unknown as FamilyRow[]).map(toFamilyCode));
+    const rows = data as { code: string; holder: string; is_own: boolean }[];
+    return succeed({
+      own: rows.find((row) => row.is_own)?.code ?? null,
+      children: rows
+        .filter((row) => !row.is_own)
+        .map((row) => ({ name: row.holder, code: row.code })),
+    });
   });
 }

@@ -1,6 +1,6 @@
-// Paying fees: the public page (/pay), the family code families see in the portal, and Admin →
-// Payments. The family code is how a bank line is matched to a family (docs/delivery/
-// 2026-12-17-family-payments). Error messages live in error.constants.ts.
+// Paying AJ Classes: the public page (/pay), the payment code every person sees in the portal, and
+// Admin → Payments. A payment code (AA-01 to ZZ-99) is how a bank line is matched to the person it
+// is for (docs/delivery/2026-12-17-family-payments). Error messages live in error.constants.ts.
 
 import { BUSINESS } from './business.constants';
 
@@ -10,12 +10,12 @@ export const PAYID_NAME = BUSINESS.name;
 export const PAY_PAGE = {
   seo: {
     title: 'How to pay | AJ Classes',
-    description: 'Pay AJ Classes fees by PayID or bank transfer, using your family code.',
+    description: 'Pay AJ Classes fees by PayID or bank transfer, using your payment code.',
   },
   eyebrow: 'Fees',
   heading: 'How to pay',
   intro:
-    'Pay by PayID from your banking app. Put your family code in the payment description so we can match your payment to the right students.',
+    'Pay by PayID from your banking app. Put your payment code in the payment description so we can match your payment to the right person.',
   details: {
     heading: 'Our PayID',
     typeLabel: 'PayID type',
@@ -27,16 +27,16 @@ export const PAY_PAGE = {
   stepsHeading: 'Three steps',
   steps: [
     {
-      title: 'Find your family code',
-      text: 'It looks like AJ-1001. You can see it on your home page after you sign in to the portal, and on your invoice. One code covers all your children.',
+      title: 'Find your payment code',
+      text: 'It looks like AA-01. Everyone has their own, so a student, a parent and a signed-up user each have a different one. Sign in to the portal and you will see yours on your home page and on your Account page.',
     },
     {
       title: 'Pay to our PayID',
       text: 'In your banking app choose Pay anyone, then PayID, and enter our ABN. The amount is on your invoice. Fees are plus GST.',
     },
     {
-      title: 'Put your code in the description',
-      text: 'Type your family code in the payment description, for example “AJ-1001 Term 1”. Without it we may not know who paid.',
+      title: 'Put the code in the description',
+      text: 'Type the payment code of the person you are paying for in the payment description, for example “AA-01 Term 1”. Without it we may not know who paid.',
     },
   ],
   after: {
@@ -44,7 +44,7 @@ export const PAY_PAGE = {
     text: 'We match payments to invoices by hand, so it can take a few days to show as paid.',
   },
   help: {
-    text: 'Can’t find your code, or something looks wrong?',
+    text: 'Can’t find your payment code, or something looks wrong?',
     link: 'Email us',
   },
   feesLink: 'See our fees',
@@ -55,33 +55,23 @@ export const PAY_PAGE = {
   },
 } as const;
 
-/** The family code as a parent sees it (portal home). */
-export const FAMILY_CODE_CARD = {
-  heading: 'Paying fees',
+/** A person's own payment code, and a parent's children's codes (home pages and Account). */
+export const PAYMENT_CODE_CARD = {
+  heading: 'Your payment code',
   intro:
-    'Put your family code in the description when you pay, so we can match your payment. One code covers all your children.',
-  codeLabel: 'Your family code',
-  codeLabelFor: (names: string) => `Family code for ${names}`,
+    'Put this code in the description when you pay, so we know who the payment is from. Everyone has their own code.',
+  own: 'Your code',
+  childrenIntro: 'For a child’s class fees, use their own code:',
+  childCode: (name: string) => `${name}’s code`,
   payId: (abn: string) => `Pay to PayID (ABN) ${abn}. Your bank will show ${PAYID_NAME}.`,
   more: 'How to pay',
 } as const;
 
-export const FAMILY_ADMIN = {
-  heading: 'Family code',
-  intro:
-    'The code families put in their payment description. Brothers and sisters share one code: enter their sibling’s code to join that family.',
-  currentLine: (code: string) => `Family code: ${code}`,
-  codeLabel: 'Join the family with this code',
-  codeHint: 'For example AJ-1001',
-  join: 'Move to this family',
-  joining: 'Moving…',
-  startNew: 'Give a new family code',
-  confirmNewTitle: 'Give a new family code?',
-  confirmNewText: (name: string) =>
-    `${name} will leave their current family and get a code of their own. Payments already recorded stay with the old code.`,
-  done: (code: string) => `Family code is now ${code}.`,
-  sharedWith: (names: string) => `Shared with ${names}.`,
-  columnHeading: 'Family',
+/** The student's code on their admin page. A person's code never changes. */
+export const ADMIN_PAYMENT_CODE = {
+  heading: 'Payment code',
+  intro: 'The code this student puts in the description when they pay. Each person has their own.',
+  currentLine: (code: string) => `Payment code: ${code}`,
 } as const;
 
 export const PAYMENT_LIMITS = {
@@ -95,7 +85,7 @@ export const PAYMENT_LIMITS = {
 export const PAYMENTS_PAGE = {
   heading: 'Payments',
   intro:
-    'Record each payment from the bank statement. The family code in the description matches it to a family; a payment without a valid code goes to Unmatched. Parents never see this page.',
+    'Record each payment from the bank statement. The payment code in the description matches it to a person; a payment without one valid code goes to Unmatched. Parents never see this page.',
   record: {
     heading: 'Record a payment',
     dateLabel: 'Date paid',
@@ -104,13 +94,14 @@ export const PAYMENTS_PAGE = {
     payerLabel: 'Paid by',
     payerHint: 'The name on the bank line.',
     referenceLabel: 'Description on the bank line',
-    referenceHint: 'Paste it as it is. We look for the family code in it.',
+    referenceHint: 'Paste it as it is. We look for the payment code in it.',
     invoiceLabel: 'Invoice number (optional)',
     noteLabel: 'Note (optional)',
     submit: 'Record payment',
     submitting: 'Recording…',
     matched: (code: string) => `Recorded, matched to ${code}.`,
-    unmatched: 'Recorded, but no family code was found in the description. It is under Unmatched.',
+    unmatched:
+      'Recorded, but not exactly one payment code was found in the description. It is under Unmatched.',
   },
   validation: {
     date: 'Enter the date it was paid.',
@@ -121,15 +112,15 @@ export const PAYMENTS_PAGE = {
   },
   unmatched: {
     heading: 'Unmatched',
-    empty: 'Nothing unmatched. Every payment has a family.',
-    codeLabel: 'Family code',
+    empty: 'Nothing unmatched. Every payment has a person.',
+    codeLabel: 'Payment code',
     assign: 'Match',
     assigning: 'Matching…',
     assigned: (code: string) => `Matched to ${code}.`,
   },
   list: {
     heading: 'Matched payments',
-    searchLabel: 'Search by family code, name or description',
+    searchLabel: 'Search by payment code, name or description',
     empty: 'No payments yet.',
     noMatches: 'No payments match.',
     total: (count: number, amount: string) =>
@@ -138,7 +129,7 @@ export const PAYMENTS_PAGE = {
       date: 'Date',
       amount: 'Amount',
       paidBy: 'Paid by',
-      family: 'Family',
+      family: 'Code and holder',
       description: 'Description',
       invoice: 'Invoice',
       actions: 'Actions',
