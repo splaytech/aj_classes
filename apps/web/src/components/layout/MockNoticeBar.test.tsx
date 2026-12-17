@@ -45,7 +45,7 @@ describe('MockNoticeBar', () => {
     );
     expect(screen.getByRole('link', { name: MOCK_NOTICE.fee.howToPay })).toHaveAttribute(
       'href',
-      MOCK_NOTICE.howToPayPath,
+      ROUTES.pay,
     );
   });
 

@@ -34,8 +34,7 @@ export function MockNoticeBar() {
           )}
           <p className={styles.fee}>
             {MOCK_NOTICE.fee.price} <a href={ROUTES.terms}>{MOCK_NOTICE.fee.terms}</a>{' '}
-            {MOCK_NOTICE.fee.payIntro}{' '}
-            <a href={MOCK_NOTICE.howToPayPath}>{MOCK_NOTICE.fee.howToPay}</a>
+            {MOCK_NOTICE.fee.payIntro} <a href={ROUTES.pay}>{MOCK_NOTICE.fee.howToPay}</a>
           </p>
         </div>
       </section>
