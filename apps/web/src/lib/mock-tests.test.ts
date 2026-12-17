@@ -276,8 +276,10 @@ function textsOf(value: unknown): string[] {
 
 describe('mock test wording', () => {
   // MOCK_NOTICE, the public bar, states the $5 fee on purpose (owner's decision, 2026-12-17): AC 9
-  // is about the text people read inside the portal's mock tests.
-  const OUTSIDE_PORTAL = ['MOCK_TAKER_AREAS', 'MOCK_NOTICE'];
+  // is about the text people read inside the portal's mock tests. MOCK_CODE_NOTE is the one
+  // exception inside the portal: the owner wants signed-up users and parents told how to pay by
+  // PayID for a code (2026-12-17).
+  const OUTSIDE_PORTAL = ['MOCK_TAKER_AREAS', 'MOCK_NOTICE', 'MOCK_CODE_NOTE'];
   const mockConstants = Object.entries(constants)
     .filter(([name]) => name.startsWith('MOCK_') && !OUTSIDE_PORTAL.includes(name))
     .map(([, value]) => value);

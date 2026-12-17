@@ -118,3 +118,39 @@
   outline: 2px solid var(--color-focus-inverse);
   outline-offset: 2px;
 }
+
+/* The clock: gold digits in dark tiles, so the time left reads at a glance. */
+.clock {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.clockLabel {
+  margin-right: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-inverse);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-inverse);
+  line-height: 1.1;
+}
+
+.unit b {
+  color: var(--color-secondary);
+  font-size: var(--font-size-h3);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit small {
+  font-size: var(--font-size-xs);
+}

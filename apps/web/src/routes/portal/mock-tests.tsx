@@ -18,6 +18,7 @@ import { Link as RouterLink, useLoaderData, useLocation } from 'react-router';
 import {
   LoadError,
   MockClosedChip,
+  MockCodeNote,
   MockExamCard,
   MockLockedChip,
   MockPassChip,
@@ -82,6 +83,7 @@ export default function MockTestsPage() {
         headingRef={headingRef}
       />
       <Stack spacing={2}>
+        <MockCodeNote area={area} />
         {/* Nothing to see at all: the plain empty text and no filters (AC 22a). */}
         {total === 0 && <Typography color="textSecondary">{MOCK_TESTS_LIST.empty}</Typography>}
         {total > 0 && <MockTestFilters value={filters} onChange={setFilters} />}

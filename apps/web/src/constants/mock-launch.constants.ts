@@ -1,0 +1,39 @@
+// The announcement before mock tests go live, and what signed-in people are told about codes.
+// The bar shows from `announceFrom` until `opensAt` (Melbourne time, AEDT in December). The
+// public site's saved screenshots are taken at a frozen date before `announceFrom`, so the bar
+// is not in them. When the first mock test is released, the live bar (mock-notice.constants.ts)
+// takes over; change the two dates here for a later launch.
+
+export const MOCK_LAUNCH = {
+  announceFrom: '2026-12-17T00:00:00+11:00',
+  opensAt: '2026-12-18T15:00:00+11:00',
+  regionLabel: 'Mock tests going live',
+  // A non-breaking space keeps "3 pm" together on a phone.
+  heading: 'Mock tests go live on Friday from 3\u00a0pm',
+  detail: 'Register your interest and create your account now, so you are ready on the day.',
+  registerInterest: 'Register interest',
+  createAccount: 'Create account',
+} as const;
+
+/** The clock on the bar: what it counts to, and the unit names under the digits. */
+export const MOCK_CLOCK = {
+  opensIn: 'Opens in',
+  closesIn: 'Closes in',
+  days: 'days',
+  hours: 'hrs',
+  minutes: 'min',
+  seconds: 'sec',
+} as const;
+
+/** Under Mock tests in a signed-up user's or a parent's account. Students are not shown it. */
+export const MOCK_CODE_NOTE = {
+  user: {
+    text: 'To take a mock test you need a code. Pay using PayID to get your code. Put the email address you signed up with in the payment description, and we will email you the code.',
+    howToPay: 'How to pay',
+  },
+  parent: {
+    text: 'Please check your email from AJ Classes for your free code. For more codes, contact AJ Classes or pay using PayID.',
+    contact: 'Contact AJ Classes',
+    howToPay: 'How to pay',
+  },
+} as const;
