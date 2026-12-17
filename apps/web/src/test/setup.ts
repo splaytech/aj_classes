@@ -4,6 +4,10 @@ import '@testing-library/jest-dom/vitest'; // adds matchers such as `toBeInTheDo
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
+// The "mock tests go live on Friday" bar depends on today's date, so no page test sees it unless
+// it asks (MockNoticeBar.test.tsx puts the real hook back).
+vi.mock('@/lib/use-launch-bar', () => ({ useLaunchBar: () => false }));
+
 // Unit tests never reach a real server. The site header checks for news on every render, and
 // the test environment reads the local Supabase URL from .env.local, so without this a test
 // would quietly call the local database. A test that needs fetch stubs its own.

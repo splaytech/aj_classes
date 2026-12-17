@@ -45,6 +45,7 @@ export {
   MockTakeStatusChip,
   MockTestStatusChip,
 } from './MockTestStatusChips';
+export { MockCodeNote } from './MockCodeNote';
 export { MockTestResult } from './MockTestResult';
 export { MockTestsErrorBoundary } from './MockTestsErrorBoundary';
 export { MockTestsLinkCard } from './MockTestsLinkCard';

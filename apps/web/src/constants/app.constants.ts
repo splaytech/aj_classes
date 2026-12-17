@@ -48,6 +48,7 @@ export const APP_CONFIG = {
     publishableKey: env.VITE_SUPABASE_PUBLISHABLE_KEY || '',
     leadsFunctionPath: '/functions/v1/leads',
     postsRestPath: '/rest/v1/posts', // public news reads, plain fetch (ADR-0001)
+    mockNoticeRpcPath: '/rest/v1/rpc/mock_exam_public_notice', // the public "mock test is live" bar
     publicReadTimeoutMs: 5000, // a slow database hides the News link rather than holding it
   },
 
