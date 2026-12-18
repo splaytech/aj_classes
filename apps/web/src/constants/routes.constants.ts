@@ -20,6 +20,7 @@ export const ROUTES = {
   posts: '/posts', // admin daily posts, public (posts.md)
   deleteAccount: '/delete-account', // how to ask for account deletion (Google Play needs a web page)
   careers: '/careers', // "We're hiring" page (we-are-hiring 01)
+  makeUpClasses: '/make-up-classes', // make-up class policy; linked from /fees and /policies
 } as const;
 
 // Portal (R2a staff, R3b students and parents). Everything private lives under /portal, so each

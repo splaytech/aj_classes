@@ -113,6 +113,9 @@ export const VIDEOS = {
   },
   heading: 'Hear from our families',
   intro: 'Parents tell their own story, in their own words.',
+  /** Under every block of parent testimonials, as the business worded it (18 Dec 2026). */
+  privacyNote:
+    "To protect our students' privacy and safety, we use avatars instead of photographs. Testimonials are shared with parent or guardian permission.",
   /** On the home page: videos whose thumbnail shows the parent's words. */
   homeIds: ['Zs4bYv3HzGg', 'GeBoEbkfp7g', 'EdLeYfBIeTc', 'QwjA7KEnPfg'],
   footerLabel: 'Videos',

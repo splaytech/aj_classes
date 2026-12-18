@@ -7,6 +7,35 @@ import { ROUTES } from './routes.constants';
 /** Said on the public policies page only, which the consent boxes link to. */
 export const CONSENT_OPT_OUT = `You can opt out of sharing results, videos, news and offers, or class recordings, each separately, at any time by e-mailing ${BUSINESS.email}.`;
 
+/** The make-up class policy, in the business's own words (18 Dec 2026): do not reword. */
+export const MAKE_UP_POLICY = {
+  label: 'Make-up class policy',
+  heading: 'AJ Classes make-up class policy',
+  greeting: 'Dear parents and guardians,',
+  intro: [
+    'We understand that illness, family commitments and school events can sometimes keep a child from class. We would be grateful if you could kindly take note of the following.',
+    'Please note that we do not offer make-up classes. We are truly sorry for any inconvenience and are grateful for your understanding.',
+  ],
+  sections: [
+    {
+      heading: 'If your child misses a class',
+      points: [
+        'We will gladly send you all the relevant worksheets from that lesson.',
+        'We humbly request that you take responsibility for helping your child complete them and catch up on the missed learning.',
+      ],
+    },
+    {
+      heading: 'How you can help',
+      points: [
+        'Please encourage your child to complete the worksheets before the next class.',
+        'If anything in the worksheets is unclear, please feel welcome to ask us.',
+      ],
+    },
+  ],
+  closing:
+    'We sincerely appreciate your understanding and support. Working together, we can help your child continue to learn with confidence.',
+} as const;
+
 export const POLICIES_PAGE = {
   heading: 'Our policies',
   intro:
@@ -21,6 +50,11 @@ export const POLICIES_PAGE = {
       label: 'Privacy Policy',
       href: ROUTES.privacy,
       text: 'What we collect, how we use it, who we share it with, and your choices.',
+    },
+    {
+      label: MAKE_UP_POLICY.label,
+      href: ROUTES.makeUpClasses,
+      text: 'What happens if your child misses a class.',
     },
   ],
   // The detail the shortened consent box points to.

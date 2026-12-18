@@ -12,6 +12,7 @@ export function Videos() {
     <Section id="videos" heading={VIDEOS.heading}>
       <p className={styles.intro}>{VIDEOS.intro}</p>
       <VideoGrid videos={featured} />
+      <p className={styles.note}>{VIDEOS.privacyNote}</p>
       <div className={styles.actions}>
         <ButtonLink href={ROUTES.videos}>{VIDEOS.seeAll}</ButtonLink>
         <a href={VIDEOS.channelUrl} target="_blank" rel="noopener noreferrer">

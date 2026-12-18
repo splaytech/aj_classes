@@ -28,6 +28,7 @@ export const INDEXED_PAGES = [
   '/delete-account',
   '/careers',
   '/fees',
+  '/make-up-classes',
   '/videos',
   '/posts',
 ];
