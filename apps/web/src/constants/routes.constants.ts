@@ -48,6 +48,7 @@ export const PORTAL_ROUTES = {
   adminActivity: '/portal/admin/activity',
   adminEnquiries: '/portal/admin/enquiries', // website enquiries and Zoho CRM status
   adminPosts: '/portal/admin/posts', // compose and manage the public daily posts
+  adminFamilies: '/portal/admin/families', // every family's parents, children and emails
   adminEmails: '/portal/admin/emails', // "work returned" emails that failed or are waiting
   adminPayments: '/portal/admin/payments', // payments from the bank, matched to family codes
   student: '/portal/student',

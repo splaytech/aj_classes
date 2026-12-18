@@ -290,3 +290,5 @@ export type {
   SubmitResult,
   TwoStepEnrolment,
 } from './types';
+export { listFamilies } from './family-list.service';
+export type { FamilyChild, FamilyContact, FamilyList, Household } from './types';
