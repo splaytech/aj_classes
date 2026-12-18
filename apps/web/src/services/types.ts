@@ -1032,3 +1032,23 @@ export type MockMarkInput = {
   comment: string;
   seenMarkedAt: string | null;
 };
+
+/** A person on Admin → Families who can be emailed. */
+export type FamilyContact = { id: string; name: string; email: string };
+
+export type FamilyChild = {
+  id: string;
+  name: string;
+  yearLevel: number | null;
+  /** The child's own account's email, when they have one. */
+  email: string | null;
+};
+
+export type Household = { parents: FamilyContact[]; children: FamilyChild[] };
+
+export type FamilyList = {
+  families: Household[];
+  parentsWithoutChildren: FamilyContact[];
+  studentsWithoutParents: FamilyChild[];
+  otherUsers: FamilyContact[];
+};

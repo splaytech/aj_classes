@@ -1330,6 +1330,7 @@ export type Database = {
           terms_accepted_at: string;
         }[];
       };
+      admin_list_families: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_users: {
         Args: Record<PropertyKey, never>;
         Returns: {
