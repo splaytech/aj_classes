@@ -924,7 +924,6 @@ export type MockResultComponent = {
 export type MockExamStanding = {
   finalScore: number;
   rank: number;
-  takers: number;
   /** Null until 10 people have taken it. */
   percentile: number | null;
   showComponentScores: boolean;
