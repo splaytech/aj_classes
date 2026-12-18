@@ -30,7 +30,7 @@ export function MockStanding({ standing, scoreHeading }: MockStandingProps) {
           },
           {
             label: MOCK_EXAM_RESULT.rank,
-            value: MOCK_EXAM_RESULT.rankValue(standing.rank, standing.takers),
+            value: String(standing.rank),
           },
           {
             label: MOCK_EXAM_RESULT.percentile,

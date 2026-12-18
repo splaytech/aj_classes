@@ -11,7 +11,6 @@ import MockLeaderboardPage from './mock-leaderboard';
 const STANDING: MockExamStanding = {
   finalScore: 81.6,
   rank: 12,
-  takers: 100,
   percentile: 88,
   showComponentScores: false,
   components: [
@@ -47,7 +46,9 @@ describe('the result of a mock test with components', () => {
     renderResult(RESULT);
 
     expect(await screen.findByText('81.6%')).toBeInTheDocument();
-    expect(screen.getByText('12 of 100')).toBeInTheDocument();
+    expect(screen.getByText('12')).toBeInTheDocument();
+    // The rank stands alone: nobody is told how many people sat the test.
+    expect(screen.queryByText(/\bof\b/)).not.toBeInTheDocument();
     expect(screen.getByText('88')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });

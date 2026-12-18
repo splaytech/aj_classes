@@ -169,8 +169,9 @@ select results_eq(
 
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000c1');
 create temp table mine as select public.mock_exam_result(pg_temp.e1()) as r;
-select is((select row(r->>'final_score', r->>'rank', r->>'takers', r->>'percentile')::text from mine),
-  '(75.0,4,16,66)', 'The taker''s own final score, rank and percentile');
+select is((select row(r->>'final_score', r->>'rank', r->>'percentile')::text from mine),
+  '(75.0,4,66)', 'The taker''s own final score, rank and percentile');
+select ok(not (select r ? 'takers' from mine), 'A result does not say how many people took the test');
 select ok(not ((select r->'components'->0 from mine) ?| array['score', 'weight']),
   'Component scores are off by default');
 select ok(not (select r::text ~ 'questions|passages|correct_option|explanation|selected_option|marks_earned' from mine),
@@ -204,6 +205,24 @@ select is((select array_agg((r->>'position')::int order by (r->>'position')::int
            from jsonb_array_elements(public.mock_exam_leaderboard(pg_temp.e1())->'rows') r),
   array[1,2,3,4,5,6,7,8,9,10,14,15,16], 'Top 10 and two either side of the caller');
 
+-- The board ends at the caller: nothing below them, and no count of takers
+select tests.authenticate_as('00000000-0000-0000-0000-0000000000c1'); -- fourth place
+select is((select array_agg((r->>'position')::int order by (r->>'position')::int)
+           from jsonb_array_elements(public.mock_exam_leaderboard(pg_temp.e1())->'rows') r),
+  array[1,2,3,4], 'Fourth place sees places 1 to 4 and nothing below');
+select ok(not (public.mock_exam_leaderboard(pg_temp.e1()) ? 'takers'), 'The board does not say how many people sat the test');
+reset role;
+select tests.authenticate_as('00000000-0000-0000-0000-000000000105'); -- near the middle
+select is((select (r->>'position')::int from jsonb_array_elements(public.mock_exam_leaderboard(pg_temp.e1())->'rows') r
+           where (r->>'highlighted')::boolean),
+          (select max((r->>'position')::int) from jsonb_array_elements(public.mock_exam_leaderboard(pg_temp.e1())->'rows') r),
+  'Whoever is viewing is the last row shown');
+reset role;
+select tests.authenticate_as('00000000-0000-0000-0000-0000000000d1'); -- a parent, for their child
+select is((select max((r->>'position')::int) from jsonb_array_elements(public.mock_exam_leaderboard(pg_temp.e1(), pg_temp.kid())->'rows') r),
+          (select (r->>'position')::int from jsonb_array_elements(public.mock_exam_leaderboard(pg_temp.e1(), pg_temp.kid())->'rows') r
+           where (r->>'highlighted')::boolean),
+  'A parent''s view of their child ends at the child too');
 reset role;
 select tests.create_sign_up('00000000-0000-0000-0000-0000000000f9', 'late@test.local');
 select tests.authenticate_as('00000000-0000-0000-0000-0000000000f9');
@@ -259,9 +278,9 @@ values ('00000000-0000-0000-0000-00000000a003', '00000000-0000-0000-0000-0000000
 set local session_replication_role = origin;
 
 select tests.authenticate_as(pg_temp.taker(1));
-select is((select row(r->>'final_score', r->>'rank', r->>'takers', r->>'percentile')::text
+select is((select row(r->>'final_score', r->>'rank', r->>'percentile')::text
            from (select public.mock_exam_result('00000000-0000-0000-0000-00000000e002') as r) x),
-  '(100.0,1,1,)', 'A timed-out attempt counts, and under ten takers there is no percentile');
+  '(100.0,1,)', 'A timed-out attempt counts, and under ten takers there is no percentile');
 
 select * from finish();
 rollback;

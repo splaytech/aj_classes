@@ -10,7 +10,6 @@ export const MOCK_EXAM_RESULT = {
   due: (when: string) => `Results are due ${when}`,
   finalScore: 'Final score',
   rank: 'Rank',
-  rankValue: (rank: number, takers: number) => `${rank} of ${takers}`,
   percentile: 'Percentile',
   percentileHint: 'Shown once 10 people have taken it.',
   percent: (value: number) => `${value.toFixed(1)}%`,
