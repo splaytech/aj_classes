@@ -140,7 +140,7 @@ export const STUDENT_HOME = {
   intro: 'Your assignments and classes at AJ Classes.',
   timetableLink: 'My timetable',
   toDo: {
-    heading: 'To do',
+    heading: 'Do next',
     empty: 'Nothing to do right now. Nice work!',
     start: 'Start',
     continue: 'Continue',

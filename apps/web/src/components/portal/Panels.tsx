@@ -54,11 +54,22 @@ type SectionCardProps = {
   children: ReactNode;
   /** Lets a caller move focus to the heading after an action that removes the button used. */
   headingRef?: Ref<HTMLHeadingElement>;
+  /** A gold border, for the one card on a home page that needs doing first. */
+  highlight?: boolean;
 };
 
-export function SectionCard({ title, action, children, headingRef }: SectionCardProps) {
+export function SectionCard({
+  title,
+  action,
+  children,
+  headingRef,
+  highlight = false,
+}: SectionCardProps) {
   return (
-    <Card variant="outlined">
+    <Card
+      variant="outlined"
+      sx={highlight ? { borderColor: 'var(--color-secondary)', borderWidth: 2 } : undefined}
+    >
       <CardContent>
         <Stack
           direction="row"

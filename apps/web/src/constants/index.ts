@@ -8,6 +8,7 @@ export * from './careers.constants';
 export * from './content.constants';
 export * from './environment.constants';
 export * from './error.constants';
+export * from './dashboard.constants';
 export * from './family.constants';
 export * from './family-list.constants';
 export * from './fees.constants';

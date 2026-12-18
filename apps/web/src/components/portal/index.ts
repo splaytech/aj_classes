@@ -50,6 +50,8 @@ export { PaymentCodeCard } from './PaymentCodeCard';
 export { MockTestResult } from './MockTestResult';
 export { MockTestsErrorBoundary } from './MockTestsErrorBoundary';
 export { MockTestsLinkCard } from './MockTestsLinkCard';
+export { DashboardGrid, QuickTile, TileGrid } from './Dashboard';
+export { ContactTile, PayTile } from './QuickTiles';
 export { MockTestTakeForm } from './MockTestTakeForm';
 export { MockTour } from './MockTour';
 export { PageHeader } from './PageHeader';
