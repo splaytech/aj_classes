@@ -84,7 +84,7 @@ $$;
 create temp table ax_pinned_functions as
 select unnest(array[
   'accept_care_terms(boolean,boolean)', 'accept_policy_update()',
-  'admin_email_problems(integer)', 'admin_list_activity(integer)', 'admin_list_deletion_requests()',
+  'admin_email_problems(integer)', 'admin_list_activity(integer)', 'admin_list_deletion_requests()', 'admin_list_families()',
   'admin_list_staff(uuid)',
   'admin_list_users()', 'admin_promote_user(uuid,uuid)', 'admin_record_consent(uuid)',
   'admin_set_active(uuid,boolean)', 'admin_set_role(uuid,app_role)', 'admin_set_sign_up_open(boolean)',
@@ -191,6 +191,7 @@ begin
     'select public.admin_email_problems(10)::text',
     'select * from public.admin_list_activity(10)',
     'select * from public.admin_list_deletion_requests()',
+    'select public.admin_list_families()',
     'select * from public.admin_list_staff(null)',
     'select * from public.admin_list_users()',
     format('select public.admin_promote_user(%L, %L)::text', p_user, ids.student),

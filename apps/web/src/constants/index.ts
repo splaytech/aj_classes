@@ -9,6 +9,7 @@ export * from './content.constants';
 export * from './environment.constants';
 export * from './error.constants';
 export * from './family.constants';
+export * from './family-list.constants';
 export * from './fees.constants';
 export * from './payments.constants';
 export * from './mock-exams.constants';

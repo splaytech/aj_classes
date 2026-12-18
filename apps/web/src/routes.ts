@@ -70,6 +70,7 @@ export default [
           route(PORTAL_ROUTES.adminActivity, 'routes/portal/admin-activity.tsx'),
           route(PORTAL_ROUTES.adminEnquiries, 'routes/portal/admin-enquiries.tsx'),
           route(PORTAL_ROUTES.adminPosts, 'routes/portal/admin-posts.tsx'),
+          route(PORTAL_ROUTES.adminFamilies, 'routes/portal/admin-families.tsx'),
           route(PORTAL_ROUTES.adminEmails, 'routes/portal/admin-emails.tsx'),
           route(PORTAL_ROUTES.adminPayments, 'routes/portal/admin-payments.tsx'),
           route(PORTAL_ROUTES.adminStudents, 'routes/portal/admin-students.tsx'),
