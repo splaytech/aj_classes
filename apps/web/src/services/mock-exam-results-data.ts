@@ -20,7 +20,6 @@ export type MockExamResultJson = {
       published: true;
       final_score: number;
       rank: number;
-      takers: number;
       percentile: number | null;
       show_component_scores: boolean;
       components: ResultComponentJson[];
@@ -63,7 +62,6 @@ export function toMockExamResult(json: MockExamResultJson): MockExamResult {
       ? {
           finalScore: json.final_score,
           rank: json.rank,
-          takers: json.takers,
           percentile: json.percentile,
           showComponentScores: json.show_component_scores,
           components: json.components,
