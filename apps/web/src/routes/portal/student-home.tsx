@@ -8,20 +8,26 @@ import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { CalendarDays } from 'lucide-react';
 import { Link as RouterLink, useLoaderData } from 'react-router';
 
 import {
+  ContactTile,
+  DashboardGrid,
   DueChip,
   LoadError,
   MockTestsLinkCard,
   PageHeader,
-  PaymentCodeCard,
   PastClassChip,
+  PayTile,
   ProgressSummary,
+  QuickTile,
   SectionCard,
+  TileGrid,
   scoreText,
 } from '@/components/portal';
 import {
+  DASHBOARD,
   PORTAL_ROUTES,
   PORTAL_SEO,
   SOLVE_PAGE,
@@ -53,77 +59,102 @@ export default function StudentHomePage() {
   if (!loaded.ok) return <LoadError error={loaded.error} />;
   const groups = groupAssignments(loaded.data);
 
+  const progress = familyProgress(loaded.data);
+
   return (
     <>
       <PageHeader
         title={STUDENT_HOME.greeting(firstName(access.profile?.fullName ?? ''))}
         intro={STUDENT_HOME.intro}
-        actions={
-          <Button variant="outlined" component={RouterLink} to={PORTAL_ROUTES.studentTimetable}>
-            {STUDENT_HOME.timetableLink}
-          </Button>
+        meta={
+          <>
+            <Chip color="warning" variant="outlined" label={DASHBOARD.toDoChip(progress.toDo)} />
+            {progress.averagePercent !== null && (
+              <Chip variant="outlined" label={DASHBOARD.averageChip(progress.averagePercent)} />
+            )}
+          </>
         }
       />
-      <Stack spacing={4}>
-        <MockTestsLinkCard area="student" />
-        <PaymentCodeCard />
-        <ProgressSummary progress={familyProgress(loaded.data)} />
-
-        <SectionCard title={STUDENT_HOME.toDo.heading}>
-          {groups.toDo.length === 0 ? (
-            <Typography color="textSecondary">{STUDENT_HOME.toDo.empty}</Typography>
-          ) : (
-            <Stack spacing={2}>
-              {groups.toDo.map((item) => (
-                <ToDoItem key={item.id} item={item} />
-              ))}
-            </Stack>
-          )}
-        </SectionCard>
-
-        {groups.submitted.length > 0 && (
-          <SectionCard title={STUDENT_HOME.submitted.heading}>
-            <Stack spacing={2}>
-              {groups.submitted.map((item) => (
-                <Stack
-                  key={item.id}
-                  direction="row"
-                  spacing={1}
-                  useFlexGap
-                  sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-                >
-                  <Link
-                    component={RouterLink}
-                    to={studentAssignmentPath(item.id)}
-                    sx={{ fontWeight: 700 }}
-                  >
-                    {item.title}
-                  </Link>
-                  {item.submittedAt && (
-                    <Typography variant="body2" color="textSecondary">
-                      {STUDENT_HOME.submitted.handedIn(formatDateTime(item.submittedAt))}
-                    </Typography>
-                  )}
-                  {item.isLate && <Chip size="small" color="warning" label={SOLVE_PAGE.late} />}
-                </Stack>
-              ))}
-            </Stack>
+      <DashboardGrid
+        first={
+          <SectionCard title={STUDENT_HOME.toDo.heading} highlight>
+            {groups.toDo.length === 0 ? (
+              <Typography color="textSecondary">{STUDENT_HOME.toDo.empty}</Typography>
+            ) : (
+              <Stack spacing={2}>
+                {groups.toDo.map((item) => (
+                  <ToDoItem key={item.id} item={item} />
+                ))}
+              </Stack>
+            )}
           </SectionCard>
-        )}
-
-        <SectionCard title={STUDENT_HOME.returned.heading}>
-          {groups.returned.length === 0 ? (
-            <Typography color="textSecondary">{STUDENT_HOME.returned.empty}</Typography>
-          ) : (
-            <Stack spacing={2}>
-              {groups.returned.map((item) => (
-                <ReturnedItem key={item.id} item={item} />
-              ))}
-            </Stack>
-          )}
-        </SectionCard>
-      </Stack>
+        }
+        side={
+          <>
+            <MockTestsLinkCard area="student" />
+            <TileGrid label={DASHBOARD.quickLinks}>
+              <QuickTile
+                icon={CalendarDays}
+                label={STUDENT_HOME.timetableLink}
+                to={PORTAL_ROUTES.studentTimetable}
+                wide
+              />
+              <PayTile />
+              <ContactTile />
+            </TileGrid>
+            <ProgressSummary progress={progress} />
+          </>
+        }
+        rest={
+          <>
+            {groups.submitted.length > 0 && <SubmittedCard items={groups.submitted} />}
+            <SectionCard title={STUDENT_HOME.returned.heading}>
+              {groups.returned.length === 0 ? (
+                <Typography color="textSecondary">{STUDENT_HOME.returned.empty}</Typography>
+              ) : (
+                <Stack spacing={2}>
+                  {groups.returned.map((item) => (
+                    <ReturnedItem key={item.id} item={item} />
+                  ))}
+                </Stack>
+              )}
+            </SectionCard>
+          </>
+        }
+      />
     </>
+  );
+}
+
+function SubmittedCard({ items }: { items: FamilyAssignment[] }) {
+  return (
+    <SectionCard title={STUDENT_HOME.submitted.heading}>
+      <Stack spacing={2}>
+        {items.map((item) => (
+          <Stack
+            key={item.id}
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+          >
+            <Link
+              component={RouterLink}
+              to={studentAssignmentPath(item.id)}
+              sx={{ fontWeight: 700 }}
+            >
+              {item.title}
+            </Link>
+            {item.submittedAt && (
+              <Typography variant="body2" color="textSecondary">
+                {STUDENT_HOME.submitted.handedIn(formatDateTime(item.submittedAt))}
+              </Typography>
+            )}
+            {item.isLate && <Chip size="small" color="warning" label={SOLVE_PAGE.late} />}
+          </Stack>
+        ))}
+      </Stack>
+    </SectionCard>
   );
 }
 

@@ -78,7 +78,7 @@ test.describe('Open sign-up', () => {
 
     // AC-21: lands on Latest news. AC-22: only the user's links.
     await expect(page).toHaveURL(/\/portal\/user$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Latest news' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Latest news' })).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Portal' });
     // Mock tests (docs/delivery/2026-11-17-mock-tests M15, ruling L-7) added a link for users;
     // this supersedes AC-22 "only that home page, Account and Sign out".

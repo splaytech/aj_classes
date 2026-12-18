@@ -16,6 +16,7 @@ const ALWAYS_LISTED = [
   ROUTES.deleteAccount,
   ROUTES.careers,
   ROUTES.fees,
+  ROUTES.makeUpClasses,
   ROUTES.videos,
 ];
 

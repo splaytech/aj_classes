@@ -23,6 +23,7 @@ export default function VideosPage() {
           <div key={group}>
             <h2>{VIDEOS.groups[group]}</h2>
             <VideoGrid videos={VIDEO_LIST.filter((video) => video.group === group)} />
+            {group === 'parents' && <p className={styles.note}>{VIDEOS.privacyNote}</p>}
           </div>
         ))}
         <p className={styles.actions}>

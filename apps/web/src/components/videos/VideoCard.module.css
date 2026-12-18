@@ -90,3 +90,12 @@
 .intro {
   color: var(--color-text-muted);
 }
+
+/* Under a block of testimonials; pulled up into the grid's bottom margin. */
+.note {
+  max-width: 40rem;
+  margin: calc(var(--space-4) * -1) auto var(--space-8);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
