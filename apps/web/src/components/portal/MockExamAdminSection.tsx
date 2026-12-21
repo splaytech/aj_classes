@@ -16,18 +16,19 @@ import { Link as RouterLink, useNavigate } from 'react-router';
 
 import { MOCK_EXAMS_ADMIN, MOCK_EXAM_TIME, adminMockExamPath } from '@/constants';
 import { formatMelbourne } from '@/lib/melbourne-time';
+import { mockClosingState } from '@/lib/mock-tests';
 import type { MockExamSummary } from '@/services';
 
 import { MockExamDialog } from './MockExamDialogs';
-import { MockTestStatusChip } from './MockTestStatusChips';
+import { MockClosedChip, MockTestStatusChip } from './MockTestStatusChips';
 
-function WindowText({ exam }: { exam: MockExamSummary }) {
+function WindowText({ exam, isClosed }: { exam: MockExamSummary; isClosed: boolean }) {
   if (!exam.opensAt || !exam.closesAt) return MOCK_EXAMS_ADMIN.notSet;
   return (
     <>
       {MOCK_EXAM_TIME.opens(formatMelbourne(exam.opensAt))}
       <br />
-      {MOCK_EXAM_TIME.closes(formatMelbourne(exam.closesAt))}
+      {(isClosed ? MOCK_EXAM_TIME.closed : MOCK_EXAM_TIME.closes)(formatMelbourne(exam.closesAt))}
     </>
   );
 }
@@ -36,6 +37,10 @@ export function MockExamAdminSection({ exams }: { exams: MockExamSummary[] }) {
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const columns = MOCK_EXAMS_ADMIN.columns;
+  const now = new Date();
+  // A draft was never open, so it is never Closed.
+  const isClosed = (exam: MockExamSummary) =>
+    exam.status === 'released' && mockClosingState(exam.closesAt, now) === 'closed';
 
   return (
     <Stack component="section" spacing={2} sx={{ mb: 6 }}>
@@ -79,10 +84,13 @@ export function MockExamAdminSection({ exams }: { exams: MockExamSummary[] }) {
                     </Link>
                   </TableCell>
                   <TableCell>
-                    <MockTestStatusChip status={exam.status} />
+                    <Stack direction="row" spacing={1}>
+                      <MockTestStatusChip status={exam.status} />
+                      {isClosed(exam) && <MockClosedChip />}
+                    </Stack>
                   </TableCell>
                   <TableCell>
-                    <WindowText exam={exam} />
+                    <WindowText exam={exam} isClosed={isClosed(exam)} />
                   </TableCell>
                   <TableCell align="right">{exam.componentCount}</TableCell>
                   <TableCell align="right">{exam.questionCount}</TableCell>
