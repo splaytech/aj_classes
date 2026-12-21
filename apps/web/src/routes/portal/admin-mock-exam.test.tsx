@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { MOCK_COMPONENTS, MOCK_EXAM_EDIT, adminMockExamPath } from '@/constants';
+import { MOCK_CLOSING, MOCK_COMPONENTS, MOCK_EXAM_EDIT, adminMockExamPath } from '@/constants';
 import type { MockExamDraftView } from '@/services';
 
 import AdminMockExamPage from './admin-mock-exam';
@@ -68,5 +68,18 @@ describe('admin page of a mock test with components', () => {
       screen.queryByRole('button', { name: MOCK_COMPONENTS.editFor('Maths') }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: MOCK_EXAM_EDIT.changeDates })).toBeEnabled();
+  });
+
+  it('marks a released test Closed once its closing time has passed', async () => {
+    renderExam({ ...EXAM, status: 'released', closesAt: '2020-01-01T09:00:00Z' });
+
+    expect(await screen.findByText(MOCK_CLOSING.closedChip)).toBeInTheDocument();
+  });
+
+  it('shows no Closed chip while a released test is still open', async () => {
+    renderExam({ ...EXAM, status: 'released' });
+
+    expect(await screen.findByText('Maths')).toBeInTheDocument();
+    expect(screen.queryByText(MOCK_CLOSING.closedChip)).not.toBeInTheDocument();
   });
 });

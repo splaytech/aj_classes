@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   MOCK_CLOSING,
+  MOCK_EXAM_TIME,
   MOCK_RESULTS_PAGE,
   MOCK_TAGS,
   MOCK_TEST_DIALOG,
@@ -14,8 +15,9 @@ import {
   adminMockTestResultsPath,
 } from '@/constants';
 import { formatDateTime } from '@/lib/format';
+import { formatMelbourne } from '@/lib/melbourne-time';
 import { createMockTest } from '@/services';
-import type { MockTestSummary } from '@/services';
+import type { MockExamSummary, MockTestSummary } from '@/services';
 import { setupUser } from '@/test/user';
 
 import AdminMockTestsPage, * as adminMockTestsRoute from './admin-mock-tests';
@@ -46,12 +48,12 @@ const RELEASED: MockTestSummary = {
   releasedAt: '2026-11-18T02:00:00Z',
 };
 
-function renderPage(tests: MockTestSummary[]) {
+function renderPage(tests: MockTestSummary[], exams: MockExamSummary[] = []) {
   const Stub = createRoutesStub([
     {
       path: PORTAL_ROUTES.adminMockTests,
       Component: AdminMockTestsPage,
-      loader: () => ({ ok: true, data: tests }),
+      loader: () => ({ ok: true, data: tests, exams }),
     },
     { path: `${PORTAL_ROUTES.adminMockTests}/:testId`, Component: () => <p>edit page</p> },
   ]);
@@ -112,6 +114,31 @@ describe('admin mock tests list', () => {
     expect(
       rows[2]?.getByText(MOCK_CLOSING.closed(formatDateTime('2020-01-01T09:00:00Z'))),
     ).toBeInTheDocument();
+  });
+
+  it('shows a Closed chip and Closed <date> for a closed test with components', async () => {
+    const exam: MockExamSummary = {
+      id: 'e1',
+      title: 'December edition',
+      status: 'released',
+      opensAt: '2019-12-31T09:00:00Z',
+      closesAt: '2020-01-01T09:00:00Z',
+      resultsAt: null,
+      componentCount: 3,
+      questionCount: 160,
+      takerCount: 1,
+    };
+    const later = { ...exam, id: 'e2', title: 'Next edition', closesAt: '2999-01-01T09:00:00Z' };
+    renderPage([], [exam, later]);
+    await screen.findByRole('heading', { level: 1, name: MOCK_TESTS_ADMIN_PAGE.heading });
+
+    const closedRow = within(screen.getByRole('row', { name: /December edition/ }));
+    expect(closedRow.getByText(MOCK_CLOSING.closedChip)).toBeInTheDocument();
+    expect(closedRow.getByRole('cell', { name: /Opens/ })).toHaveTextContent(
+      MOCK_EXAM_TIME.closed(formatMelbourne(exam.closesAt!)),
+    );
+    const laterRow = within(screen.getByRole('row', { name: /Next edition/ }));
+    expect(laterRow.queryByText(MOCK_CLOSING.closedChip)).not.toBeInTheDocument();
   });
 
   it('shows each test’s tags in a Tags column, with Not set for missing ones (AC 18, 28)', async () => {
