@@ -74,10 +74,13 @@ export default function MarkingPage() {
         {loaded.data.map((exam) => (
           <SectionCard key={exam.examId} title={exam.title}>
             <Stack spacing={2}>
-              <Typography color="textSecondary">
-                {MOCK_EXAM_TIME.inZone(MOCK_MARKING.results(formatMelbourne(exam.resultsAt)))}
-              </Typography>
-              {new Date(exam.resultsAt) <= now &&
+              {exam.resultsAt && (
+                <Typography color="textSecondary">
+                  {MOCK_EXAM_TIME.inZone(MOCK_MARKING.results(formatMelbourne(exam.resultsAt)))}
+                </Typography>
+              )}
+              {exam.resultsAt &&
+                new Date(exam.resultsAt) <= now &&
                 exam.components.some((component) => component.toMark > 0) && (
                   <Alert severity="warning">{MOCK_MARKING.overdue}</Alert>
                 )}

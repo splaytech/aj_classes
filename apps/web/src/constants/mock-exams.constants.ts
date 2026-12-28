@@ -22,6 +22,7 @@ export const MOCK_EXAM_TIME = {
   closes: (when: string) => `Closes ${when}`,
   closed: (when: string) => `Closed ${when}`,
   results: (when: string) => `Results date ${when}`,
+  noClosing: 'No closing date',
   zone: `Times are ${MOCK_EXAM_ZONE_LABEL}.`,
   inZone: (line: string) => `${line} (${MOCK_EXAM_ZONE_LABEL})`,
 } as const;
@@ -57,6 +58,10 @@ export const MOCK_EXAM_DIALOG = {
     'Leave empty for 11:59 pm on the next Monday to Friday after closing. Public holidays aren’t skipped.',
   releasedDatesText:
     'Closing can only move later. Opening can only change before the mock test opens. The results date can be any time from closing.',
+  openEndedClosesHint:
+    'This type of mock test needs no closing date. Leave empty to keep it open, and set a date when you want it to close.',
+  openEndedDatesText:
+    'The closing date can be set, moved or removed at any time, but not to a time in the past. Anyone part-way through a component stops at closing. Opening can only change before the mock test opens.',
   create: 'Create mock test',
   creating: 'Creating…',
   save: 'Save',
@@ -95,6 +100,7 @@ export const MOCK_EXAM_EDIT = {
   blockersHeading: 'Before you can release it:',
   blockers: {
     dates: 'Set the opening and closing dates.',
+    opening: 'Set the opening date.',
     dateOrder:
       'The opening time must be before the closing time, and the results date can’t be before closing.',
     closesPast: 'The closing time must be in the future.',

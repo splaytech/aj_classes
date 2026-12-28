@@ -14,18 +14,19 @@ import {
   SECTION_IDS,
   sectionLink,
 } from '@/constants';
-import { describeMockNotice, isOpenNow } from '@/lib/mock-notice';
+import { describeMockNotices } from '@/lib/mock-notice';
+import type { MockAnnouncement } from '@/lib/mock-notice';
 import { useLaunchBar } from '@/lib/use-launch-bar';
-import { useMockNotice } from '@/lib/use-mock-notice';
+import { useMockNotices } from '@/lib/use-mock-notice';
 import { MockCountdown } from './MockCountdown';
 
 import styles from './MockNoticeBar.module.css';
 
 export function MockNoticeBar() {
-  const notice = useMockNotice();
+  const announcement = describeMockNotices(useMockNotices(), new Date());
   const launching = useLaunchBar();
   // A released test is the real thing, so it wins over the "going live" announcement.
-  if (notice) return <LiveBar notice={notice} />;
+  if (announcement) return <LiveBar announcement={announcement} />;
   return launching ? <LaunchBar /> : null;
 }
 
@@ -72,8 +73,8 @@ function LaunchBar() {
   );
 }
 
-function LiveBar({ notice }: { notice: NonNullable<ReturnType<typeof useMockNotice>> }) {
-  const { heading, detail } = describeMockNotice(notice, new Date());
+function LiveBar({ announcement }: { announcement: MockAnnouncement }) {
+  const { heading, detail, fee, countdown } = announcement;
 
   return (
     <div className={styles.grow}>
@@ -83,10 +84,11 @@ function LiveBar({ notice }: { notice: NonNullable<ReturnType<typeof useMockNoti
             <strong className={styles.heading}>{heading}</strong>
             <span className={styles.detail}>{detail}</span>
           </p>
-          {isOpenNow(notice, new Date()) ? (
-            <MockCountdown until={notice.closesAt} label={MOCK_CLOCK.closesIn} />
-          ) : (
-            <MockCountdown until={notice.opensAt} label={MOCK_CLOCK.opensIn} />
+          {countdown && (
+            <MockCountdown
+              until={countdown.until}
+              label={countdown.to === 'opens' ? MOCK_CLOCK.opensIn : MOCK_CLOCK.closesIn}
+            />
           )}
           {APP_CONFIG.features.portal && (
             <div className={styles.actions}>
@@ -99,7 +101,7 @@ function LiveBar({ notice }: { notice: NonNullable<ReturnType<typeof useMockNoti
             </div>
           )}
           <p className={styles.fee}>
-            {MOCK_NOTICE.fee.price} <a href={ROUTES.terms}>{MOCK_NOTICE.fee.terms}</a>{' '}
+            {MOCK_NOTICE.fee.price(fee)} <a href={ROUTES.terms}>{MOCK_NOTICE.fee.terms}</a>{' '}
             {MOCK_NOTICE.fee.payIntro} <a href={ROUTES.pay}>{MOCK_NOTICE.fee.howToPay}</a>
           </p>
         </div>

@@ -61,15 +61,17 @@ export default function ParentChildMockResultPage() {
       />
       {standing ? (
         <Stack spacing={3}>
-          <Box>
-            <Button
-              variant="outlined"
-              component={RouterLink}
-              to={parentChildMockLeaderboardPath(studentId, examId)}
-            >
-              {MOCK_EXAM_RESULT.leaderboard}
-            </Button>
-          </Box>
+          {standing.ranked && (
+            <Box>
+              <Button
+                variant="outlined"
+                component={RouterLink}
+                to={parentChildMockLeaderboardPath(studentId, examId)}
+              >
+                {MOCK_EXAM_RESULT.leaderboard}
+              </Button>
+            </Box>
+          )}
           <MockStanding standing={standing} scoreHeading={MOCK_EXAM_RESULT.childScore} />
         </Stack>
       ) : (

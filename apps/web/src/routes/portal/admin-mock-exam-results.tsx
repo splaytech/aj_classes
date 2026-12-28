@@ -81,12 +81,13 @@ export default function AdminMockExamResultsPage() {
       {results.published ? (
         <Alert severity="success">{MOCK_ADMIN_RESULTS.published}</Alert>
       ) : (
-        results.unmarked === 0 &&
-        results.resultsAt && (
+        results.unmarked === 0 && (
           <Alert severity="info">
-            {MOCK_ADMIN_RESULTS.unpublished(
-              MOCK_EXAM_TIME.inZone(formatMelbourne(results.resultsAt)),
-            )}
+            {results.resultsAt
+              ? MOCK_ADMIN_RESULTS.unpublished(
+                  MOCK_EXAM_TIME.inZone(formatMelbourne(results.resultsAt)),
+                )
+              : MOCK_ADMIN_RESULTS.openEnded}
           </Alert>
         )
       )}

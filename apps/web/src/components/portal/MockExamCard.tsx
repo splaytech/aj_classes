@@ -20,7 +20,7 @@ import {
 import type { MockTakerArea } from '@/constants';
 import { formatMelbourne } from '@/lib/melbourne-time';
 import { hasAnyTag, pendingResultsText } from '@/lib/mock-exams';
-import { isMockLocked } from '@/lib/mock-tests';
+import { isMockLocked, mockClosingState } from '@/lib/mock-tests';
 import type { MockExamListItem } from '@/services';
 
 import { MockTagLine } from './MockTagLine';
@@ -28,21 +28,24 @@ import { MockClosedChip, MockLockedChip } from './MockTestStatusChips';
 
 type MockExamCardProps = { exam: MockExamListItem; area: MockTakerArea; now: Date };
 
+/** Null when it is open with no closing date: there is no date to say. */
+function windowText({ opensAt, closesAt }: MockExamListItem, now: Date): string | null {
+  if (new Date(opensAt) > now) return MOCK_EXAM_TIME.opens(formatMelbourne(opensAt));
+  if (!closesAt) return null;
+  const say = new Date(closesAt) <= now ? MOCK_EXAM_TIME.closed : MOCK_EXAM_TIME.closes;
+  return say(formatMelbourne(closesAt));
+}
+
 export function MockExamCard({ exam, area, now }: MockExamCardProps) {
-  const closed = new Date(exam.closesAt) <= now;
+  const closed = mockClosingState(exam.closesAt, now) === 'closed';
   const locked = isMockLocked(exam) && !closed;
   const hasResult = exam.resultsReady && exam.doneCount > 0;
+  const window = windowText(exam, now);
   const label = locked
     ? MOCK_TESTS_LIST.enterCode
     : exam.running
       ? MOCK_EXAM_LIST.resume
       : MOCK_EXAM_LIST.open;
-  const window =
-    new Date(exam.opensAt) > now
-      ? MOCK_EXAM_TIME.opens(formatMelbourne(exam.opensAt))
-      : closed
-        ? MOCK_EXAM_TIME.closed(formatMelbourne(exam.closesAt))
-        : MOCK_EXAM_TIME.closes(formatMelbourne(exam.closesAt));
 
   return (
     <Paper variant="outlined" sx={{ p: 3 }}>
@@ -58,9 +61,11 @@ export function MockExamCard({ exam, area, now }: MockExamCardProps) {
           <Typography variant="body2" color="textSecondary">
             {MOCK_EXAM_LIST.componentCount(exam.componentCount, exam.doneCount)}
           </Typography>
-          <Typography variant="body2" color="textSecondary">
-            {MOCK_EXAM_TIME.inZone(window)}
-          </Typography>
+          {window && (
+            <Typography variant="body2" color="textSecondary">
+              {MOCK_EXAM_TIME.inZone(window)}
+            </Typography>
+          )}
           {!exam.resultsReady && (
             <Typography variant="body2" color="textSecondary">
               {pendingResultsText(exam.resultsAt, now, true)}

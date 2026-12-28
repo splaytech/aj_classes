@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MOCK_TEST_STREAMS,
   MOCK_TEST_SUBJECTS,
+  MOCK_TEST_TYPE_RULES,
   PROGRAMMES,
   PROGRAMME_SLUGS,
   SUBJECTS,
@@ -51,6 +52,22 @@ function activeKeys(options: Options, kind: string): string[] {
     .sort();
 }
 
+const OPEN_ENDED = /-- mock-test-open-ended:begin([\s\S]*?)-- mock-test-open-ended:end/g;
+
+/** The streams left open-ended after replaying the marked blocks in order. */
+function openEndedStreams(migrations: readonly string[]): string[] {
+  const streams = new Set<string>();
+  for (const block of migrations.flatMap((text) => [...text.matchAll(OPEN_ENDED)])) {
+    const update = /open_ended = (true|false) where kind = 'stream' and key in \(([^)]+)\)/;
+    const [, value, keys = ''] = update.exec(block[1] ?? '') ?? [];
+    for (const [, key = ''] of keys.matchAll(/'([^']+)'/g)) {
+      if (value === 'true') streams.add(key);
+      else streams.delete(key);
+    }
+  }
+  return [...streams].sort();
+}
+
 function migrationTexts(): string[] {
   return readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith('.sql'))
@@ -67,6 +84,11 @@ describe('mock test options: database and web in step', () => {
 
   it('has the same active streams as MOCK_TEST_STREAMS', () => {
     expect(activeKeys(options, 'stream')).toEqual(MOCK_TEST_STREAMS.map((s) => s.key).sort());
+  });
+
+  it('has the same open-ended streams as MOCK_TEST_TYPE_RULES', () => {
+    const web = Object.entries(MOCK_TEST_TYPE_RULES).filter(([, rule]) => rule.openEnded);
+    expect(openEndedStreams(migrationTexts())).toEqual(web.map(([key]) => key).sort());
   });
 
   it('uses only real subject keys and programme slugs', () => {

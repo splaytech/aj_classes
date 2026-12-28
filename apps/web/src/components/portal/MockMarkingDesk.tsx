@@ -39,7 +39,7 @@ export function MockMarkingDesk({ sheet }: { sheet: MockMarkingSheet }) {
   const answer = answers[at];
   const question = sheet.questions.find((item) => item.id === answer?.questionId);
   const left = answers.filter((item) => item.awardedMarks === null).length;
-  const overdue = new Date(sheet.resultsAt) <= new Date();
+  const overdue = sheet.resultsAt !== null && new Date(sheet.resultsAt) <= new Date();
 
   function go(index: number) {
     setSavedNotice(false);
