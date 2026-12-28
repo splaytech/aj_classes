@@ -15,6 +15,7 @@ import {
   MOCK_TEST_DIALOG,
   MOCK_TEST_LIMITS,
   MOCK_VALIDATION,
+  mockTestTypeRule,
 } from '@/constants';
 import { EMPTY_MOCK_TAGS } from '@/lib/mock-tests';
 import { usePortalAction } from '@/lib/use-portal-action';
@@ -30,7 +31,9 @@ type ExamDates = ReturnType<typeof useMockExamDates>;
 
 const NO_DATES = { opensAt: null, closesAt: null, resultsAt: null };
 
-function DateFields({ dates, opensFixed }: { dates: ExamDates; opensFixed?: boolean }) {
+type DateFieldsProps = { dates: ExamDates; openEnded: boolean; opensFixed?: boolean };
+
+function DateFields({ dates, openEnded, opensFixed }: DateFieldsProps) {
   return (
     <>
       <MockDateTimeField
@@ -47,15 +50,18 @@ function DateFields({ dates, opensFixed }: { dates: ExamDates; opensFixed?: bool
         onChange={(value) => dates.set('closesAt', value)}
         inputRef={dates.refs.closesAt}
         error={dates.errors.closesAt}
+        hint={openEnded ? MOCK_EXAM_DIALOG.openEndedClosesHint : undefined}
       />
-      <MockDateTimeField
-        label={MOCK_EXAM_DIALOG.resultsLabel}
-        value={dates.values.resultsAt}
-        onChange={(value) => dates.set('resultsAt', value)}
-        inputRef={dates.refs.resultsAt}
-        error={dates.errors.resultsAt}
-        hint={MOCK_EXAM_DIALOG.resultsHint}
-      />
+      {!openEnded && (
+        <MockDateTimeField
+          label={MOCK_EXAM_DIALOG.resultsLabel}
+          value={dates.values.resultsAt}
+          onChange={(value) => dates.set('resultsAt', value)}
+          inputRef={dates.refs.resultsAt}
+          error={dates.errors.resultsAt}
+          hint={MOCK_EXAM_DIALOG.resultsHint}
+        />
+      )}
     </>
   );
 }
@@ -123,8 +129,8 @@ export function MockExamDialog({ existing, onSaved, onClose }: MockExamDialogPro
         multiline
         minRows={3}
       />
-      <DateFields dates={dates} />
       <MockTagFields value={tags} errors={{}} canClear disabled={action.busy} onChange={setTags} />
+      <DateFields dates={dates} openEnded={mockTestTypeRule(tags.stream).openEnded} />
       <Box>
         <FormControlLabel
           control={
@@ -159,8 +165,9 @@ export function MockExamDatesDialog({ exam, onSaved, onClose }: MockExamDatesDia
 
   async function handleSubmit() {
     const read = dates.read();
-    setMissing(Boolean(read && !read.closesAt));
-    if (!read || !read.closesAt) return;
+    const closingMissing = Boolean(read && !read.closesAt && !exam.openEnded);
+    setMissing(closingMissing);
+    if (!read || closingMissing) return;
     const saved = await action.run(() =>
       updateMockExamDates(exam.id, {
         ...(dates.changed('opensAt') && { opensAt: read.opensAt }),
@@ -182,8 +189,10 @@ export function MockExamDatesDialog({ exam, onSaved, onClose }: MockExamDatesDia
       onSubmit={handleSubmit}
       onClose={onClose}
     >
-      <DialogContentText>{MOCK_EXAM_DIALOG.releasedDatesText}</DialogContentText>
-      <DateFields dates={dates} opensFixed={opensFixed} />
+      <DialogContentText>
+        {exam.openEnded ? MOCK_EXAM_DIALOG.openEndedDatesText : MOCK_EXAM_DIALOG.releasedDatesText}
+      </DialogContentText>
+      <DateFields dates={dates} openEnded={exam.openEnded} opensFixed={opensFixed} />
     </FormDialog>
   );
 }

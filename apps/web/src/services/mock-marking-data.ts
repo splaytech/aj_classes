@@ -1,5 +1,6 @@
 // Turns the JSON of the marking functions (20261218100000) into app types.
 
+import { dateOrNull } from './database-dates';
 import type { MockMarkingExam, MockMarkingSheet, MockPassage } from './types';
 
 export type MockMarkingExamJson = {
@@ -41,7 +42,7 @@ export function toMockMarkingExam(json: MockMarkingExamJson): MockMarkingExam {
   return {
     examId: json.exam_id,
     title: json.title,
-    resultsAt: json.results_at,
+    resultsAt: dateOrNull(json.results_at),
     components: json.components.map(({ to_mark, ...component }) => ({
       ...component,
       toMark: to_mark,
@@ -55,7 +56,7 @@ export function toMockMarkingSheet(json: MockMarkingSheetJson): MockMarkingSheet
     examTitle: json.exam_title,
     componentId: json.component_id,
     title: json.title,
-    resultsAt: json.results_at,
+    resultsAt: dateOrNull(json.results_at),
     published: json.published,
     questions: json.questions.map((question) => {
       const passage = json.passages.find((item) => item.id === question.passage_id);

@@ -2,6 +2,7 @@
 // module only calls it.
 
 import { toErrorKey } from './auth-errors';
+import { dateOrNull } from './database-dates';
 import { getFamilyClient } from './family-client';
 import { toMockAdminResults, toMockExamResult, toMockLeaderboard } from './mock-exam-results-data';
 import type {
@@ -67,7 +68,9 @@ export async function listChildMockResults(
       target_student: studentId,
     });
     if (error) return fail(toErrorKey(error));
-    return succeed(data.map(({ results_at, ...item }) => ({ ...item, resultsAt: results_at })));
+    return succeed(
+      data.map(({ results_at, ...item }) => ({ ...item, resultsAt: dateOrNull(results_at) })),
+    );
   });
 }
 

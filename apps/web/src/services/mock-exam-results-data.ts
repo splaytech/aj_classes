@@ -1,5 +1,6 @@
 // Turns the JSON of the results functions (20261217100000) into app types.
 
+import { dateOrNull } from './database-dates';
 import type { MockAdminResults, MockExamResult, MockLeaderboard, MockTakeStatus } from './types';
 
 type ResultComponentJson = {
@@ -19,7 +20,8 @@ export type MockExamResultJson = {
   | {
       published: true;
       final_score: number;
-      rank: number;
+      ranked: boolean;
+      rank: number | null;
       percentile: number | null;
       show_component_scores: boolean;
       components: ResultComponentJson[];
@@ -57,10 +59,11 @@ export function toMockExamResult(json: MockExamResultJson): MockExamResult {
   return {
     examId: json.exam_id,
     title: json.title,
-    resultsAt: json.results_at,
+    resultsAt: dateOrNull(json.results_at),
     standing: json.published
       ? {
           finalScore: json.final_score,
+          ranked: json.ranked,
           rank: json.rank,
           percentile: json.percentile,
           showComponentScores: json.show_component_scores,
@@ -78,7 +81,7 @@ export function toMockAdminResults(json: MockAdminResultsJson): MockAdminResults
   return {
     examId: json.exam_id,
     title: json.title,
-    resultsAt: json.results_at,
+    resultsAt: dateOrNull(json.results_at),
     published: json.published,
     showComponentScores: json.show_component_scores,
     highest: json.highest,

@@ -3,13 +3,14 @@
 
 export const MOCK_NOTICE = {
   regionLabel: 'Mock test notice',
-  openHeading: 'Mock test open now',
-  opensHeading: 'Mock test opens',
+  openHeading: (tests: number) => `${tests === 1 ? 'Mock test' : 'Mock tests'} open now`,
+  opensHeading: (tests: number) => (tests === 1 ? 'Mock test opens' : 'Mock tests open'),
   closes: 'Closes',
+  separator: ' · ',
   signIn: 'Sign in',
   register: 'Register',
   fee: {
-    price: '$5 per mock test, free for AJ Classes students.',
+    price: (fee: string) => `${fee} per mock test, free for AJ Classes students.`,
     terms: '*T&Cs apply.',
     payIntro:
       'Not an AJ Classes student? Pay by PayID with your payment code, shown on your home page after you sign in, and we will email you the code for the test.',

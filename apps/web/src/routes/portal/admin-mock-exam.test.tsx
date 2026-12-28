@@ -1,14 +1,25 @@
-import { render, screen } from '@testing-library/react';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { render, screen, within } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { MOCK_COMPONENTS, MOCK_EXAM_EDIT, adminMockExamPath } from '@/constants';
+import {
+  MOCK_COMPONENTS,
+  MOCK_EXAM_DIALOG,
+  MOCK_EXAM_EDIT,
+  MOCK_EXAM_TIME,
+  adminMockExamPath,
+} from '@/constants';
+import { updateMockExamDates } from '@/services';
 import type { MockExamDraftView } from '@/services';
+import { setupUser } from '@/test/user';
 
 import AdminMockExamPage from './admin-mock-exam';
 
 vi.mock('@/services', () => ({
   listMockExamCodes: vi.fn().mockResolvedValue({ ok: true, data: [] }),
+  updateMockExamDates: vi.fn().mockResolvedValue({ ok: true, data: undefined }),
 }));
 
 const EXAM: MockExamDraftView = {
@@ -20,6 +31,7 @@ const EXAM: MockExamDraftView = {
   closesAt: '2090-01-08T12:00:00Z',
   resultsAt: '2090-01-09T12:59:00Z',
   needsCode: true,
+  openEnded: false,
   tags: { subject: null, stream: null, yearLevels: [], anyYear: false },
   components: [
     {
@@ -39,7 +51,11 @@ function renderExam(exam: MockExamDraftView) {
   const Stub = createRoutesStub([
     { path, Component: AdminMockExamPage, loader: () => ({ ok: true, data: exam }) },
   ]);
-  render(<Stub initialEntries={[path]} />);
+  render(
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <Stub initialEntries={[path]} />
+    </LocalizationProvider>,
+  );
 }
 
 const release = () => screen.getByRole('button', { name: MOCK_EXAM_EDIT.release });
@@ -68,5 +84,34 @@ describe('admin page of a mock test with components', () => {
       screen.queryByRole('button', { name: MOCK_COMPONENTS.editFor('Maths') }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: MOCK_EXAM_EDIT.changeDates })).toBeEnabled();
+  });
+
+  const OPEN_ENDED: MockExamDraftView = {
+    ...EXAM,
+    openEnded: true,
+    closesAt: null,
+    resultsAt: null,
+    tags: { ...EXAM.tags, stream: 'naplan' },
+    components: [{ ...EXAM.components[0]!, weight: 100 }],
+  };
+
+  it('allows release of an open-ended type with only an opening date', async () => {
+    renderExam(OPEN_ENDED);
+
+    expect(await screen.findByText(MOCK_EXAM_TIME.noClosing)).toBeInTheDocument();
+    expect(release()).toBeEnabled();
+  });
+
+  it('asks for no results date, and for a closing date only if wanted', async () => {
+    const user = setupUser();
+    renderExam({ ...OPEN_ENDED, status: 'released' });
+    await user.click(await screen.findByRole('button', { name: MOCK_EXAM_EDIT.changeDates }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(MOCK_EXAM_DIALOG.openEndedClosesHint)).toBeInTheDocument();
+    expect(within(dialog).queryByText(MOCK_EXAM_DIALOG.resultsHint)).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: MOCK_EXAM_DIALOG.save }));
+
+    expect(updateMockExamDates).toHaveBeenCalledWith('e1', {});
   });
 });

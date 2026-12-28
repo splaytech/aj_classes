@@ -22,12 +22,14 @@ import { MockExamDialog } from './MockExamDialogs';
 import { MockTestStatusChip } from './MockTestStatusChips';
 
 function WindowText({ exam }: { exam: MockExamSummary }) {
-  if (!exam.opensAt || !exam.closesAt) return MOCK_EXAMS_ADMIN.notSet;
+  if (!exam.opensAt || !(exam.closesAt || exam.neverCloses)) return MOCK_EXAMS_ADMIN.notSet;
   return (
     <>
       {MOCK_EXAM_TIME.opens(formatMelbourne(exam.opensAt))}
       <br />
-      {MOCK_EXAM_TIME.closes(formatMelbourne(exam.closesAt))}
+      {exam.closesAt
+        ? MOCK_EXAM_TIME.closes(formatMelbourne(exam.closesAt))
+        : MOCK_EXAM_TIME.noClosing}
     </>
   );
 }
