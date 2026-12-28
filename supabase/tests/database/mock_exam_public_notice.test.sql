@@ -1,6 +1,7 @@
 -- The public website's "mock test is live" bar (migration 20261221100000_mock_exam_public_notice.sql):
--- anyone may ask, only released exams that are open now or open within 7 days show, the soonest
--- first, one row at most, and the answer is the title and the window and nothing else.
+-- anyone may ask, only released exams that are open now or open within 7 days show, ones with a
+-- closing date first and then the soonest, and the answer is the title, window and type and nothing
+-- else (20261226100000_open_ended_mock_exams.sql).
 -- Every check names its own rows, so exams already in a local database don't matter.
 
 begin;
@@ -44,8 +45,18 @@ reset role;
 select pg_temp.exam(4, 'released', interval '3 days',  interval '4 days');
 select pg_temp.exam(5, 'released', interval '-1 hour', interval '2 days');
 select tests.authenticate_as_anon();
-select results_eq($$ select title from public.mock_exam_public_notice() $$, $$ values ('Exam 5') $$,
-  'the exam open now comes before one opening later, and only one row is returned');
+select results_eq($$ select title from public.mock_exam_public_notice() $$, $$ values ('Exam 5'), ('Exam 4') $$,
+  'the exam open now comes before one opening later');
+
+reset role;
+select pg_temp.exam(6, 'released', interval '-9 days', 'infinity');
+select tests.authenticate_as_anon();
+select results_eq($$ select title, closes_at is null from public.mock_exam_public_notice() $$,
+  $$ values ('Exam 5', false), ('Exam 4', false), ('Exam 6', true) $$,
+  'an always-open exam comes after those with a closing date, and gives none');
+reset role;
+update public.mock_exams set status = 'draft', released_at = null
+where id = '00000000-0000-0000-0000-00000000e106';
 
 reset role;
 update public.mock_exams set status = 'draft', released_at = null
@@ -57,8 +68,8 @@ select results_eq($$ select title from public.mock_exam_public_notice() $$, $$ v
 select is(
   (select pg_get_function_result(p.oid) from pg_proc p
    where p.oid = 'public.mock_exam_public_notice()'::regprocedure),
-  'TABLE(title text, opens_at timestamp with time zone, closes_at timestamp with time zone)',
-  'the answer is the title and the window and no other field');
+  'TABLE(title text, opens_at timestamp with time zone, closes_at timestamp with time zone, stream text)',
+  'the answer is the title, the window and the type and no other field');
 select throws_ok($$ select * from public.mock_exams $$, '42501', null,
   'a visitor still can''t read the exams table');
 

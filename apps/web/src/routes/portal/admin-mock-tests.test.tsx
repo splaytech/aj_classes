@@ -124,6 +124,7 @@ describe('admin mock tests list', () => {
       opensAt: '2019-12-31T09:00:00Z',
       closesAt: '2020-01-01T09:00:00Z',
       resultsAt: null,
+      neverCloses: false,
       componentCount: 3,
       questionCount: 160,
       takerCount: 1,

@@ -53,10 +53,17 @@ export function totalWeight(components: { weight: number }[]): number {
 export function releaseBlockers(exam: MockExamDraftView, now: Date): string[] {
   const { blockers } = MOCK_EXAM_EDIT;
   const found: string[] = [];
-  const { opensAt, closesAt, resultsAt, components } = exam;
-  if (!opensAt || !closesAt || !resultsAt) {
+  const { opensAt, closesAt, resultsAt, openEnded, components } = exam;
+  if (openEnded && !opensAt) {
+    found.push(blockers.opening);
+  } else if (openEnded && !closesAt) {
+    // Nothing else to check: it stays open.
+  } else if (!opensAt || !closesAt || (!resultsAt && !openEnded)) {
     found.push(blockers.dates);
-  } else if (new Date(opensAt) >= new Date(closesAt) || new Date(resultsAt) < new Date(closesAt)) {
+  } else if (
+    new Date(opensAt) >= new Date(closesAt) ||
+    (resultsAt && new Date(resultsAt) < new Date(closesAt))
+  ) {
     found.push(blockers.dateOrder);
   } else if (new Date(closesAt) <= now) {
     found.push(blockers.closesPast);
@@ -74,13 +81,14 @@ export function releaseBlockers(exam: MockExamDraftView, now: Date): string[] {
 
 /**
  * Whole minutes left before closing when that is less than the component's time limit, else null:
- * the person is warned before they start.
+ * the person is warned before they start. Null too when there is no closing date.
  */
 export function shortMinutes(
   exam: Pick<MockExamView, 'secondsToClose' | 'receivedAt'>,
   timeLimitMinutes: number,
   now: number = Date.now(),
 ): number | null {
+  if (exam.secondsToClose === null) return null;
   const left = exam.secondsToClose - (now - exam.receivedAt) / 1000;
   return left < timeLimitMinutes * 60 ? Math.max(1, Math.floor(left / 60)) : null;
 }
@@ -96,8 +104,10 @@ export function runningComponent(exam: Pick<MockExamView, 'components'>) {
 }
 
 /** What to say while there is no result: when it is due, or that it is being marked. The database
- * only holds results back past their date while something is unmarked. */
-export function pendingResultsText(resultsAt: string, now: Date, withZone = false): string {
+ * only holds results back past their date while something is unmarked. No date: they come when the
+ * person has finished. */
+export function pendingResultsText(resultsAt: string | null, now: Date, withZone = false): string {
+  if (!resultsAt) return MOCK_EXAM_RESULT.dueWhenFinished;
   if (new Date(resultsAt) <= now) return MOCK_WRITTEN_ANSWER.beingMarked;
   const due = MOCK_EXAM_RESULT.due(formatMelbourne(resultsAt));
   return withZone ? MOCK_EXAM_TIME.inZone(due) : due;

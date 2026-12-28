@@ -2,7 +2,13 @@ import { render, screen, within } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MOCK_CODE_ENTRY, MOCK_EXAM_TAKE, mockComponentPath, mockExamPath } from '@/constants';
+import {
+  MOCK_CODE_ENTRY,
+  MOCK_EXAM_RESULT,
+  MOCK_EXAM_TAKE,
+  mockComponentPath,
+  mockExamPath,
+} from '@/constants';
 import { startMockComponent } from '@/services';
 import type { MockExamView } from '@/services';
 import { setupUser } from '@/test/user';
@@ -78,6 +84,16 @@ describe('a mock test with components', () => {
     await user.click(await screen.findByRole('button', { name: 'Start Maths' }));
 
     expect(screen.getByRole('dialog')).toHaveTextContent(/only about (9|10) minutes of the 30/);
+  });
+
+  it('says nothing about closing when there is no closing date', async () => {
+    const user = setupUser();
+    renderExam({ ...EXAM, closesAt: null, resultsAt: null, secondsToClose: null });
+
+    expect(await screen.findByText(MOCK_EXAM_RESULT.dueWhenFinished)).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/clos/i);
+    await user.click(screen.getByRole('button', { name: 'Start Maths' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(MOCK_EXAM_TAKE.confirmStartText(30));
   });
 
   it('lets no other component start while one is in progress', async () => {

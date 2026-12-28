@@ -816,6 +816,8 @@ export type MockExamSummary = {
   opensAt: string | null;
   closesAt: string | null;
   resultsAt: string | null;
+  /** Stays open until an admin sets a closing date. */
+  neverCloses: boolean;
   componentCount: number;
   questionCount: number;
   takerCount: number;
@@ -845,6 +847,8 @@ export type MockExamComponent = {
 export type MockExamDraftView = MockExamInput & {
   id: string;
   status: MockTestStatus;
+  /** Set by the database from the type of test: no closing date needed, no leaderboard. */
+  openEnded: boolean;
   components: MockExamComponent[];
 };
 
@@ -863,14 +867,16 @@ export type MockExamListItem = {
   id: string;
   title: string;
   opensAt: string;
-  closesAt: string;
+  /** Null: no closing date. */
+  closesAt: string | null;
   needsCode: boolean;
   unlocked: boolean;
   componentCount: number;
   doneCount: number;
   running: boolean;
-  resultsAt: string;
-  /** The results date has passed, so the result can be opened. */
+  /** Null: this person's score is ready when they have finished. */
+  resultsAt: string | null;
+  /** The result can be opened. */
   resultsReady: boolean;
   tags: MockTags;
 };
@@ -880,11 +886,12 @@ export type MockExamView = {
   title: string;
   instructions: string;
   opensAt: string;
-  closesAt: string;
-  resultsAt: string;
+  closesAt: string | null;
+  resultsAt: string | null;
   resultsReady: boolean;
   phase: MockExamPhase;
-  secondsToClose: number;
+  /** Null: no closing date. */
+  secondsToClose: number | null;
   /** When this reply arrived (ms), so the page can count secondsToClose down. */
   receivedAt: number;
   locked: boolean;
@@ -923,7 +930,9 @@ export type MockResultComponent = {
 
 export type MockExamStanding = {
   finalScore: number;
-  rank: number;
+  /** False: no rank, percentile or leaderboard for this mock test. */
+  ranked: boolean;
+  rank: number | null;
   /** Null until 10 people have taken it. */
   percentile: number | null;
   showComponentScores: boolean;
@@ -933,7 +942,7 @@ export type MockExamStanding = {
 export type MockExamResult = {
   examId: string;
   title: string;
-  resultsAt: string;
+  resultsAt: string | null;
   /** Null until the results are published. */
   standing: MockExamStanding | null;
 };
@@ -955,7 +964,7 @@ export type MockLeaderboard = {
 export type MockChildResultItem = {
   id: string;
   title: string;
-  resultsAt: string;
+  resultsAt: string | null;
   ready: boolean;
 };
 
@@ -988,7 +997,7 @@ export type MockAdminResults = {
 export type MockMarkingExam = {
   examId: string;
   title: string;
-  resultsAt: string;
+  resultsAt: string | null;
   components: { id: string; title: string; toMark: number; marked: number }[];
 };
 
@@ -1019,7 +1028,7 @@ export type MockMarkingSheet = {
   examTitle: string;
   componentId: string;
   title: string;
-  resultsAt: string;
+  resultsAt: string | null;
   published: boolean;
   questions: MockMarkingQuestion[];
   answers: MockMarkingAnswer[];

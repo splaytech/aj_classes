@@ -260,6 +260,7 @@ function Dates({ exam }: { exam: MockExamDraftView }) {
   const lines = [
     exam.opensAt && MOCK_EXAM_TIME.opens(formatMelbourne(exam.opensAt)),
     exam.closesAt && MOCK_EXAM_TIME.closes(formatMelbourne(exam.closesAt)),
+    exam.opensAt && exam.openEnded && !exam.closesAt && MOCK_EXAM_TIME.noClosing,
     exam.resultsAt && MOCK_EXAM_TIME.results(formatMelbourne(exam.resultsAt)),
   ].filter((line): line is string => Boolean(line));
 

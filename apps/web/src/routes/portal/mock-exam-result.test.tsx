@@ -10,6 +10,7 @@ import MockLeaderboardPage from './mock-leaderboard';
 
 const STANDING: MockExamStanding = {
   finalScore: 81.6,
+  ranked: true,
   rank: 12,
   percentile: 88,
   showComponentScores: false,
@@ -51,6 +52,22 @@ describe('the result of a mock test with components', () => {
     expect(screen.queryByText(/\bof\b/)).not.toBeInTheDocument();
     expect(screen.getByText('88')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('shows only the score of a mock test with no ranking', async () => {
+    renderResult({
+      ...RESULT,
+      resultsAt: null,
+      standing: { ...STANDING, ranked: false, rank: null, percentile: null },
+    });
+
+    expect(await screen.findByText('81.6%')).toBeInTheDocument();
+    for (const text of [MOCK_EXAM_RESULT.rank, MOCK_EXAM_RESULT.percentile]) {
+      expect(screen.queryByText(text)).not.toBeInTheDocument();
+    }
+    expect(
+      screen.queryByRole('link', { name: MOCK_EXAM_RESULT.leaderboard }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows component scores when switched on', async () => {
