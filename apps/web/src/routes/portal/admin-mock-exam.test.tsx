@@ -5,6 +5,7 @@ import { createRoutesStub } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  MOCK_CODES,
   MOCK_COMPONENTS,
   MOCK_EXAM_DIALOG,
   MOCK_EXAM_EDIT,
@@ -100,6 +101,13 @@ describe('admin page of a mock test with components', () => {
 
     expect(await screen.findByText(MOCK_EXAM_TIME.noClosing)).toBeInTheDocument();
     expect(release()).toBeEnabled();
+  });
+
+  it('still makes codes for a released open-ended type: it has not closed', async () => {
+    renderExam({ ...OPEN_ENDED, status: 'released' });
+
+    expect(await screen.findByRole('button', { name: MOCK_CODES.make })).toBeEnabled();
+    expect(screen.queryByText(MOCK_CODES.closedNote)).not.toBeInTheDocument();
   });
 
   it('asks for no results date, and for a closing date only if wanted', async () => {

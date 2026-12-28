@@ -36,6 +36,7 @@ import {
 } from '@/constants';
 import { formatMelbourne } from '@/lib/melbourne-time';
 import { releaseBlockers } from '@/lib/mock-exams';
+import { mockClosingState } from '@/lib/mock-tests';
 import { buildPortalMeta } from '@/lib/seo';
 import { usePortalAction } from '@/lib/use-portal-action';
 import {
@@ -188,7 +189,7 @@ export default function AdminMockExamPage() {
           testId={exam.id}
           needsCode={exam.needsCode}
           isDraft={isDraft}
-          isClosed={!isDraft && new Date(exam.closesAt ?? 0) <= now}
+          isClosed={!isDraft && mockClosingState(exam.closesAt, now) === 'closed'}
           api={EXAM_CODES}
         />
 

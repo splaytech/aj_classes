@@ -36,16 +36,16 @@ export const MOCK_CLOCK = {
   seconds: 'sec',
 } as const;
 
-const FEES = `${mockTestTypeRule(null).fee}, or ${mockTestTypeRule(PROGRAMME_SLUGS.naplan).fee} for a NAPLAN test,`;
+const FEES = `A code costs ${mockTestTypeRule(null).fee}, or ${mockTestTypeRule(PROGRAMME_SLUGS.naplan).fee} for a NAPLAN test.`;
 
 /** Under Mock tests in a signed-up user's or a parent's account. Students are not shown it. */
 export const MOCK_CODE_NOTE = {
   user: {
-    text: `To take a mock test you need a code. Pay ${FEES} using PayID to get your code. Put your payment code, shown on your home page, in the payment description, and we will email you the mock test code.`,
+    text: `To take a mock test you need a code. ${FEES} Pay using PayID and put your payment code, shown on your home page, in the payment description. We will email you the mock test code.`,
     howToPay: 'How to pay',
   },
   parent: {
-    text: `Please check your email from AJ Classes for your free mock test code. For more codes, contact AJ Classes or pay ${FEES} using PayID with your payment code.`,
+    text: `Please check your email from AJ Classes for your free mock test code. For more codes, contact AJ Classes or pay using PayID with your payment code. ${FEES}`,
     contact: 'Contact AJ Classes',
     howToPay: 'How to pay',
   },
