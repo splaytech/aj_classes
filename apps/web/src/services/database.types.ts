@@ -621,6 +621,7 @@ export type Database = {
           id: string;
           instructions: string;
           needs_code: boolean;
+          open_ended: boolean;
           opens_at: string | null;
           published_at: string | null;
           released_at: string | null;
@@ -643,6 +644,7 @@ export type Database = {
           id?: string;
           instructions?: string;
           needs_code?: boolean;
+          open_ended?: boolean;
           opens_at?: string | null;
           published_at?: string | null;
           released_at?: string | null;
@@ -664,6 +666,7 @@ export type Database = {
           id?: string;
           instructions?: string;
           needs_code?: boolean;
+          open_ended?: boolean;
           opens_at?: string | null;
           published_at?: string | null;
           released_at?: string | null;
@@ -1310,6 +1313,7 @@ export type Database = {
           role: Database['public']['Enums']['app_role'];
         }[];
       };
+      admin_list_families: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_staff: {
         Args: { target?: string };
         Returns: {
@@ -1330,7 +1334,6 @@ export type Database = {
           terms_accepted_at: string;
         }[];
       };
-      admin_list_families: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_users: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1447,6 +1450,7 @@ export type Database = {
         Returns: {
           closes_at: string;
           opens_at: string;
+          stream: string;
           title: string;
         }[];
       };

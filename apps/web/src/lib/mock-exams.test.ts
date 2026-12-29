@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { MOCK_EXAM_EDIT } from '@/constants';
+import { MOCK_EXAM_EDIT, MOCK_EXAM_RESULT } from '@/constants';
 import type { MockExamDraftView } from '@/services';
 
-import { releaseBlockers, shortMinutes, validateMockComponent } from './mock-exams';
+import {
+  pendingResultsText,
+  releaseBlockers,
+  shortMinutes,
+  validateMockComponent,
+} from './mock-exams';
 
 const COMPONENT = {
   id: 'c1',
@@ -24,6 +29,7 @@ const EXAM: MockExamDraftView = {
   closesAt: '2027-01-10T00:00:00Z',
   resultsAt: '2027-01-11T00:00:00Z',
   needsCode: true,
+  openEnded: false,
   tags: { subject: null, stream: null, yearLevels: [], anyYear: false },
   components: [COMPONENT],
 };
@@ -46,6 +52,27 @@ describe('release blockers', () => {
       MOCK_EXAM_EDIT.blockers.noQuestions('Maths'),
       MOCK_EXAM_EDIT.blockers.weights(40),
     ]);
+  });
+});
+
+describe('an open-ended mock test', () => {
+  const OPEN_ENDED = { ...EXAM, openEnded: true, closesAt: null, resultsAt: null };
+  const { blockers } = MOCK_EXAM_EDIT;
+
+  it('needs only an opening date to be released', () => {
+    expect(releaseBlockers(OPEN_ENDED, NOW)).toEqual([]);
+    expect(releaseBlockers({ ...OPEN_ENDED, opensAt: null }, NOW)).toEqual([blockers.opening]);
+  });
+
+  it('has a closing date checked when there is one', () => {
+    const closing = (closesAt: string) => releaseBlockers({ ...OPEN_ENDED, closesAt }, NOW);
+    expect(closing('2027-01-10T00:00:00Z')).toEqual([]);
+    expect(closing('2027-01-07T00:00:00Z')).toEqual([blockers.dateOrder]);
+  });
+
+  it('never warns about closing, and says the score comes on finishing', () => {
+    expect(shortMinutes({ secondsToClose: null, receivedAt: 0 }, 30, 0)).toBeNull();
+    expect(pendingResultsText(null, NOW)).toBe(MOCK_EXAM_RESULT.dueWhenFinished);
   });
 });
 

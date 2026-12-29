@@ -28,15 +28,16 @@ export function MockStanding({ standing, scoreHeading }: MockStandingProps) {
             label: MOCK_EXAM_RESULT.finalScore,
             value: MOCK_EXAM_RESULT.percent(standing.finalScore),
           },
-          {
-            label: MOCK_EXAM_RESULT.rank,
-            value: String(standing.rank),
-          },
-          {
-            label: MOCK_EXAM_RESULT.percentile,
-            value: percentile === null ? MOCK_RESULT_DASH : String(percentile),
-            hint: percentile === null ? MOCK_EXAM_RESULT.percentileHint : undefined,
-          },
+          ...(standing.ranked
+            ? [
+                { label: MOCK_EXAM_RESULT.rank, value: String(standing.rank) },
+                {
+                  label: MOCK_EXAM_RESULT.percentile,
+                  value: percentile === null ? MOCK_RESULT_DASH : String(percentile),
+                  hint: percentile === null ? MOCK_EXAM_RESULT.percentileHint : undefined,
+                },
+              ]
+            : []),
         ]}
       />
       {standing.showComponentScores && (

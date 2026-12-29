@@ -36,6 +36,7 @@ import {
 } from '@/constants';
 import { formatMelbourne } from '@/lib/melbourne-time';
 import { releaseBlockers } from '@/lib/mock-exams';
+import { mockClosingState } from '@/lib/mock-tests';
 import { buildPortalMeta } from '@/lib/seo';
 import { usePortalAction } from '@/lib/use-portal-action';
 import {
@@ -188,7 +189,7 @@ export default function AdminMockExamPage() {
           testId={exam.id}
           needsCode={exam.needsCode}
           isDraft={isDraft}
-          isClosed={!isDraft && new Date(exam.closesAt ?? 0) <= now}
+          isClosed={!isDraft && mockClosingState(exam.closesAt, now) === 'closed'}
           api={EXAM_CODES}
         />
 
@@ -252,6 +253,7 @@ function Dates({ exam }: { exam: MockExamDraftView }) {
   const lines = [
     exam.opensAt && MOCK_EXAM_TIME.opens(formatMelbourne(exam.opensAt)),
     exam.closesAt && MOCK_EXAM_TIME.closes(formatMelbourne(exam.closesAt)),
+    exam.opensAt && exam.openEnded && !exam.closesAt && MOCK_EXAM_TIME.noClosing,
     exam.resultsAt && MOCK_EXAM_TIME.results(formatMelbourne(exam.resultsAt)),
   ].filter((line): line is string => Boolean(line));
 

@@ -18,6 +18,7 @@ export * from './mock-launch.constants';
 export * from './mock-marking.constants';
 export * from './mock-notice.constants';
 export * from './mock-results.constants';
+export * from './mock-test-types.constants';
 export * from './mock-tests.constants';
 export * from './online-assignments.constants';
 export * from './portal.constants';

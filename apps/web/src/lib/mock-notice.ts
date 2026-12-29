@@ -1,23 +1,30 @@
-// What the "mock test is live" bar says: open now (until when) or opening soon (from when).
+// What the "mock tests are live" bar says: live now, or opening soon (from when). It never names
+// the tests.
 
 import { MOCK_NOTICE } from '@/constants';
 import type { MockNotice } from '@/services';
 
 import { formatMelbourneWhen } from './melbourne-time';
 
-export type MockNoticeText = { heading: string; detail: string };
+export type MockAnnouncement = {
+  heading: string;
+  detail: string;
+  /** What the clock counts down to; null once a test is live. */
+  opensAt: string | null;
+};
 
-export function isOpenNow(notice: MockNotice, now: Date): boolean {
-  return new Date(notice.opensAt) <= now;
-}
+export function describeMockNotices(notices: MockNotice[], now: Date): MockAnnouncement | null {
+  const [soonest] = notices
+    .map((notice) => notice.opensAt)
+    .sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+  if (!soonest) return null;
 
-export function describeMockNotice(notice: MockNotice, now: Date): MockNoticeText {
-  if (isOpenNow(notice, now)) {
-    const closes = `${MOCK_NOTICE.closes} ${formatMelbourneWhen(notice.closesAt)}`;
-    return { heading: MOCK_NOTICE.openHeading, detail: `${notice.title} · ${closes}` };
+  if (new Date(soonest) <= now) {
+    return { heading: MOCK_NOTICE.liveHeading, detail: MOCK_NOTICE.liveDetail, opensAt: null };
   }
   return {
-    heading: `${MOCK_NOTICE.opensHeading} ${formatMelbourneWhen(notice.opensAt)}`,
-    detail: notice.title,
+    heading: MOCK_NOTICE.opensHeading(formatMelbourneWhen(soonest)),
+    detail: MOCK_NOTICE.opensDetail,
+    opensAt: soonest,
   };
 }

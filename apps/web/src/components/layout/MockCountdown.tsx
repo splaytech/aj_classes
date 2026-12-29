@@ -1,4 +1,4 @@
-// A ticking clock for the bar: time left until a mock test opens or closes. Digits are hidden from
+// A ticking clock for the bar: time left until a mock test opens. Digits are hidden from
 // screen readers (they would speak every second); the timer's name gives the time in words and
 // changes once a minute.
 

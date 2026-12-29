@@ -1,5 +1,6 @@
 // Turns the rows and JSON of the exam functions (20261216100000) into app types.
 
+import { dateOrNull, isNever } from './database-dates';
 import { toMockTags, toMockTestView } from './mock-tests-data';
 import type { MockOpenJson, MockTagRow } from './mock-tests-data';
 import type {
@@ -47,7 +48,7 @@ export type MockExamOpenJson = {
   results_at: string;
   results_ready: boolean;
   phase: MockExamPhase;
-  seconds_to_close: number;
+  seconds_to_close: number | null;
   locked: boolean;
   tags: MockTagRow;
   components: {
@@ -77,8 +78,9 @@ export function toMockExamSummary(row: MockExamSummaryRow): MockExamSummary {
     title: row.title,
     status: row.status,
     opensAt: row.opens_at,
-    closesAt: row.closes_at,
-    resultsAt: row.results_at,
+    closesAt: dateOrNull(row.closes_at),
+    resultsAt: dateOrNull(row.results_at),
+    neverCloses: isNever(row.closes_at),
     componentCount: row.component_count,
     questionCount: row.question_count,
     takerCount: row.taker_count,
@@ -90,13 +92,13 @@ export function toMockExamListItem(row: MockExamListRow): MockExamListItem {
     id: row.id,
     title: row.title,
     opensAt: row.opens_at,
-    closesAt: row.closes_at,
+    closesAt: dateOrNull(row.closes_at),
     needsCode: row.needs_code,
     unlocked: row.unlocked,
     componentCount: row.component_count,
     doneCount: row.done_count,
     running: row.running,
-    resultsAt: row.results_at,
+    resultsAt: dateOrNull(row.results_at),
     resultsReady: row.results_ready,
     tags: toMockTags(row),
   };
@@ -108,8 +110,8 @@ export function toMockExamView(json: MockExamOpenJson, receivedAt: number): Mock
     title: json.title,
     instructions: json.instructions,
     opensAt: json.opens_at,
-    closesAt: json.closes_at,
-    resultsAt: json.results_at,
+    closesAt: dateOrNull(json.closes_at),
+    resultsAt: dateOrNull(json.results_at),
     resultsReady: json.results_ready,
     phase: json.phase,
     secondsToClose: json.seconds_to_close,
@@ -130,6 +132,7 @@ export function toMockExamView(json: MockExamOpenJson, receivedAt: number): Mock
 export function toMockComponentView(json: MockComponentJson): MockComponentView {
   const view = toMockTestView({
     ...json,
+    closes_at: dateOrNull(json.closes_at),
     pass_mark: null,
     score: null,
     total: null,

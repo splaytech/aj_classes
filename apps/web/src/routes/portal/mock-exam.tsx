@@ -88,7 +88,7 @@ export default function MockExamPage() {
   function askToStart(component: Component) {
     const left = shortMinutes(exam, component.timeLimitMinutes);
     const text =
-      left === null
+      left === null || !exam.closesAt
         ? MOCK_EXAM_TAKE.confirmStartText(component.timeLimitMinutes)
         : MOCK_EXAM_TAKE.confirmStartShort(
             formatMelbourne(exam.closesAt),
@@ -124,9 +124,11 @@ export default function MockExamPage() {
           <Typography sx={{ fontWeight: 700 }}>
             {MOCK_EXAM_TIME.opens(formatMelbourne(exam.opensAt))}
           </Typography>
-          <Typography sx={{ fontWeight: 700 }}>
-            {MOCK_EXAM_TIME.closes(formatMelbourne(exam.closesAt))}
-          </Typography>
+          {exam.closesAt && (
+            <Typography sx={{ fontWeight: 700 }}>
+              {MOCK_EXAM_TIME.closes(formatMelbourne(exam.closesAt))}
+            </Typography>
+          )}
           {!exam.resultsReady && (
             <Typography>{pendingResultsText(exam.resultsAt, new Date())}</Typography>
           )}

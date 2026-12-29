@@ -3,6 +3,7 @@
 // is the gate: this module only calls it.
 
 import { toErrorKey } from './auth-errors';
+import { dateOrNull } from './database-dates';
 import { removeMockFigures, withFigureUrls } from './mock-figures.service';
 import {
   toMockComponentView,
@@ -54,7 +55,7 @@ export async function getMockExamForEdit(examId: string): Promise<Result<MockExa
     const exam = await supabase
       .from('mock_exams')
       .select(
-        'id, title, instructions, status, opens_at, closes_at, results_at, needs_code, subject, stream, year_levels, any_year',
+        'id, title, instructions, status, opens_at, closes_at, results_at, open_ended, needs_code, subject, stream, year_levels, any_year',
       )
       .eq('id', examId)
       .maybeSingle();
@@ -76,8 +77,9 @@ export async function getMockExamForEdit(examId: string): Promise<Result<MockExa
       instructions: exam.data.instructions,
       status: exam.data.status as MockTestStatus,
       opensAt: exam.data.opens_at,
-      closesAt: exam.data.closes_at,
-      resultsAt: exam.data.results_at,
+      closesAt: dateOrNull(exam.data.closes_at),
+      resultsAt: dateOrNull(exam.data.results_at),
+      openEnded: exam.data.open_ended,
       needsCode: exam.data.needs_code,
       tags: toMockTags(exam.data),
       components: components.data.map((row) => ({

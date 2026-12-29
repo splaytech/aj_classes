@@ -8,6 +8,7 @@ export const MOCK_EXAM_RESULT = {
   childHeading: (name: string) => `${name}’s result`,
   back: '← Back to mock test',
   due: (when: string) => `Results are due ${when}`,
+  dueWhenFinished: 'The score shows here once every component is submitted and marked.',
   finalScore: 'Final score',
   rank: 'Rank',
   percentile: 'Percentile',
@@ -50,6 +51,8 @@ export const MOCK_ADMIN_RESULTS = {
   published: 'Results are published.',
   unpublished: (when: string) =>
     `Not published yet. Students and parents see their results from ${when}.`,
+  openEnded:
+    'Students and parents see their own score once every component is submitted and marked.',
   highest: 'Highest',
   median: 'Median',
   lowest: 'Lowest',
