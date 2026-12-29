@@ -9,13 +9,21 @@ import { Footer } from './footer/Footer';
 import { Header } from './header/Header';
 import { MockNoticeBar } from './MockNoticeBar';
 import { SkipLink } from './SkipLink';
+import { SocialStrip } from './SocialStrip';
 import { WhatsAppButton } from './WhatsAppButton';
 
-export function SiteLayout({ children }: { children: ReactNode }) {
+type SiteLayoutProps = {
+  /** Shows our social media icons above the header. */
+  showSocialStrip?: boolean;
+  children: ReactNode;
+};
+
+export function SiteLayout({ showSocialStrip = false, children }: SiteLayoutProps) {
   return (
     <>
       <SkipLink />
       <MockNoticeBar />
+      {showSocialStrip && <SocialStrip />}
       <Header />
       <main id={SECTION_IDS.main}>{children}</main>
       <Footer />
