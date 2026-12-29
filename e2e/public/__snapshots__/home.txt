@@ -214,6 +214,12 @@ structured data:
 }
 --- page ---
 Skip to main content
+[aria-label] AJ Classes on social media
+Follow us
+[aria-label] Instagram
+[aria-label] Facebook
+[aria-label] YouTube
+[aria-label] TikTok
 [aria-label] AJ Classes home
 [alt] AJ Classes logo
 AJ
