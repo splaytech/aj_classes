@@ -33,20 +33,11 @@ describe('fetchMockNotices', () => {
     });
   });
 
-  it('returns the title, window and type of each row', async () => {
-    expect(await fetchMockNotices(CONFIG, answering([ROW, { ...ROW, closes_at: null }]))).toEqual([
-      {
-        title: 'Year 7 Mock Test',
-        opensAt: '2027-01-01T05:00:00Z',
-        closesAt: '2027-01-04T12:59:00Z',
-        stream: 'selective-entry',
-      },
-      {
-        title: 'Year 7 Mock Test',
-        opensAt: '2027-01-01T05:00:00Z',
-        closesAt: null,
-        stream: 'selective-entry',
-      },
+  it('returns when each test opens', async () => {
+    const later = { ...ROW, opens_at: '2027-01-02T05:00:00Z', closes_at: null };
+    expect(await fetchMockNotices(CONFIG, answering([ROW, later]))).toEqual([
+      { opensAt: '2027-01-01T05:00:00Z' },
+      { opensAt: '2027-01-02T05:00:00Z' },
     ]);
   });
 

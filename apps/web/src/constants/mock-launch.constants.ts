@@ -29,7 +29,6 @@ export const MOCK_LAUNCH = {
 /** The clock on the bar: what it counts to, and the unit names under the digits. */
 export const MOCK_CLOCK = {
   opensIn: 'Opens in',
-  closesIn: 'Closes in',
   days: 'days',
   hours: 'hrs',
   minutes: 'min',

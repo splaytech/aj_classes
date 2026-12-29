@@ -74,7 +74,7 @@ function LaunchBar() {
 }
 
 function LiveBar({ announcement }: { announcement: MockAnnouncement }) {
-  const { heading, detail, fee, countdown } = announcement;
+  const { heading, detail, opensAt } = announcement;
 
   return (
     <div className={styles.grow}>
@@ -84,12 +84,7 @@ function LiveBar({ announcement }: { announcement: MockAnnouncement }) {
             <strong className={styles.heading}>{heading}</strong>
             <span className={styles.detail}>{detail}</span>
           </p>
-          {countdown && (
-            <MockCountdown
-              until={countdown.until}
-              label={countdown.to === 'opens' ? MOCK_CLOCK.opensIn : MOCK_CLOCK.closesIn}
-            />
-          )}
+          {opensAt && <MockCountdown until={opensAt} label={MOCK_CLOCK.opensIn} />}
           {APP_CONFIG.features.portal && (
             <div className={styles.actions}>
               <a className={styles.primary} href={PORTAL_ROUTES.login}>
@@ -100,10 +95,6 @@ function LiveBar({ announcement }: { announcement: MockAnnouncement }) {
               </a>
             </div>
           )}
-          <p className={styles.fee}>
-            {MOCK_NOTICE.fee.price(fee)} <a href={ROUTES.terms}>{MOCK_NOTICE.fee.terms}</a>{' '}
-            {MOCK_NOTICE.fee.payIntro} <a href={ROUTES.pay}>{MOCK_NOTICE.fee.howToPay}</a>
-          </p>
         </div>
       </section>
     </div>
