@@ -95,10 +95,6 @@ function LiveBar({ announcement }: { announcement: MockAnnouncement }) {
               </a>
             </div>
           )}
-          <p className={styles.fee}>
-            {MOCK_NOTICE.fee.free} <a href={ROUTES.terms}>{MOCK_NOTICE.fee.terms}</a>{' '}
-            {MOCK_NOTICE.fee.payIntro} <a href={ROUTES.pay}>{MOCK_NOTICE.fee.howToPay}</a>
-          </p>
         </div>
       </section>
     </div>

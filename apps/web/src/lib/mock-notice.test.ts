@@ -18,7 +18,7 @@ describe('describeMockNotices', () => {
   it('says mock tests are live as soon as one is open, whatever the order', () => {
     expect(describeMockNotices([SATURDAY, FRIDAY], FRIDAY_NIGHT)).toEqual({
       heading: 'Mock tests are live',
-      detail: 'Sign in to view the mock test.',
+      detail: 'Sign in to view which ones are live and attempt them.',
       opensAt: null,
     });
   });

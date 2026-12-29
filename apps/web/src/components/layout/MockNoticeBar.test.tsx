@@ -49,23 +49,9 @@ describe('MockNoticeBar', () => {
     render(<MockNoticeBar />);
     const region = await screen.findByRole('region', { name: MOCK_NOTICE.regionLabel });
     expect(region).toHaveTextContent('Mock tests are live');
-    expect(region).toHaveTextContent('Sign in to view the mock test.');
-    expect(region).not.toHaveTextContent(/clos|\$/i);
+    expect(region).toHaveTextContent('Sign in to view which ones are live and attempt them.');
+    expect(region).not.toHaveTextContent(/clos|pay|\$/i);
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-  });
-
-  it('says who it is free for, with links to the terms and how to pay', async () => {
-    vi.mocked(getMockNotices).mockResolvedValue([OPEN_NOW]);
-    render(<MockNoticeBar />);
-    expect(await screen.findByText(new RegExp(MOCK_NOTICE.fee.free))).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: MOCK_NOTICE.fee.terms })).toHaveAttribute(
-      'href',
-      ROUTES.terms,
-    );
-    expect(screen.getByRole('link', { name: MOCK_NOTICE.fee.howToPay })).toHaveAttribute(
-      'href',
-      ROUTES.pay,
-    );
   });
 
   it('counts down to a test that opens soon', async () => {

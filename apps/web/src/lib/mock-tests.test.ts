@@ -275,10 +275,10 @@ function textsOf(value: unknown): string[] {
 }
 
 describe('mock test wording', () => {
-  // MOCK_NOTICE and MOCK_LAUNCH are the public bars, which say how to pay on purpose (owner's
-  // decision, 2026-12-17): AC 9 is about the text people read inside the portal's mock tests. MOCK_CODE_NOTE is the one
-  // exception inside the portal: the owner wants signed-up users and parents told how to pay by
-  // PayID for a code (2026-12-17). MOCK_TEST_TYPE_RULES holds the fees those two show.
+  // MOCK_NOTICE and MOCK_LAUNCH are the public bars: AC 9 is about the text people read inside the
+  // portal's mock tests. MOCK_CODE_NOTE is the one exception inside the portal: the owner wants
+  // signed-up users and parents told how to pay by PayID for a code (2026-12-17).
+  // MOCK_TEST_TYPE_RULES holds the fees it shows.
   const OUTSIDE_PORTAL = [
     'MOCK_TAKER_AREAS',
     'MOCK_NOTICE',
