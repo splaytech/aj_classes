@@ -360,6 +360,9 @@ export const SOCIAL_LABELS: Record<SocialPlatform, string> = {
   whatsapp: 'WhatsApp',
 };
 
+/** The strip of social media icons above the header, on the home page. */
+export const SOCIAL_STRIP = { label: 'Follow us' };
+
 export const WHATSAPP_BUTTON = {
   label: 'Chat on WhatsApp',
   ariaLabel: 'Chat with AJ Classes on WhatsApp (opens WhatsApp)',

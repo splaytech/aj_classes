@@ -23,7 +23,7 @@ export function meta() {
 
 export default function HomePage() {
   return (
-    <SiteLayout>
+    <SiteLayout showSocialStrip>
       <Hero />
       <WhyUs />
       <Results />

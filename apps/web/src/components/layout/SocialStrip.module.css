@@ -1,0 +1,50 @@
+.strip {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.label {
+  color: var(--color-text-emphasis);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.icons {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A little shorter than the usual tap target, so the strip stays slim above the header. */
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.5rem;
+  color: var(--color-text-emphasis);
+}
+
+.link:hover {
+  color: var(--color-primary);
+}
+
+.logo {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* From here the header shows its full menu, so the icons sit at the right, above its buttons. */
+@media (min-width: 1024px) {
+  .row {
+    justify-content: flex-end;
+  }
+}
