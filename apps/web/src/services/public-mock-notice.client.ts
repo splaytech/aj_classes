@@ -1,6 +1,7 @@
 // The public "mock test is live" bar. Plain fetch to the database's REST API with the
 // publishable key, like public-posts.client.ts, so public pages never load supabase-js.
-// The function answers with titles, windows and types and nothing else, to anyone.
+// The function answers with titles, windows and types, to anyone; the bar needs only when each
+// test opens.
 
 import { APP_CONFIG } from '@/constants';
 
@@ -10,27 +11,16 @@ import type { PublicSupabaseConfig } from './public-supabase-config';
 type Fetcher = typeof fetch;
 
 export type MockNotice = {
-  title: string;
   opensAt: string;
-  /** Null: no closing date. */
-  closesAt: string | null;
-  /** The type of test, which decides the fee. */
-  stream: string | null;
 };
 
 function toNotice(row: unknown): MockNotice | null {
   if (typeof row !== 'object' || row === null) return null;
-  const { title, opens_at, closes_at, stream } = row as Record<string, unknown>;
-  if (typeof title !== 'string' || typeof opens_at !== 'string') return null;
-  return {
-    title,
-    opensAt: opens_at,
-    closesAt: typeof closes_at === 'string' ? closes_at : null,
-    stream: typeof stream === 'string' ? stream : null,
-  };
+  const { opens_at } = row as Record<string, unknown>;
+  return typeof opens_at === 'string' ? { opensAt: opens_at } : null;
 }
 
-/** The mock tests open or about to open, first the one to announce. Any failure → none. */
+/** The mock tests open or about to open. Any failure → none. */
 export async function fetchMockNotices(
   config: PublicSupabaseConfig,
   fetcher: Fetcher = fetch,

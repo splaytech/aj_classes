@@ -28,7 +28,7 @@ describe('MockCountdown', () => {
   });
 
   it('ticks down every second', () => {
-    render(<MockCountdown until="2026-12-17T10:01:00Z" label={MOCK_CLOCK.closesIn} />);
+    render(<MockCountdown until="2026-12-17T10:01:00Z" label={MOCK_CLOCK.opensIn} />);
     expect(screen.getByRole('timer')).toHaveTextContent('00');
 
     act(() => {
@@ -41,7 +41,7 @@ describe('MockCountdown', () => {
 
   it('is gone once the moment has passed', () => {
     const { container } = render(
-      <MockCountdown until="2026-12-17T09:59:00Z" label={MOCK_CLOCK.closesIn} />,
+      <MockCountdown until="2026-12-17T09:59:00Z" label={MOCK_CLOCK.opensIn} />,
     );
     expect(container).toBeEmptyDOMElement();
   });
