@@ -1,5 +1,8 @@
-import { screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, screen, within } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   A11Y,
@@ -83,6 +86,32 @@ describe('footer tutoring areas (local-seo.md)', () => {
       .getAllByRole('link')
       .map((link) => link.textContent);
     expect(labels).toEqual(["Melbourne's West", "Melbourne's North"]);
+  });
+});
+
+describe('footer copyright year', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.replaceChildren();
+  });
+
+  it('matches the saved page when opened in a later year, then shows that year', async () => {
+    const page = (
+      <MemoryRouter>
+        <Footer />
+      </MemoryRouter>
+    );
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(page);
+    document.body.append(container);
+    vi.useFakeTimers({ now: new Date('2099-06-01T12:00:00Z'), toFake: ['Date'] });
+
+    const onRecoverableError = vi.fn();
+    const root = await act(async () => hydrateRoot(container, page, { onRecoverableError }));
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(screen.getByText(FOOTER.copyright(2099))).toBeInTheDocument();
+    act(() => root.unmount());
   });
 });
 
