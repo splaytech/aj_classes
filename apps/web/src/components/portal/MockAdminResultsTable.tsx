@@ -1,6 +1,7 @@
 // Every taker of a mock test with components, best first. All rows, scrolling under a fixed
-// heading row.
+// heading row. A name opens that person's answers.
 
+import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -8,8 +9,15 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import { Link as RouterLink } from 'react-router';
 
-import { MOCK_ADMIN_RESULTS, MOCK_EXAM_RESULT, MOCK_MARKING, MOCK_RESULT_DASH } from '@/constants';
+import {
+  MOCK_ADMIN_RESULTS,
+  MOCK_EXAM_RESULT,
+  MOCK_MARKING,
+  MOCK_RESULT_DASH,
+  adminMockTakerAnswersPath,
+} from '@/constants';
 import type { MockAdminResults } from '@/services';
 
 type Cell = MockAdminResults['rows'][number]['components'][number];
@@ -42,7 +50,15 @@ export function MockAdminResultsTable({ results }: { results: MockAdminResults }
           {results.rows.map((row) => (
             <TableRow key={row.takerId}>
               <TableCell>{row.rank ?? MOCK_RESULT_DASH}</TableCell>
-              <TableCell sx={{ minWidth: 140 }}>{row.name ?? MOCK_ADMIN_RESULTS.noName}</TableCell>
+              <TableCell sx={{ minWidth: 140 }}>
+                <Link
+                  component={RouterLink}
+                  to={adminMockTakerAnswersPath(results.examId, row.takerId)}
+                  aria-label={MOCK_ADMIN_RESULTS.answersFor(row.name ?? MOCK_ADMIN_RESULTS.noName)}
+                >
+                  {row.name ?? MOCK_ADMIN_RESULTS.noName}
+                </Link>
+              </TableCell>
               {row.components.map((cell) => (
                 <TableCell key={cell.id} align="right">
                   {cellText(cell)}

@@ -2,7 +2,12 @@ import { render, screen, within } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { MOCK_ADMIN_RESULTS, MOCK_MARKING, adminMockExamResultsPath } from '@/constants';
+import {
+  MOCK_ADMIN_RESULTS,
+  MOCK_MARKING,
+  adminMockExamResultsPath,
+  adminMockTakerAnswersPath,
+} from '@/constants';
 import { showMockComponentScores } from '@/services';
 import type { MockAdminResults } from '@/services';
 import { setupUser } from '@/test/user';
@@ -53,6 +58,14 @@ describe('admin results of a mock test with components', () => {
     expect(within(table).getByText('Maths (55.0)')).toBeInTheDocument();
     expect(within(table).getByRole('row', { name: /Sam Lee/ })).toHaveTextContent('Not attempted');
     expect(screen.getByText('53.5%')).toBeInTheDocument();
+  });
+
+  it('opens a person’s answers from their name', async () => {
+    renderResults();
+
+    expect(
+      await screen.findByRole('link', { name: MOCK_ADMIN_RESULTS.answersFor('Sam Lee') }),
+    ).toHaveAttribute('href', adminMockTakerAnswersPath('e1', 't1'));
   });
 
   it('warns and shows no ranking while an answer is unmarked', async () => {

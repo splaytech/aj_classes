@@ -24,6 +24,7 @@ import {
   areaPath,
 } from '@/constants';
 import { getVisibleSocialLinks } from '@/lib/social';
+import { useCurrentYear } from '@/lib/use-current-year';
 import { useHasNews } from '@/lib/use-has-news';
 
 import { SubscribeForm } from './SubscribeForm';
@@ -32,7 +33,7 @@ import styles from './Footer.module.css';
 export function Footer() {
   const socialLinks = getVisibleSocialLinks();
   const hasNews = useHasNews();
-  const currentYear = new Date().getFullYear();
+  const currentYear = useCurrentYear();
 
   return (
     <footer className={styles.footer}>

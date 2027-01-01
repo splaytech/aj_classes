@@ -117,6 +117,7 @@ export default function AdminMockExamResultsPage() {
               ]}
             />
           )}
+          <Typography>{MOCK_ADMIN_RESULTS.openHint}</Typography>
           <MockAdminResultsTable results={results} />
           <Typography variant="body2" color="textSecondary">
             {MOCK_ADMIN_RESULTS.note}

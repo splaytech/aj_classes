@@ -8,6 +8,8 @@ import { resolveAppEnvironment } from './src/constants/app-environment.constants
 // its builds; Vite then passes them to the site like any other VITE_ setting.
 process.env.VITE_BUILD_BRANCH ??= process.env.VERCEL_GIT_COMMIT_REF ?? '';
 process.env.VITE_BUILD_COMMIT ??= (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7);
+// The year in the pre-rendered footer, which the browser must match first (use-current-year.ts).
+process.env.VITE_BUILD_YEAR ??= String(new Date().getFullYear());
 
 /** Stops a build straight away, with a clear message, if VITE_APP_ENV is missing (G1). */
 function requireAppEnvironment(): Plugin {

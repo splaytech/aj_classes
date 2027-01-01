@@ -13,6 +13,7 @@ import type { ClientLoaderFunctionArgs } from 'react-router';
 import {
   ConfirmDialog,
   LoadError,
+  MockClosedChip,
   MockCodesPanel,
   MockExamComponentList,
   MockExamDatesDialog,
@@ -93,6 +94,7 @@ export default function AdminMockExamPage() {
   const exam = loaded.data;
   const isDraft = exam.status === 'draft';
   const now = new Date();
+  const isClosed = !isDraft && mockClosingState(exam.closesAt, now) === 'closed';
   const blockers = isDraft ? releaseBlockers(exam, now) : [];
 
   function reload() {
@@ -133,7 +135,12 @@ export default function AdminMockExamPage() {
       <PageHeader
         title={exam.title}
         back={{ to: PORTAL_ROUTES.adminMockTests, label: MOCK_EXAM_EDIT.back }}
-        meta={<MockTestStatusChip status={exam.status} />}
+        meta={
+          <>
+            <MockTestStatusChip status={exam.status} />
+            {isClosed && <MockClosedChip />}
+          </>
+        }
         actions={
           isDraft ? (
             <>
@@ -189,7 +196,7 @@ export default function AdminMockExamPage() {
           testId={exam.id}
           needsCode={exam.needsCode}
           isDraft={isDraft}
-          isClosed={!isDraft && mockClosingState(exam.closesAt, now) === 'closed'}
+          isClosed={isClosed}
           api={EXAM_CODES}
         />
 

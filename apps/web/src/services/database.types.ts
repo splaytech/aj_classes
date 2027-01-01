@@ -1429,6 +1429,7 @@ export type Database = {
         };
         Returns: string;
       };
+      mock_exam_admin_answers: { Args: { taker: string; target: string }; Returns: Json };
       mock_exam_admin_results: { Args: { target: string }; Returns: Json };
       mock_exam_codes: {
         Args: { target: string };
