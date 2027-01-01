@@ -47,6 +47,8 @@ export {
 } from './MockTestStatusChips';
 export { MockCodeNote } from './MockCodeNote';
 export { PaymentCodeCard } from './PaymentCodeCard';
+export { MockTakerAnswers } from './MockTakerAnswers';
+export { MockTakerMarksTable } from './MockTakerMarksTable';
 export { MockTestResult } from './MockTestResult';
 export { MockTestsErrorBoundary } from './MockTestsErrorBoundary';
 export { MockTestsLinkCard } from './MockTestsLinkCard';

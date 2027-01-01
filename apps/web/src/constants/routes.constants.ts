@@ -88,6 +88,7 @@ export const PORTAL_ROUTE_PATTERNS = {
   parentMockTest: '/portal/parent/mock-tests/:testId',
   userMockTest: '/portal/user/mock-tests/:testId',
   adminMockExamResults: '/portal/admin/mock-exams/:examId/results',
+  adminMockTakerAnswers: '/portal/admin/mock-exams/:examId/results/:takerId',
   studentMockExamResult: '/portal/student/mock-tests/exams/:examId/result',
   parentMockExamResult: '/portal/parent/mock-tests/exams/:examId/result',
   userMockExamResult: '/portal/user/mock-tests/exams/:examId/result',
@@ -253,6 +254,10 @@ export function mockComponentPath(
 
 export function adminMockExamResultsPath(examId: string): string {
   return `${adminMockExamPath(examId)}/results`;
+}
+
+export function adminMockTakerAnswersPath(examId: string, takerId: string): string {
+  return `${adminMockExamResultsPath(examId)}/${takerId}`;
 }
 
 export function mockExamResultPath(area: MockTakerArea, examId: string): string {

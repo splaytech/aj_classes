@@ -4,12 +4,19 @@
 import { toErrorKey } from './auth-errors';
 import { dateOrNull } from './database-dates';
 import { getFamilyClient } from './family-client';
-import { toMockAdminResults, toMockExamResult, toMockLeaderboard } from './mock-exam-results-data';
+import {
+  toMockAdminResults,
+  toMockExamResult,
+  toMockLeaderboard,
+  toMockTakerAnswers,
+} from './mock-exam-results-data';
 import type {
   MockAdminResultsJson,
   MockExamResultJson,
   MockLeaderboardJson,
+  MockTakerAnswersJson,
 } from './mock-exam-results-data';
+import { withFigureUrls } from './mock-figures.service';
 import { attempt, fail, succeed } from './result';
 import { getAdminClient, getTakerClient } from './staff-client';
 import type {
@@ -17,6 +24,7 @@ import type {
   MockChildResultItem,
   MockExamResult,
   MockLeaderboard,
+  MockTakerAnswers,
   Result,
 } from './types';
 
@@ -99,5 +107,29 @@ export async function getMockExamResults(examId: string): Promise<Result<MockAdm
     const { data, error } = await supabase.rpc('mock_exam_admin_results', { target: examId });
     if (error) return fail(toErrorKey(error));
     return succeed(toMockAdminResults(data as unknown as MockAdminResultsJson));
+  });
+}
+
+/** One person's answers, for feedback. The database refuses everyone but an admin. */
+export async function getMockTakerAnswers(
+  examId: string,
+  takerId: string,
+): Promise<Result<MockTakerAnswers>> {
+  return attempt(async () => {
+    const supabase = await getAdminClient();
+    if (!supabase) return fail('notAllowed');
+    const { data, error } = await supabase.rpc('mock_exam_admin_answers', {
+      target: examId,
+      taker: takerId,
+    });
+    if (error) return fail(toErrorKey(error));
+    const answers = toMockTakerAnswers(data as unknown as MockTakerAnswersJson);
+    const components = await Promise.all(
+      answers.components.map(async (component) => ({
+        ...component,
+        questions: await withFigureUrls(supabase, component.questions),
+      })),
+    );
+    return succeed({ ...answers, components });
   });
 }

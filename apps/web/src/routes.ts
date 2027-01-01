@@ -87,6 +87,10 @@ export default [
             PORTAL_ROUTE_PATTERNS.adminMockExamResults,
             'routes/portal/admin-mock-exam-results.tsx',
           ),
+          route(
+            PORTAL_ROUTE_PATTERNS.adminMockTakerAnswers,
+            'routes/portal/admin-mock-taker-answers.tsx',
+          ),
           route(PORTAL_ROUTE_PATTERNS.adminMockComponent, 'routes/portal/admin-mock-component.tsx'),
         ]),
       ]),
