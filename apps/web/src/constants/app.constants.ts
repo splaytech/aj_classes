@@ -19,6 +19,7 @@ export const APP_CONFIG = {
   build: {
     branch: env.VITE_BUILD_BRANCH || '',
     commit: env.VITE_BUILD_COMMIT || '',
+    year: Number(env.VITE_BUILD_YEAR) || new Date().getFullYear(),
   },
   siteUrl: env.VITE_SITE_URL || 'https://ajclasses.com.au',
   language: 'en-AU',

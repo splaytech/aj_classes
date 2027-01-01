@@ -992,6 +992,46 @@ export type MockAdminResults = {
   }[];
 };
 
+/** One question of a submitted component, with the person's answer. Admins only. */
+export type MockTakerQuestion = {
+  id: string;
+  number: number;
+  prompt: string;
+  figure?: MockFigureRef;
+  /** The reading text it belongs to, with the first and last question about it. */
+  passage: (MockPassage & { first: number; last: number }) | null;
+  /** Empty for a written question. */
+  options: string[];
+  correctOption: number | null;
+  explanation: string;
+  marks: number;
+  /** Null when left blank, and for a written answer. */
+  selectedOption: number | null;
+  answerText: string | null;
+  /** The teacher's comment on a written answer. */
+  comment: string;
+  /** Null for a written answer nobody has marked yet. */
+  marksEarned: number | null;
+};
+
+export type MockTakerComponent = {
+  id: string;
+  title: string;
+  status: MockTakeStatus;
+  /** Null until submitted. */
+  score: number | null;
+  total: number | null;
+  /** Empty until submitted. */
+  questions: MockTakerQuestion[];
+};
+
+export type MockTakerAnswers = {
+  examId: string;
+  title: string;
+  name: string | null;
+  components: MockTakerComponent[];
+};
+
 // --- Marking written answers ----------------------------------------------------------
 
 export type MockMarkingExam = {

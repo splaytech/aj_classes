@@ -1,7 +1,16 @@
 // Turns the JSON of the results functions (20261217100000) into app types.
 
 import { dateOrNull } from './database-dates';
-import type { MockAdminResults, MockExamResult, MockLeaderboard, MockTakeStatus } from './types';
+import type {
+  MockAdminResults,
+  MockExamResult,
+  MockLeaderboard,
+  MockPassage,
+  MockTakeStatus,
+  MockTakerAnswers,
+  MockTakerComponent,
+  MockTakerQuestion,
+} from './types';
 
 type ResultComponentJson = {
   id: string;
@@ -55,6 +64,39 @@ export type MockAdminResultsJson = {
   }[];
 };
 
+type TakerQuestionJson = {
+  id: string;
+  number: number;
+  prompt: string;
+  figure_path: string | null;
+  passage_id: string | null;
+  options: string[] | null;
+  correct_option: number | null;
+  explanation: string;
+  marks: number;
+  selected_option: number | null;
+  answer_text: string | null;
+  comment: string;
+  marks_earned: number | null;
+};
+
+type TakerComponentJson = {
+  id: string;
+  title: string;
+  status: MockTakeStatus;
+  score: number | null;
+  total: number | null;
+  questions: TakerQuestionJson[];
+  passages: Omit<MockPassage, 'questionIds'>[];
+};
+
+export type MockTakerAnswersJson = {
+  exam_id: string;
+  title: string;
+  name: string | null;
+  components: TakerComponentJson[];
+};
+
 export function toMockExamResult(json: MockExamResultJson): MockExamResult {
   return {
     examId: json.exam_id,
@@ -90,5 +132,61 @@ export function toMockAdminResults(json: MockAdminResultsJson): MockAdminResults
     unmarked: json.unmarked,
     components: json.components,
     rows: json.rows.map(({ taker_id, ...row }) => ({ takerId: taker_id, ...row })),
+  };
+}
+
+export function toMockTakerAnswers(json: MockTakerAnswersJson): MockTakerAnswers {
+  return {
+    examId: json.exam_id,
+    title: json.title,
+    name: json.name,
+    components: json.components.map(toTakerComponent),
+  };
+}
+
+function toTakerComponent(json: TakerComponentJson): MockTakerComponent {
+  return {
+    id: json.id,
+    title: json.title,
+    status: json.status,
+    score: json.score,
+    total: json.total,
+    questions: json.questions.map((question) => toTakerQuestion(question, json)),
+  };
+}
+
+function toTakerQuestion(
+  json: TakerQuestionJson,
+  component: TakerComponentJson,
+): MockTakerQuestion {
+  return {
+    id: json.id,
+    number: json.number,
+    prompt: json.prompt,
+    ...(json.figure_path && { figure: { path: json.figure_path, url: null } }),
+    passage: passageOf(json.passage_id, component),
+    options: json.options ?? [],
+    correctOption: json.correct_option,
+    explanation: json.explanation,
+    marks: json.marks,
+    selectedOption: json.selected_option,
+    answerText: json.answer_text,
+    comment: json.comment,
+    marksEarned: json.marks_earned,
+  };
+}
+
+function passageOf(
+  passageId: string | null,
+  { passages, questions }: TakerComponentJson,
+): MockTakerQuestion['passage'] {
+  const passage = passages.find((item) => item.id === passageId);
+  if (!passage) return null;
+  const about = questions.filter((question) => question.passage_id === passageId);
+  return {
+    ...passage,
+    questionIds: about.map((question) => question.id),
+    first: Math.min(...about.map((question) => question.number)),
+    last: Math.max(...about.map((question) => question.number)),
   };
 }

@@ -64,6 +64,7 @@ export const PORTAL_SEO = {
   mockResult: 'Mock test result',
   mockLeaderboard: 'Leaderboard',
   adminMockResults: 'Results',
+  adminMockTakerAnswers: 'Student answers',
   marking: 'Marking',
 } as const;
 

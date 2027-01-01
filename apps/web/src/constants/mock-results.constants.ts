@@ -63,10 +63,36 @@ export const MOCK_ADMIN_RESULTS = {
   rank: 'Rank',
   student: 'Student',
   noName: 'No name',
+  answersFor: (name: string) => `Answers and marks of ${name}`,
+  openHint: 'Select a name to see that person’s answers and marks. Only admins can see them.',
   componentColumn: (title: string, median: number | null) =>
     median === null ? title : `${title} (${median.toFixed(1)})`,
   final: 'Final',
   percentile: 'Percentile',
   inProgress: 'In progress',
   note: 'Column headings show the middle score. A component not attempted, or still running, counts as zero.',
+} as const;
+
+/** The admin page with one person's answers. Takers and parents have no such page. */
+export const MOCK_TAKER_ANSWERS = {
+  intro: (title: string) => `${title} · Only admins can see these answers.`,
+  back: '← Back to results',
+  tableLabel: 'Marks for each component',
+  marksColumn: 'Marks',
+  marks: (score: number, total: number) =>
+    total === 0
+      ? `${score} of ${total}`
+      : `${score} of ${total} (${((score * 100) / total).toFixed(1)}%)`,
+  onlyMistakes: 'Only show questions without full marks',
+  noMistakes: 'Full marks: nothing to go over.',
+  nothingSubmitted: 'No component is submitted yet. Answers show here once one is.',
+  chosen: 'Student’s answer',
+  writtenAnswer: 'Student’s written answer',
+  outcomes: {
+    correct: 'Correct',
+    partly: 'Partly correct',
+    incorrect: 'Incorrect',
+    blank: 'Not answered',
+    unmarked: 'Being marked',
+  },
 } as const;
