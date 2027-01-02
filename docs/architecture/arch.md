@@ -76,8 +76,9 @@ production — there is one database, not two. The web app talks to it via `@sup
   register RPCs decide who may add, read or remove them; downloads use 60-second signed links.
 * **Edge Functions:** `leads` (public `submit`, admin `resync` — see below), `account-admin`,
   `invite-redeem` (signed-out redeem of an invite link, ADR-0010), and `notifications` (sends the "work returned", "new assignment" and "due tomorrow" emails; called
-  only by `pg_cron`, see §7), and `assignment-files` (deletes an assignment with every stored
-  file, orphans included; ADR-0003).
+  only by `pg_cron`, see §7), `assignment-files` (deletes an assignment with every stored
+  file, orphans included; ADR-0003), and `file-cleanup` (nightly, called only by `pg_cron`: removes
+  homework files whose student or assignment is gone; ADR-0013).
 * **Scheduled jobs:** `pg_cron` runs `email-worker-kick` every 5 minutes (fails emails past their
   deadline as "too late", then calls `notifications` through `pg_net` when emails are waiting),
   `due-tomorrow-reminders` hourly at `:10` (acts only at 15:10 Melbourne, whatever time zone

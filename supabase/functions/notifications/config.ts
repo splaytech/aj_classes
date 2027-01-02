@@ -8,10 +8,7 @@
 
 import { isHostedProject, isSafeEmailConfig } from '../_shared/email/config.ts';
 import type { EmailConfig } from '../_shared/email/config.ts';
-import { secretMatches } from './secret.ts';
-
-// Must match NOTIFY_WORKER_SECRET in supabase/config.toml [edge_runtime.secrets] (local only).
-export const LOCAL_WORKER_SECRET = 'local-notify-secret';
+import { LOCAL_WORKER_SECRET, secretMatches } from '../_shared/worker-secret.ts';
 
 export type WorkerConfig = EmailConfig & { workerSecret: string | undefined };
 

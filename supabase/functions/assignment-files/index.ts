@@ -11,11 +11,10 @@ import { requireSignedIn } from '../_shared/auth.ts';
 import type { Caller } from '../_shared/auth.ts';
 import { serviceClient } from '../_shared/clients.ts';
 import { corsHeaders } from '../_shared/cors.ts';
+import { cleanUpAfterDelete } from '../_shared/remove-objects.ts';
 import { fail, respond, succeed } from '../_shared/responses.ts';
 import type { ActionResult } from '../_shared/responses.ts';
 import { isUuid } from '../_shared/validation.ts';
-
-import { cleanUpAfterDelete } from './remove.ts';
 
 const BUCKET = 'assignment-files';
 
