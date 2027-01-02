@@ -51,6 +51,9 @@ export const APP_CONFIG = {
     postsRestPath: '/rest/v1/posts', // public news reads, plain fetch (ADR-0001)
     mockNoticeRpcPath: '/rest/v1/rpc/mock_exam_public_notice', // the public "mock test is live" bar
     publicReadTimeoutMs: 5000, // a slow database hides the News link rather than holding it
+    // The mock test bar matters more, so on a phone with poor signal it waits longer and tries again.
+    mockNoticeTimeoutMs: 15000,
+    mockNoticeRetryDelaysMs: [1000, 4000],
   },
 
   // Cloudflare Turnstile "I am human" check on staff sign-in and password reset.

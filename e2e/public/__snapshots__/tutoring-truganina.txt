@@ -90,6 +90,9 @@ Skip to main content
 AJ
 Classes
 Open menu
+[aria-label] Fees and mock tests
+Fees
+Mock tests
 [aria-label] Main navigation
 Programmes
 Selective Entry Exam

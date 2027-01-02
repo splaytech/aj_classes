@@ -14,7 +14,7 @@
 
 /* Phones and tablets only (matches the header's menu button, Header.module.css): on wider
    screens the header button is always visible. */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .bar {
     display: none;
   }

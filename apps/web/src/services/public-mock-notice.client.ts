@@ -20,27 +20,44 @@ function toNotice(row: unknown): MockNotice | null {
   return typeof opens_at === 'string' ? { opensAt: opens_at } : null;
 }
 
-/** The mock tests open or about to open. Any failure → none. */
-export async function fetchMockNotices(
+/** One try. null: offline, timed out, refused or bad JSON. */
+async function readMockNotices(
   config: PublicSupabaseConfig,
-  fetcher: Fetcher = fetch,
-): Promise<MockNotice[]> {
-  if (!hasPublicSupabaseConfig(config)) return [];
+  fetcher: Fetcher,
+): Promise<MockNotice[] | null> {
   try {
     const response = await fetcher(`${config.url}${APP_CONFIG.supabase.mockNoticeRpcPath}`, {
       method: 'POST',
       headers: { apikey: config.publishableKey, 'Content-Type': 'application/json' },
       body: '{}',
-      signal: AbortSignal.timeout(APP_CONFIG.supabase.publicReadTimeoutMs),
+      signal: AbortSignal.timeout(APP_CONFIG.supabase.mockNoticeTimeoutMs),
       cache: 'no-store', // a test released a minute ago must show on the next page load
     });
-    if (!response.ok) return [];
+    if (!response.ok) return null;
     const rows: unknown = await response.json();
-    if (!Array.isArray(rows)) return [];
+    if (!Array.isArray(rows)) return null;
     return rows.map(toNotice).filter((notice) => notice !== null);
   } catch {
-    return []; // offline, timed out or bad JSON: no bar
+    return null;
   }
+}
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** The mock tests open or about to open. Tries again after each delay; if all fail → none. */
+export async function fetchMockNotices(
+  config: PublicSupabaseConfig,
+  fetcher: Fetcher = fetch,
+  retryDelaysMs: readonly number[] = APP_CONFIG.supabase.mockNoticeRetryDelaysMs,
+): Promise<MockNotice[]> {
+  if (!hasPublicSupabaseConfig(config)) return [];
+  let notices = await readMockNotices(config, fetcher);
+  for (const delay of retryDelaysMs) {
+    if (notices) break;
+    await pause(delay);
+    notices = await readMockNotices(config, fetcher);
+  }
+  return notices ?? [];
 }
 
 // One check per page load. A full page load starts a new module, so a test released or
