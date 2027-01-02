@@ -1,5 +1,6 @@
 // Removes many storage objects in batches, retrying the batches that failed once (03-design
-// §2.5 steps 3–4), and the clean-up after an assignment's delete. Storage and the log are passed
+// §2.5 steps 3–4), and the clean-up after an assignment's delete. Used by assignment-files and
+// file-cleanup. Storage and the log are passed
 // in, so this runs under Node in the script test too.
 
 export const BATCH_SIZE = 100;
@@ -70,7 +71,7 @@ export type LeftoverLog = (count: number, assignmentId: string, failure: RemoveF
 /**
  * After the assignment row is deleted: list its folder and remove everything in it. The delete
  * has already happened, so nothing here fails the request; whatever is left is logged and
- * reported, and the Later sweep of folders with no assignment row picks it up.
+ * reported, and the nightly file-cleanup picks it up.
  */
 export async function cleanUpAfterDelete(
   assignmentId: string,

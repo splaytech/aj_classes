@@ -34,7 +34,7 @@ a public URL.
 6. Deleting an assignment goes through the edge function `assignment-files`
    (`delete-assignment`): the caller's RLS check, then the cascade delete, then a list of every
    object under the `{assignment}/` prefix, then removal with the service key (retried once).
-   Anything left is covered by the Later sweep of folders with no `assignments` row.
+   Anything left is covered by the nightly clean-up (ADR-0013).
    *Amended 26 Oct 2026 (review-5 item 2):* the list runs after a successful delete. Gains: the
    function calls the service key only once the caller's own delete has succeeded, and no upload
    can land in the folder after the list, because uploads need the assignment row, which is

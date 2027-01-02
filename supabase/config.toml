@@ -504,6 +504,11 @@ verify_jwt = true
 [functions.notifications]
 verify_jwt = false
 
+# file-cleanup (ADR-0013): called only by pg_cron through pg_net with the same shared secret header
+# as notifications; the function checks the secret itself.
+[functions.file-cleanup]
+verify_jwt = false
+
 # invite-redeem (ADR-0010): the person redeeming an invite is signed out, so the gateway doesn't
 # check a token; the function refuses other sites' origins (the mobile app sends none) and
 # rate-limits by address.
