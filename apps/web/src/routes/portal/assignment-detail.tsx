@@ -1,6 +1,6 @@
-// Assignment page (R3a stories TS3, TS4, AS7; R3b FT1–FT3): the assignment and its questions,
-// publishing, then the students' work: online submissions, or one card per student for paper
-// homework.
+// Assignment page (R3a stories TS3, TS4, AS7; R3b FT1–FT3; item 2): the assignment and its
+// questions, publishing, then the students' work: submissions for online work and file hand-ins,
+// or one card per student for paper homework.
 
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -16,6 +16,7 @@ import {
   AssignmentDialog,
   ConfirmDialog,
   DueChip,
+  FilesCard,
   HoldResultsSetting,
   LoadError,
   NotFoundPanel,
@@ -33,14 +34,18 @@ import {
   PORTAL_SEO,
   PUBLISHING,
   SUBMISSIONS,
+  WORK_FILES,
   classPath,
 } from '@/constants';
-import { markingProgress } from '@/lib/assignments';
+import type { AssignmentKind } from '@/constants';
+import { acceptsStudentWork, assignmentKind, markingProgress } from '@/lib/assignments';
 import { buildPortalMeta } from '@/lib/seo';
 import { usePortalAction } from '@/lib/use-portal-action';
 import {
+  addAttachment,
   deleteAssignment,
   getAssignment,
+  removeAttachment,
   saveAssignment,
   setAssignmentPublished,
 } from '@/services';
@@ -73,7 +78,11 @@ export default function AssignmentDetailPage() {
 
   const assignment = loaded.data;
   const progress = markingProgress(assignment);
-  const isOnline = assignment.questionCount > 0;
+  const kind = assignmentKind(assignment);
+  const studentsHandIn = acceptsStudentWork(kind);
+  // A published file hand-in or paper homework has no questions to show; a draft's editor
+  // invites them, except on a file hand-in, which never has any.
+  const showQuestions = kind === 'online' || (!assignment.isPublished && kind !== 'file_handin');
   const refresh = () => revalidator.revalidate();
 
   async function confirmPublishChange() {
@@ -117,7 +126,7 @@ export default function AssignmentDetailPage() {
             />
             {assignment.isPublished && (
               <Typography variant="body2" color="textSecondary">
-                {isOnline
+                {studentsHandIn
                   ? SUBMISSIONS.progress(progress.returned, progress.total)
                   : MARKING_PAGE.progress(progress.marked, progress.total)}
               </Typography>
@@ -158,7 +167,7 @@ export default function AssignmentDetailPage() {
       )}
       {!assignment.isPublished && (
         <Alert severity="info" sx={{ mb: 4 }}>
-          {PUBLISHING.draftNote}
+          {kind === 'file_handin' ? PUBLISHING.draftNoteFileHandin : PUBLISHING.draftNote}
         </Alert>
       )}
 
@@ -177,7 +186,16 @@ export default function AssignmentDetailPage() {
           </Typography>
         </SectionCard>
 
-        {(isOnline || !assignment.isPublished) && (
+        <FilesCard
+          title={WORK_FILES.attachmentsHeading}
+          files={assignment.attachments}
+          emptyText={WORK_FILES.noAttachmentsStaff}
+          onAdd={(file) => addAttachment(assignment.id, file)}
+          onRemove={removeAttachment}
+          onChanged={refresh}
+        />
+
+        {showQuestions && (
           <>
             <QuestionList
               assignmentId={assignment.id}
@@ -186,7 +204,7 @@ export default function AssignmentDetailPage() {
               onChanged={refresh}
             />
             {/* Paper homework has no questions, so it never auto-returns and never shows this. */}
-            {isOnline && (
+            {kind === 'online' && (
               <HoldResultsSetting
                 assignmentId={assignment.id}
                 holdResults={assignment.holdResults}
@@ -198,7 +216,7 @@ export default function AssignmentDetailPage() {
           </>
         )}
 
-        <StudentWork assignment={assignment} isOnline={isOnline} onChanged={refresh} />
+        <StudentWork assignment={assignment} kind={kind} onChanged={refresh} />
       </Stack>
 
       {editing && (
@@ -222,7 +240,7 @@ export default function AssignmentDetailPage() {
         text={
           assignment.isPublished
             ? PUBLISHING.confirmUnpublishText
-            : PUBLISHING.confirmPublishText(assignment.className, isOnline)
+            : PUBLISHING.confirmPublishText(assignment.className, kind)
         }
         confirmLabel={assignment.isPublished ? PUBLISHING.unpublish : PUBLISHING.publish}
         busy={publishAction.busy}
@@ -243,14 +261,21 @@ export default function AssignmentDetailPage() {
   );
 }
 
-type StudentWorkProps = { assignment: AssignmentDetail; isOnline: boolean; onChanged: () => void };
+type StudentWorkProps = {
+  assignment: AssignmentDetail;
+  kind: AssignmentKind;
+  onChanged: () => void;
+};
 
-/** Drafts collect nothing yet; online work is marked per submission; paper homework per card. */
-function StudentWork({ assignment, isOnline, onChanged }: StudentWorkProps) {
+/**
+ * Drafts collect nothing yet; work students hand in themselves is marked per submission; paper
+ * homework per card.
+ */
+function StudentWork({ assignment, kind, onChanged }: StudentWorkProps) {
   if (!assignment.isPublished) {
     return <Typography color="textSecondary">{SUBMISSIONS.draftNote}</Typography>;
   }
-  if (isOnline) return <SubmissionsTable assignment={assignment} />;
+  if (acceptsStudentWork(kind)) return <SubmissionsTable assignment={assignment} />;
   if (assignment.students.length === 0) {
     return <Typography color="textSecondary">{MARKING_PAGE.noStudents}</Typography>;
   }

@@ -9,6 +9,8 @@ export { DueChip } from './DueChip';
 export { EnrolDialog } from './EnrolDialog';
 export { AnswersList, ProgressSummary, ResultsCard, scoreText } from './FamilyWork';
 export { FinishSignUpHint } from './FinishSignUpHint';
+export { FileHandInForm, MyFilesCard, OnlineWorkForm } from './FileHandInForm';
+export { FilesCard } from './FilesCard';
 export { FormDialog } from './FormDialog';
 export { GoogleButton } from './GoogleButton';
 export { FinishSignUpForm } from './FinishSignUpForm';

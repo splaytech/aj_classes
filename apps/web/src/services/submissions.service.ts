@@ -1,6 +1,7 @@
-// One student's online work, for staff (R3b story FT3): their answers, the marking, the overall
-// comment and returning it. The database checks the work was submitted, marks are within each
-// question's marks, and every answer has a mark before it's returned (F11–F13).
+// One student's online work, for staff (R3b story FT3; item 2): their answers and files, the
+// marking, the overall comment (and a file hand-in's one overall mark) and returning it. The
+// database checks the work was submitted, marks are within each question's marks (or the
+// maximum), and every answer has a mark before it's returned (F11–F13).
 
 import { getAssignment } from './assignments.service';
 import { toErrorKey } from './auth-errors';
@@ -45,12 +46,14 @@ export async function getSubmission(
       .eq('student_id', studentId);
     if (error) return fail(toErrorKey(error));
 
-    const { id, title, dueOn, classId, className, totalMarks, questions } = assignment.data;
+    const { id, title, dueOn, classId, className, totalMarks, questions, isFileHandin } =
+      assignment.data;
     return succeed({
-      assignment: { id, title, dueOn, classId, className, totalMarks, questions },
+      assignment: { id, title, dueOn, classId, className, totalMarks, questions, isFileHandin },
       student,
       result: assignment.data.results.find((result) => result.studentId === studentId) ?? null,
       answers: (data as AnswerRow[]).map(toAnswer),
+      files: assignment.data.studentFiles.filter((file) => file.studentId === studentId),
     });
   });
 }
@@ -66,6 +69,8 @@ function answerColumns(mark: AnswerMark): { awarded_marks?: number | null; feedb
 /**
  * Saves the marks and feedback (feedback only for multiple choice) and the overall comment, then returns
  * the work to the student when `returnWork` is set. Saving again is safe if one step fails.
+ * `overallMark` is for a file hand-in only: online work never passes it, so the answers' marks
+ * stay the only source of its mark (the database trigger adds them up).
  */
 export async function saveSubmission(
   assignmentId: string,
@@ -73,6 +78,7 @@ export async function saveSubmission(
   marks: AnswerMark[],
   comment: string,
   returnWork: boolean,
+  overallMark?: number | null,
 ): Promise<Result> {
   return attempt(async () => {
     const supabase = await getSupabase();
@@ -88,7 +94,11 @@ export async function saveSubmission(
 
     const { data, error } = await supabase
       .from('assignment_results')
-      .update({ feedback: comment.trim(), ...(returnWork ? { status: 'returned' } : {}) })
+      .update({
+        feedback: comment.trim(),
+        ...(overallMark !== undefined ? { mark: overallMark } : {}),
+        ...(returnWork ? { status: 'returned' } : {}),
+      })
       .eq('assignment_id', assignmentId)
       .eq('student_id', studentId)
       .select('student_id')

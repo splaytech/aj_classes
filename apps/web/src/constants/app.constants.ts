@@ -125,6 +125,59 @@ export const PHOTO_LIMITS = {
   outputQuality: 0.85,
 } as const;
 
+// Homework files (ADR-0003). Must match the checks in the assignment_files migration
+// (private.check_work_file, the register RPCs, the bucket and the 5-object folder cap).
+export const WORK_FILE_LIMITS = {
+  maxFiles: 5,
+  maxImageBytes: 2 * 1024 * 1024,
+  maxDocumentBytes: 10 * 1024 * 1024,
+  maxTotalBytes: 20 * 1024 * 1024,
+  maxImageEdge: 2000, // pixels, long edge
+  imageQuality: 0.8,
+  imageOutputType: 'image/jpeg', // every photo is re-encoded as JPEG, which drops location data
+  // JPEG has no transparency: a see-through PNG would turn black, so it's drawn on white.
+  imageBackground: '#ffffff',
+  storedTypes: [
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  ],
+  // Photos the browser may be able to read and re-encode. HEIC/HEIF only decode in Safari.
+  compressibleTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'],
+  heicTypes: ['image/heic', 'image/heif'],
+  acceptAttribute: '.pdf,.docx,image/jpeg,image/png,image/webp,image/heic,image/heif',
+  // Some systems leave a file's type empty (often .docx, sometimes .heic): go by its extension.
+  typesByExtension: {
+    pdf: 'application/pdf',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    heic: 'image/heic',
+    heif: 'image/heif',
+  },
+  // The extension in the storage path; must match private.parse_assignment_object.
+  extensionsByType: {
+    'application/pdf': 'pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+  },
+  fileNameMax: 200,
+  // Characters a file name can't contain (inclusive code point ranges): C0 and C1 controls, bidi
+  // controls that can disguise an extension, "/" and "\". Must match register_assignment_file.
+  unsafeNameRanges: [
+    [0x0001, 0x001f],
+    [0x007f, 0x009f],
+    [0x200e, 0x200f],
+    [0x202a, 0x202e],
+    [0x2066, 0x2069],
+    [0x002f, 0x002f],
+    [0x005c, 0x005c],
+  ],
+  downloadLinkSeconds: 60,
+} as const;
+
 // Account roles, as stored in the database (profiles.role). Staff manage classes; families
 // (R3b) use the student and parent pages.
 export const STAFF_ROLES = ['tutor', 'admin'] as const;

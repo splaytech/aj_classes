@@ -494,6 +494,11 @@ verify_jwt = true
 [functions.leads]
 verify_jwt = false
 
+# assignment-files (item 2, ADR-0003): called by signed-in staff from the web app. The gateway
+# checks the token; the function then lets the caller's own database rules decide.
+[functions.assignment-files]
+verify_jwt = true
+
 # notifications (ADR-0004): called only by pg_cron through pg_net with a shared secret header,
 # so the gateway doesn't check a token; the function checks the secret itself.
 [functions.notifications]

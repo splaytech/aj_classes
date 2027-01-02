@@ -516,6 +516,18 @@ select is((select count(*)::int from public.email_outbox where assignment_id = '
 select is((select count(*)::int from public.email_outbox where assignment_id = '00000000-0000-0000-0000-00000000e805'), 6,
   'Only the online work due tomorrow is reminded');
 
+-- A file hand-in has no questions but is online work: both emails cover it (AC-8.1, AC-8.5).
+insert into public.assignments (id, class_id, title, due_on, is_file_handin) values
+  ('00000000-0000-0000-0000-00000000e812', '00000000-0000-0000-0000-00000000c001', 'Hand in photos', (select today + 1 from melbourne), true);
+select pg_temp.publish('00000000-0000-0000-0000-00000000e812');
+select cmp_ok((select count(*) from pg_temp.queued('new_assignment', '00000000-0000-0000-0000-00000000e812')), '>', 0::bigint,
+  'Publishing a file hand-in queues "new assignment"');
+update public.assignments set published_at = now() - interval '3 days' where id = '00000000-0000-0000-0000-00000000e812';
+select private.queue_due_tomorrow_emails_for((select today from melbourne));
+select is((select count(*)::int from pg_temp.queued('due_tomorrow', '00000000-0000-0000-0000-00000000e812')), 6,
+  'A file hand-in due tomorrow and not handed in is reminded');
+delete from public.assignments where id = '00000000-0000-0000-0000-00000000e812';
+
 -- Draft work due tomorrow is never reminded.
 select pg_temp.unpublish('00000000-0000-0000-0000-00000000e805');
 delete from public.email_outbox;

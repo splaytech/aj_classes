@@ -6,14 +6,14 @@ Backend for staff sign-in from Release 2 onwards. Design: [R2a design](../docs/r
 
 Needs Docker Desktop running and the Supabase CLI (`brew install supabase/tap/supabase`).
 
-| Command (from the repo root) | What it does                                                                                                                 |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm db:start`              | Starts the local stack, applies migrations and `seed.sql`                                                                    |
-| `pnpm db:stop`               | Stops it                                                                                                                     |
-| `pnpm db:reset`              | Rebuilds the database from migrations + seed (wipes local data)                                                              |
-| `pnpm db:test`               | Runs the pgTAP tests in `tests/database/`                                                                                    |
-| `pnpm db:status`             | Shows local URLs and the publishable key for `apps/web/.env.local`                                                           |
-| `pnpm test:functions`        | End-to-end tests of the `account-admin`, `invite-redeem`, `leads` and `notifications` edge functions (stack must be running) |
+| Command (from the repo root) | What it does                                                                                                                                                                                        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm db:start`              | Starts the local stack, applies migrations and `seed.sql`                                                                                                                                           |
+| `pnpm db:stop`               | Stops it                                                                                                                                                                                            |
+| `pnpm db:reset`              | Rebuilds the database from migrations + seed (wipes local data)                                                                                                                                     |
+| `pnpm db:test`               | Runs the pgTAP tests in `tests/database/`                                                                                                                                                           |
+| `pnpm db:status`             | Shows local URLs and the publishable key for `apps/web/.env.local`                                                                                                                                  |
+| `pnpm test:functions`        | End-to-end tests of the `account-admin`, `invite-redeem`, `leads`, `notifications` and `assignment-files` edge functions, and homework uploads through the real Storage API (stack must be running) |
 
 Local addresses use the **553xx** ports, so this project can run next to other local Supabase projects:
 
@@ -24,15 +24,17 @@ Local addresses use the **553xx** ports, so this project can run next to other l
 | Mailpit (all local emails) | http://127.0.0.1:55324                                    |
 | Database                   | `postgresql://postgres:postgres@127.0.0.1:55322/postgres` |
 
-**Local accounts** are created by [`seed.sql`](seed.sql) (`admin@`, `newadmin@`, `tutor@`, `inactive@local.test`; since R3b also `parent@local.test`, the parent of Aarav Demo and Noah Demo, and `student@local.test`, Aarav Demo's own account; since open sign-up also `user@local.test`, a finished signed-up user who sees only Latest news; the local-only password is in that file). The seed also adds demo classes and online assignments in every state (returned, waiting for marking, to do, all multiple choice, draft). It never runs on staging or prod. `pnpm db:reset` recreates every account, so sign in again afterwards.
+**Local accounts** are created by [`seed.sql`](seed.sql) (`admin@`, `newadmin@`, `tutor@`, `inactive@local.test`; since R3b also `parent@local.test`, the parent of Aarav Demo and Noah Demo, and `student@local.test`, Aarav Demo's own account; since open sign-up also `user@local.test`, a finished signed-up user who sees only Latest news; the local-only password is in that file). The seed also adds demo classes and online assignments in every state (returned, waiting for marking, to do, all multiple choice, draft), and one file hand-in ("Worked solutions: fractions (upload)", item 2) with no files yet. It never runs on staging or prod. `pnpm db:reset` recreates every account, so sign in again afterwards.
 
 **Two-step locally:** `admin@local.test` has a local-only authenticator, and with `VITE_LOCAL_ADMIN_TWO_STEP_KEY` in `apps/web/.env.development.local` the dev server enters its code for you (design §16.1). Use `newadmin@local.test` to see the two-step setup screen.
 
 **Staff portal locally:** with the stack running, `pnpm dev` and open http://localhost:5173/portal/login. `apps/web/.env.local` needs `VITE_SUPABASE_URL=http://127.0.0.1:55321`, the publishable key from `pnpm db:status`, and `VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA` (see `apps/web/.env.example`). Use `pnpm dev`, not a production build: the production security policy only allows `*.supabase.co`, so a local build can't reach the local stack.
 
-**Edge functions** (`supabase/functions/`) are served by the local stack at http://127.0.0.1:55321/functions/v1/. `account-admin` (was `staff-admin` before R3b) handles staff, student and parent invites, deactivation and two-step resets, and emails invites itself through `EMAIL_TRANSPORT` (Mailpit locally; ADR-0010). `invite-redeem` is the signed-out redeem of an invite link (`verify_jwt = false`). Allowed browser origins are set in `config.toml` (`[edge_runtime.secrets]`); `invite-redeem` also answers a request with no `Origin` (the mobile app). The local stack serves functions from the folder it was **started in**, so start it from the worktree you are testing, and check with `docker inspect supabase_edge_runtime_aj_classes --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}'`. It also doesn't reload edited function code: after changing anything under `supabase/functions/`, run `docker restart supabase_edge_runtime_aj_classes` before testing. Hosted: run `supabase/scripts/deploy.sh`. **Hosted function secrets change only through `deploy.sh`**: never run `supabase secrets set` by hand, because it also copies the local values in `[edge_runtime.secrets]` (the Mailpit transport, `localhost` site URL and the public local worker secret) to the hosted project.
+**Edge functions** (`supabase/functions/`) are served by the local stack at http://127.0.0.1:55321/functions/v1/. `account-admin` (was `staff-admin` before R3b) handles staff, student and parent invites, deactivation and two-step resets, and emails invites itself through `EMAIL_TRANSPORT` (Mailpit locally; ADR-0010). `assignment-files` (item 2) deletes an assignment together with every file stored for it; it acts as the signed-in person, so their own database rules decide. `invite-redeem` is the signed-out redeem of an invite link (`verify_jwt = false`). Allowed browser origins are set in `config.toml` (`[edge_runtime.secrets]`); `invite-redeem` also answers a request with no `Origin` (the mobile app). The local stack serves functions from the folder it was **started in**, so start it from the worktree you are testing, and check with `docker inspect supabase_edge_runtime_aj_classes --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}'`. It also doesn't reload edited function code: after changing anything under `supabase/functions/`, run `docker restart supabase_edge_runtime_aj_classes` before testing. Hosted: run `supabase/scripts/deploy.sh`. **Hosted function secrets change only through `deploy.sh`**: never run `supabase secrets set` by hand, because it also copies the local values in `[edge_runtime.secrets]` (the Mailpit transport, `localhost` site URL and the public local worker secret) to the hosted project.
 
 **Portal emails locally** (ADR-0004, ADR-0008): when a tutor returns work or publishes new work, the database queues one email per active student and parent (`email_outbox`); at 15:10 Melbourne time the `due-tomorrow-reminders` job queues a reminder for online work due the next day that isn't handed in. Every 5 minutes `pg_cron` calls the local `notifications` function, which sends them to **Mailpit** (http://127.0.0.1:55324), never out. The seed's returned and published work queues eight on every `pnpm db:reset` (two "work returned", six "new assignment"). The function's local settings are in `config.toml` (`[edge_runtime.secrets]`: `EMAIL_TRANSPORT=mailpit`, the local-only `NOTIFY_WORKER_SECRET`); its address and secret for the cron job are in local Vault (`seed.sql`). To send without waiting: `curl -X POST http://127.0.0.1:55321/functions/v1/notifications -H 'x-notify-secret: local-notify-secret'`. After changing `config.toml`, restart the stack (`pnpm db:stop && pnpm db:start`) so the function sees it.
+
+**Homework files locally** (item 2, ADR-0003): tutor attachments and students' hand-ins live in the private `assignment-files` bucket of the local Storage, under `{assignment}/attachments/{file}.{ext}` and `{assignment}/submissions/{student}/{file}.{ext}`; `public.assignment_files` lists the ones that count. The app uploads, then registers each file, and the database checks the type, size and the 5-file / 20 MB caps again. **Unregistered objects (orphans):** an upload whose register never happened (tab closed mid-way, or a parallel upload past the soft cap) stays in Storage. The student sees it as "Upload didn't finish" with Remove, and deleting the assignment in the app removes it too. Don't delete an assignment with files from Studio or SQL: the rows cascade, but the objects stay in Storage. A sweep of old orphans is in the Later bucket. Browse the files in Studio → Storage.
 
 **Demo data:** `seed.sql` also creates three classes with weekly times, six fictional students ("… Demo") and a few assignments, so every staff page has something to show. The Maths class is hybrid and for Years 7–9 (ADR-0009), so the multi-year label and `Hybrid · <location>` show on the class pages and on the staff, student and parent timetables; the other two classes are single-year (Year 5 in person, Year 8 online).
 
@@ -194,7 +196,9 @@ To cut access, pick the narrowest step. None of them works per class:
    if the work must be gone. Export the consent records first ("Account deletion requests", step 2). There's no portal button. In the SQL editor, check you have the
    right student first:
    `select full_name from public.students where id = '<student id>';`
-   then:
+   Next, list their homework files (the rows go with the student, but the stored files don't):
+   `select name from storage.objects where bucket_id = 'assignment-files' and name like '%/submissions/<student id>/%';`
+   and delete each listed folder in Dashboard → Storage → `assignment-files`. Then:
    `delete from public.students where id = '<student id>';`
    Everything linked to the row goes with it, in every class: enrolments, parent links, results,
    answers, the consent recorded on the row, and their "work returned" email rows.
@@ -206,8 +210,8 @@ Staff can't "un-return" online work. A per-class "revoke past-class access" acti
 Later bucket (ADR-0007).
 
 **Guidance for tutors (security review S2):** students who have left still see later edits to a
-returned assignment's title and instructions. Don't put class-only links, meeting details or
-anything meant only for current students in an old assignment's instructions. Put them in a new
+returned assignment's title, instructions and attachments. Don't put class-only links, meeting
+details or anything meant only for current students in an old assignment. Put them in a new
 assignment instead.
 
 ### Deploy schema changes
