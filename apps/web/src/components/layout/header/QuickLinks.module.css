@@ -1,0 +1,78 @@
+/* Phones and tablets: its own full-width row under the logo, one equal half each. */
+.quickLinks {
+  display: flex;
+  flex: none;
+  width: calc(100% + 2 * var(--container-gutter));
+  order: 1;
+  height: var(--header-quick-row);
+  margin: 0 calc(-1 * var(--container-gutter));
+  border-top: 1px solid var(--color-border);
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--color-text-emphasis);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link + .link {
+  border-left: 1px solid var(--color-border);
+}
+
+.link:hover,
+.link:focus-visible,
+.link[aria-current='page'] {
+  color: var(--color-primary);
+}
+
+.link:focus-visible {
+  outline-offset: -3px;
+}
+
+.link svg {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  color: var(--color-primary);
+}
+
+/* Gold with navy text: allowed by the gold rule (F1.4). */
+.liveTag {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-secondary);
+  color: var(--color-text-emphasis);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Desktop (the same width as the full menu in Header.module.css): beside the menu. */
+@media (min-width: 1200px) {
+  .quickLinks {
+    width: auto;
+    order: 0;
+    gap: var(--space-3);
+    height: auto;
+    margin: 0 var(--space-3) 0 auto;
+    border: 0;
+  }
+
+  .link {
+    flex: none;
+    min-height: var(--tap-target);
+  }
+
+  .link + .link {
+    border: 0;
+  }
+
+  .link svg {
+    display: none;
+  }
+}

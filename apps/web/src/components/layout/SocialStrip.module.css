@@ -43,7 +43,7 @@
 }
 
 /* From here the header shows its full menu, so the icons sit at the right, above its buttons. */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .row {
     justify-content: flex-end;
   }

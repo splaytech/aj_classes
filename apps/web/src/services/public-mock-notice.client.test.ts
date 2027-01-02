@@ -48,6 +48,24 @@ describe('fetchMockNotices', () => {
     ['a failed request', answering([ROW], false)],
     ['a network error', vi.fn().mockRejectedValue(new Error('offline'))],
   ])('returns nothing for %s', async (_name, fetcher) => {
-    expect(await fetchMockNotices(CONFIG, fetcher)).toEqual([]);
+    expect(await fetchMockNotices(CONFIG, fetcher, [0, 0])).toEqual([]);
+  });
+
+  it('tries again after a dropped connection', async () => {
+    const fetcher = answering([ROW]).mockRejectedValueOnce(new Error('offline'));
+    expect(await fetchMockNotices(CONFIG, fetcher, [0, 0])).toEqual([{ opensAt: ROW.opens_at }]);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks only once when the answer is that no test is live', async () => {
+    const fetcher = answering([]);
+    await fetchMockNotices(CONFIG, fetcher, [0, 0]);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives up after the last retry', async () => {
+    const fetcher = vi.fn().mockRejectedValue(new Error('offline'));
+    await fetchMockNotices(CONFIG, fetcher, [0, 0]);
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
 });

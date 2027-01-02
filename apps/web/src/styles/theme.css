@@ -121,7 +121,9 @@
   --container-max: 1120px;
   --container-gutter: var(--space-4);
   --section-gap: var(--space-14); /* mobile */
-  --header-height: 4.5rem;
+  --header-bar: 4.5rem; /* logo and menu */
+  --header-quick-row: 2.75rem; /* Fees and Mock tests, under the logo below 1200px */
+  --header-height: calc(var(--header-bar) + var(--header-quick-row));
   --tap-target: 48px;
 
   /* Icons (Lucide outline set, ui-polish.md §1) */
@@ -143,5 +145,12 @@
   :root {
     --container-gutter: var(--space-8);
     --section-gap: var(--space-20);
+  }
+}
+
+/* The quick links move beside the menu (QuickLinks.module.css), so the header is one row. */
+@media (min-width: 1200px) {
+  :root {
+    --header-height: var(--header-bar);
   }
 }
