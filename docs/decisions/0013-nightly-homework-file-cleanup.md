@@ -17,16 +17,21 @@ Assignments deleted in the database, or whose clean-up failed, leave files behin
    database decides (`left_behind_assignment_objects`, service role only). The request carries
    no input.
 3. It reuses the email worker's Vault address and `NOTIFY_WORKER_SECRET`: nothing new to set up.
-4. **Brakes:** names that don't match our own path format are never listed; nothing is listed while
+4. **A 7-day wait.** The job first notes a left-behind file (`private.left_behind_files`) and removes
+   it only once it has been left behind for 7 days, as long as database backups are kept. Putting
+   the student or assignment back in that time keeps the files. (Security review, 2 Jan 2027.)
+5. **Brakes:** names that don't match our own path format are never listed; nothing is listed while
    `students` or `assignments` is empty (it looks like a restore); at most 1000 files a night.
-5. Logs hold counts and error codes, never paths.
+6. Logs hold counts and error codes, never paths.
 
 ## Consequences
 
-- Any way of deleting a student now clears their files by the next morning.
+- Any way of deleting a student now clears their files about a week later.
 - Archived students keep their files: the row still exists.
-- Once the job has run, a student deleted by mistake can't get their files back. Database backups
-  don't hold files.
+- After that week the files can't be brought back. Database backups don't hold files.
+- The worker secret now also lets its holder start this clean-up, which takes no input. Change it
+  in both places together (Vault and `deploy.sh`), as before.
+- If the very last student is deleted, their files stay until another student is added.
 - Uploads a student never finished, where the student and assignment still exist, stay (as before).
 
 ## Alternatives rejected

@@ -34,6 +34,11 @@ insert into storage.objects (bucket_id, name) values
 delete from vault.secrets where name in ('notify_worker_url', 'notify_worker_secret');
 select vault.create_secret('http://worker.test/functions/v1/notifications', 'notify_worker_url');
 select vault.create_secret('test-worker-secret', 'notify_worker_secret');
+-- Notes what is left behind, then pretends that was this long ago.
+create function pg_temp.seen_ago(age interval) returns void language sql as $$
+  select private.note_left_behind_files();
+  update private.left_behind_files set first_seen_at = now() - age;
+$$;
 create function pg_temp.cleanup_calls() returns int language sql as $$
   select count(*)::int from net.http_request_queue where url = 'http://worker.test/functions/v1/file-cleanup'
 $$;
@@ -44,11 +49,28 @@ select private.kick_file_cleanup();
 select is(pg_temp.cleanup_calls(), 0, 'Nothing left behind: the function isn''t called');
 
 delete from public.students where id = '00000000-0000-0000-0000-00000000d002';
+select private.kick_file_cleanup();
+select is((select count(*) from private.left_behind_files), 1::bigint, 'The first night only notes the file');
+select pg_temp.seen_ago('6 days 23 hours');
+select private.kick_file_cleanup();
+select is_empty($$ select * from public.left_behind_assignment_objects() $$, 'It waits for 7 days');
+select is(pg_temp.cleanup_calls(), 0, 'so the function isn''t called');
+select pg_temp.seen_ago('7 days');
+
+savepoint before_undo;
+insert into public.students (id, full_name) values ('00000000-0000-0000-0000-00000000d002', 'Kid Goes');
+select is_empty($$ select * from public.left_behind_assignment_objects() $$,
+  'A student put back keeps their files, even on the last day');
+select private.kick_file_cleanup();
+select is_empty($$ select * from private.left_behind_files $$, 'and their clock is forgotten');
+rollback to savepoint before_undo;
+
 select results_eq($$ select * from public.left_behind_assignment_objects() $$,
   $$ values ('00000000-0000-0000-0000-00000000e001/submissions/00000000-0000-0000-0000-00000000d002/00000000-0000-0000-0000-0000000f0003.jpg') $$,
   'A deleted student''s files are left behind, and nobody else''s');
 
 delete from public.assignments where id = '00000000-0000-0000-0000-00000000e002';
+select pg_temp.seen_ago('7 days');
 select results_eq($$ select * from public.left_behind_assignment_objects() $$,
   $$ values
     ('00000000-0000-0000-0000-00000000e001/submissions/00000000-0000-0000-0000-00000000d002/00000000-0000-0000-0000-0000000f0003.jpg'),

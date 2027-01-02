@@ -27,6 +27,11 @@ const cleanUp = (secret, method = 'POST') =>
     body: method === 'POST' ? {} : undefined,
     headers: secret ? { 'x-notify-secret': secret } : {},
   });
+/** Notes what is left behind, as the nightly job does, then pretends that was this long ago. */
+const noteLeftBehind = (age) =>
+  sql(
+    `select private.note_left_behind_files(); update private.left_behind_files set first_seen_at = now() - interval '${age}' where name like '${assignment}/%'`,
+  );
 const first = (output) => output.split('\n')[0];
 const classId = sql(
   `select id from public.classes where name = 'Selective Entry Maths & Reasoning'`,
@@ -79,6 +84,15 @@ try {
 
   sql(`delete from public.students where id = '${goneStudent}'`);
 
+  noteLeftBehind('6 days');
+  const tooSoon = await cleanUp(LOCAL_WORKER_SECRET);
+  check(
+    'Six days after the student is deleted their files are still there',
+    tooSoon.status === 200 && (await isStored(gone[0])) && (await isStored(gone[1])),
+    JSON.stringify(tooSoon.json),
+  );
+  noteLeftBehind('7 days');
+
   const tutor = (await signIn('tutor@local.test')).access_token;
   const refusals = [
     await cleanUp(null),
@@ -96,7 +110,7 @@ try {
 
   const cleaned = await cleanUp(LOCAL_WORKER_SECRET);
   check(
-    'The clean-up removes the deleted student’s files',
+    'After 7 days the clean-up removes the deleted student’s files',
     cleaned.status === 200 &&
       cleaned.json?.data?.removedObjects === 2 &&
       cleaned.json.data.leftoverObjects === 0 &&
@@ -117,6 +131,7 @@ try {
   );
 
   sql(`delete from public.assignments where id = '${assignment}'`);
+  noteLeftBehind('7 days');
   const afterAssignment = await cleanUp(LOCAL_WORKER_SECRET);
   check(
     'Files of an assignment deleted in the database go too',
