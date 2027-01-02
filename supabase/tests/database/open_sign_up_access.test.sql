@@ -13,7 +13,7 @@ select tests.create_staff('00000000-0000-0000-0000-0000000ab002', 'ax-admin@test
 create temp table ax_tables (name text primary key, insert_cols text, update_col text, can_delete boolean, sample jsonb);
 insert into ax_tables (name) values
   ('classes'), ('class_sessions'), ('enrolments'), ('students'), ('student_guardians'),
-  ('assignments'), ('assignment_questions'), ('assignment_answers'), ('assignment_results'),
+  ('assignments'), ('assignment_questions'), ('assignment_answers'), ('assignment_results'), ('assignment_files'),
   ('email_outbox'), ('audit_log'), ('enquiries'), ('enquiry_rate_limits'), ('notification_settings'),
   ('posts');
 update ax_tables t set
@@ -111,6 +111,8 @@ select unnest(array[
   'parent_children()', 'parent_give_consent(uuid)', 'request_account_deletion()',
   'set_my_consents(boolean,boolean,boolean,boolean,boolean)',
   'sign_up_email_open()', 'sign_up_guard_ready()', 'sign_up_status()', 'student_assignment(uuid)', 'student_assignments()',
+  'staff_register_attachment(uuid,text,text)', 'staff_remove_attachment(uuid)',
+  'student_register_file(uuid,text,text)', 'student_remove_file(uuid)',
   'student_save_answer(uuid,uuid,integer,text)', 'student_submit(uuid)', 'student_timetable()'
 ]) as signature;
 
@@ -183,6 +185,14 @@ begin
   return next ok(tests.write_refused(format(
       'insert into storage.objects (bucket_id, name) values (''avatars'', %L)', p_user || '/avatar.png')),
     'AC-26: uploading an avatar is refused' || label);
+  return next ok(tests.write_refused(format(
+      'insert into storage.objects (bucket_id, name, owner_id) values (''assignment-files'', %L, %L)',
+      ids.assignment || '/submissions/' || ids.student || '/' || p_user || '.pdf', p_user)),
+    'AC-26: uploading homework is refused' || label);
+  return next ok(tests.write_refused(format(
+      'insert into storage.objects (bucket_id, name, owner_id) values (''assignment-files'', %L, %L)',
+      ids.assignment || '/attachments/' || p_user || '.pdf', p_user)),
+    'AC-26: uploading a worksheet is refused' || label);
 
   -- Every pinned function: raises or returns nothing (AC-26)
   calls := array[
@@ -232,6 +242,12 @@ begin
     'select * from public.parent_children()',
     format('select public.parent_give_consent(%L)::text', ids.student),
     'select public.set_my_consents(true, true, true)::text',
+    format('select public.staff_register_attachment(%L, %L, ''x.pdf'')::text', ids.assignment,
+      ids.assignment || '/attachments/' || p_user || '.pdf'),
+    format('select public.staff_remove_attachment(%L)', p_user),
+    format('select public.student_register_file(%L, %L, ''x.pdf'')::text', ids.assignment,
+      ids.assignment || '/submissions/' || ids.student || '/' || p_user || '.pdf'),
+    format('select public.student_remove_file(%L)', p_user),
     format('select * from public.student_assignment(%L)', ids.assignment),
     'select * from public.student_assignments()',
     format('select public.student_save_answer(%L, %L, 0, ''x'')::text', ids.assignment, ids.question),

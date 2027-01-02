@@ -88,6 +88,20 @@ describe('toErrorKey', () => {
     );
   });
 
+  it.each([
+    ['file_type', 'fileType'],
+    ['file_too_large', 'fileTooLarge'],
+    ['file_empty', 'fileEmpty'],
+    ['files_too_large', 'filesTooLarge'],
+    ['too_many_files', 'tooManyFiles'],
+    ['file_missing', 'fileMissing'],
+    ['no_files', 'noFiles'],
+    ['file_handin_has_questions', 'fileHandinHasQuestions'],
+    ['file_handin_has_no_questions', 'fileHandinNoQuestions'],
+  ])('maps the homework-file key %s (item 2)', (raised, expected) => {
+    expect(toErrorKey({ code: 'P0001', message: raised })).toBe(expected);
+  });
+
   it('falls back to a generic message', () => {
     expect(toErrorKey(undefined)).toBe('unknown');
     expect(toErrorKey({ code: 'something_new' })).toBe('unknown');

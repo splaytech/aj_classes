@@ -1,7 +1,7 @@
-// Marking one student's online work (R3b story FT3): their answers, marks and feedback for the
-// written answers, feedback for multiple choice (it marks itself; item 7 AC-7.4), an overall
-// comment, then Return to student.
-// The database refuses marks above a question's marks and returning with unmarked answers.
+// Marking one student's online work (R3b story FT3; item 2): their answers and files, marks and
+// feedback for the written answers, feedback for multiple choice (it marks itself), an overall comment (and, on a
+// file hand-in with a maximum, one optional overall mark), then Return to student. The database
+// refuses marks above a question's marks (or the maximum) and returning with unmarked answers.
 
 import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined';
 import Alert from '@mui/material/Alert';
@@ -17,6 +17,7 @@ import type { ClientLoaderFunctionArgs } from 'react-router';
 
 import {
   ConfirmDialog,
+  FilesCard,
   LoadError,
   NotFoundPanel,
   PageHeader,
@@ -28,9 +29,10 @@ import {
   PORTAL_SEO,
   QUESTION_LIMITS,
   SUBMISSION_PAGE,
+  WORK_FILES,
   assignmentPath,
 } from '@/constants';
-import { isLate } from '@/lib/assignments';
+import { acceptsStudentWork, assignmentKind, isLate } from '@/lib/assignments';
 import { formatDateTime } from '@/lib/format';
 import { formatMarks, optionLetter, parseAnswerMark } from '@/lib/questions';
 import { buildPortalMeta } from '@/lib/seo';
@@ -42,6 +44,7 @@ type MarkDraft = { markText: string; feedback: string };
 
 const HANDED_IN = new Set(['submitted', 'marked', 'returned']);
 const FORM_ERROR = 'form';
+const OVERALL_MARK_ERROR = 'overallMark';
 
 export function meta() {
   return buildPortalMeta(PORTAL_SEO.submission);
@@ -63,7 +66,13 @@ export default function SubmissionPage() {
 }
 
 function SubmissionForm({ submission, onSaved }: { submission: Submission; onSaved: () => void }) {
-  const { assignment, student, result, answers } = submission;
+  const { assignment, student, result, answers, files } = submission;
+  const kind = assignmentKind({
+    isFileHandin: assignment.isFileHandin,
+    questionCount: assignment.questions.length,
+  });
+  // A file hand-in has one overall mark, typed by the tutor, when it has a maximum (AC-2.9).
+  const takesOverallMark = kind === 'file_handin' && assignment.totalMarks !== null;
   const handedIn = result !== null && HANDED_IN.has(result.status);
   const isReturned = result?.status === 'returned';
   const answerFor = (questionId: string) =>
@@ -83,6 +92,9 @@ function SubmissionForm({ submission, onSaved }: { submission: Submission; onSav
     ),
   );
   const [comment, setComment] = useState(result?.feedback ?? '');
+  const [overallMarkText, setOverallMarkText] = useState(
+    result?.mark === null || result?.mark === undefined ? '' : String(result.mark),
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmingReturn, setConfirmingReturn] = useState(false);
   const action = usePortalAction();
@@ -115,17 +127,30 @@ function SubmissionForm({ submission, onSaved }: { submission: Submission; onSav
     if (returnWork && marks.some((mark) => mark.awardedMarks === null)) {
       problems[FORM_ERROR] = SUBMISSION_PAGE.needsAllMarks;
     }
+    // Optional, like paper homework's: an empty mark returns the work with feedback only.
+    const overall = parseAnswerMark(overallMarkText, assignment.totalMarks ?? 0);
+    if (takesOverallMark && overall.error) problems[OVERALL_MARK_ERROR] = overall.error;
     setErrors(problems);
     if (Object.keys(problems).length > 0) return;
 
     const saved = await action.run(
-      () => saveSubmission(assignment.id, student.id, marks, comment, returnWork),
+      () =>
+        saveSubmission(
+          assignment.id,
+          student.id,
+          marks,
+          comment,
+          returnWork,
+          takesOverallMark ? overall.value : undefined,
+        ),
       returnWork ? SUBMISSION_PAGE.returned : SUBMISSION_PAGE.saved,
     );
     if (saved) onSaved();
   }
 
-  const score = currentScore(assignment.questions, answers, drafts);
+  const score = takesOverallMark
+    ? parseAnswerMark(overallMarkText, assignment.totalMarks ?? 0).value
+    : currentScore(assignment.questions, answers, drafts);
   const late = isLate(result?.submittedAt ?? null, assignment.dueOn);
 
   return (
@@ -153,7 +178,7 @@ function SubmissionForm({ submission, onSaved }: { submission: Submission; onSav
                 {SUBMISSION_PAGE.returnedOn(formatDateTime(result.returnedAt))}
               </Typography>
             )}
-            {handedIn && assignment.totalMarks !== null && (
+            {handedIn && assignment.totalMarks !== null && score !== null && (
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
                 {SUBMISSION_PAGE.score(formatMarks(score), assignment.totalMarks)}
               </Typography>
@@ -163,7 +188,13 @@ function SubmissionForm({ submission, onSaved }: { submission: Submission; onSav
       />
 
       <Stack spacing={4}>
-        {!handedIn && <Alert severity="info">{SUBMISSION_PAGE.notSubmitted}</Alert>}
+        {!handedIn && (
+          <Alert severity="info">
+            {kind === 'file_handin'
+              ? SUBMISSION_PAGE.notSubmittedFiles
+              : SUBMISSION_PAGE.notSubmitted}
+          </Alert>
+        )}
         {isReturned && <Alert severity="info">{SUBMISSION_PAGE.returnedNote}</Alert>}
 
         {assignment.questions.map((question, index) => (
@@ -178,9 +209,30 @@ function SubmissionForm({ submission, onSaved }: { submission: Submission; onSav
           />
         ))}
 
+        {handedIn && acceptsStudentWork(kind) && (
+          <FilesCard
+            title={WORK_FILES.studentFilesHeading}
+            files={files}
+            emptyText={WORK_FILES.noFilesHandedIn}
+            onChanged={onSaved}
+          />
+        )}
+
         {handedIn && (
           <SectionCard title={SUBMISSION_PAGE.commentHeading}>
             <Stack spacing={3}>
+              {takesOverallMark && assignment.totalMarks !== null && (
+                <TextField
+                  type="number"
+                  label={SUBMISSION_PAGE.overallMarkLabel(assignment.totalMarks)}
+                  value={overallMarkText}
+                  onChange={(event) => setOverallMarkText(event.target.value)}
+                  error={Boolean(errors[OVERALL_MARK_ERROR])}
+                  helperText={errors[OVERALL_MARK_ERROR] || SUBMISSION_PAGE.overallMarkHint}
+                  slotProps={{ htmlInput: { min: 0, max: assignment.totalMarks, step: 0.5 } }}
+                  sx={{ maxWidth: 240 }}
+                />
+              )}
               <TextField
                 label={SUBMISSION_PAGE.commentLabel}
                 value={comment}

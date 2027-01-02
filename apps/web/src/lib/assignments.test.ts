@@ -4,6 +4,8 @@ import { ASSIGNMENT_VALIDATION } from '@/constants';
 import type { AssignmentSummary } from '@/services';
 
 import {
+  acceptsStudentWork,
+  assignmentKind,
   byDueDate,
   dueState,
   isLate,
@@ -78,8 +80,35 @@ describe('byDueDate', () => {
   });
 });
 
+describe('assignmentKind', () => {
+  it('tells the three kinds apart (ADR-0002)', () => {
+    expect(assignmentKind({ isFileHandin: true, questionCount: 0 })).toBe('file_handin');
+    expect(assignmentKind({ isFileHandin: false, questionCount: 3 })).toBe('online');
+    expect(assignmentKind({ isFileHandin: false, questionCount: 0 })).toBe('paper');
+  });
+
+  it('goes by the flag first (the database never lets a file hand-in have questions)', () => {
+    expect(assignmentKind({ isFileHandin: true, questionCount: 2 })).toBe('file_handin');
+  });
+});
+
+describe('acceptsStudentWork', () => {
+  it('is true for online work and file hand-ins, false for paper homework', () => {
+    expect(acceptsStudentWork('online')).toBe(true);
+    expect(acceptsStudentWork('file_handin')).toBe(true);
+    expect(acceptsStudentWork('paper')).toBe(false);
+  });
+});
+
 describe('validateAssignment', () => {
-  const valid = { classId: 'c', title: 'Fractions', instructions: '', dueOn: null, maxMark: 20 };
+  const valid = {
+    classId: 'c',
+    title: 'Fractions',
+    instructions: '',
+    dueOn: null,
+    maxMark: 20,
+    isFileHandin: false,
+  };
 
   it('accepts a normal assignment, with or without marks', () => {
     expect(validateAssignment(valid)).toEqual({});
@@ -129,6 +158,7 @@ describe('summariseWork', () => {
     isPublished: true,
     holdResults: false,
     questionCount: 0,
+    isFileHandin: false,
     totalMarks: 10,
   };
 

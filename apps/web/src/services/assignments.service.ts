@@ -3,6 +3,8 @@
 // mark limits (R3a design §3–§4, R3b §3). Questions and online submissions are in
 // questions.service.ts and submissions.service.ts.
 
+import { callEdgeFunction } from './account-admin.client';
+import { listAssignmentFiles } from './assignment-files.service';
 import { toErrorKey } from './auth-errors';
 import { toStudentSummary } from './classes.service';
 import type { StudentRow } from './classes.service';
@@ -22,7 +24,7 @@ import type {
 } from './types';
 
 const ASSIGNMENT_COLUMNS = `
-  id, class_id, title, instructions, due_on, max_mark, status, hold_results,
+  id, class_id, title, instructions, due_on, max_mark, status, hold_results, is_file_handin,
   class:classes!inner(name, is_active, enrolments(student_id)),
   assignment_questions(marks),
   assignment_results(student_id, status)
@@ -40,6 +42,7 @@ type AssignmentRow = {
   max_mark: number | null;
   status: 'draft' | 'published';
   hold_results: boolean;
+  is_file_handin: boolean;
   class: { name: string; is_active: boolean; enrolments: { student_id: string }[] };
   assignment_questions: { marks: number }[];
   assignment_results: { student_id: string; status: ResultStatus }[];
@@ -69,6 +72,7 @@ function toAssignmentSummary(row: AssignmentRow): AssignmentSummary {
     isPublished: row.status === 'published',
     holdResults: row.hold_results,
     questionCount: questionMarks.length,
+    isFileHandin: row.is_file_handin,
     totalMarks:
       questionMarks.length > 0
         ? questionMarks.reduce((sum, marks) => sum + marks, 0)
@@ -124,7 +128,7 @@ export async function getAssignment(assignmentId: string): Promise<Result<Assign
     if (!data) return fail('notFound');
 
     const assignment = toAssignmentSummary(data as unknown as AssignmentRow);
-    const [students, results, questions] = await Promise.all([
+    const [students, results, questions, files] = await Promise.all([
       supabase
         .from('enrolments')
         .select('student:students(id, full_name, year_level, is_active)')
@@ -135,10 +139,12 @@ export async function getAssignment(assignmentId: string): Promise<Result<Assign
         .select(QUESTION_COLUMNS)
         .eq('assignment_id', assignmentId)
         .order('position'),
+      listAssignmentFiles(assignmentId),
     ]);
     if (students.error) return fail(toErrorKey(students.error));
     if (results.error) return fail(toErrorKey(results.error));
     if (questions.error) return fail(toErrorKey(questions.error));
+    if (!files.ok) return files;
 
     return succeed({
       ...assignment,
@@ -149,6 +155,8 @@ export async function getAssignment(assignmentId: string): Promise<Result<Assign
         .sort((a, b) => a.fullName.localeCompare(b.fullName)),
       results: (results.data as unknown as ResultRow[]).map(toResult),
       questions: (questions.data as unknown as QuestionRow[]).map(toQuestion),
+      attachments: files.data.filter((file) => file.studentId === null),
+      studentFiles: files.data.filter((file) => file.studentId !== null),
     });
   });
 }
@@ -161,6 +169,7 @@ export async function saveAssignment(input: AssignmentInput): Promise<Result<str
     instructions: input.instructions.trim(),
     due_on: input.dueOn,
     max_mark: input.maxMark,
+    is_file_handin: input.isFileHandin,
   };
 
   return attempt(async () => {
@@ -212,19 +221,13 @@ export async function setHoldResults(assignmentId: string, hold: boolean): Promi
   });
 }
 
-/** Deletes an assignment and all its marks (R3a review H16). */
+/**
+ * Deletes an assignment, all its marks (R3a review H16) and every file stored for it (item 2,
+ * AC-2.14). Storage objects don't cascade, so the assignment-files edge function does both.
+ */
 export async function deleteAssignment(assignmentId: string): Promise<Result> {
-  return attempt(async () => {
-    const supabase = await getSupabase();
-    const { data, error } = await supabase
-      .from('assignments')
-      .delete()
-      .eq('id', assignmentId)
-      .select('id')
-      .maybeSingle();
-    if (error) return fail(toErrorKey(error));
-    return data ? succeed() : fail('notAllowed');
-  });
+  const result = await callEdgeFunction('assignment-files', 'delete-assignment', { assignmentId });
+  return result.ok ? succeed() : result;
 }
 
 /**

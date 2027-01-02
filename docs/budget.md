@@ -8,7 +8,7 @@
 > Cloudflare Pages, Cloudflare Access (Zero Trust) and Cloudflare DNS for web hosting, an Apple
 > Developer Program and Google Play Console for a mobile app. The project actually runs on
 > **Vercel** (confirmed: `curl -I https://ajclasses.com.au` returns `server: Vercel`), with DNS at
-> the domain registrar (Squarespace), **hosted Supabase** (Sydney, currently Free tier), **Zoho
+> the domain registrar (Squarespace), **hosted Supabase** (Sydney, on Pro since 2 Jan 2027), **Zoho
 > CRM Free + Zoho Invoice**, **Resend** for transactional email, and **Cloudflare Turnstile** —
 > just the anti-spam widget, not Cloudflare's hosting or DNS products.
 
@@ -18,12 +18,11 @@
 
 | | Monthly | Yearly |
 |---|---|---|
-| **Current running cost** | **≈ A$12.65** | **≈ A$152** |
-| **After Supabase Pro** (planned, see §3.1 — triggered by real family data going live, owner decision O3) | **≈ A$51.40** | **≈ A$617** |
+| **Current running cost** (Supabase Pro since 2 Jan 2027, owner decision O3) | **≈ A$51.40** | **≈ A$617** |
+| Before Supabase Pro | ≈ A$12.65 | ≈ A$152 |
 
-Almost all of the current cost is the domain and Google Workspace. Every platform service in
-active use runs on a free tier, including Supabase itself for now. The one cost already on the
-horizon is Supabase Pro — see [§3.1](#31-supabase-free-vs-pro) and [§5](#5-upgrade-triggers-when-free-stops-being-enough).
+The current cost is Supabase Pro, the domain and Google Workspace. Every other platform service in
+active use runs on a free tier. See [§3.1](#31-supabase-free-vs-pro) and [§5](#5-upgrade-triggers-when-free-stops-being-enough).
 
 There is no mobile app in scope in current docs, so there are no Apple Developer Program or
 Google Play Console costs (these appeared in the previous version of this doc and have been
@@ -51,7 +50,7 @@ removed — see §2).
 | Service | Used for | Free tier (key limits) | Cost |
 |---|---|---|---|
 | **Vercel** | Web hosting (production + preview/staging deploys) | Hobby plan: 100 GB bandwidth / mo, 1M edge requests / mo, preview deployments per branch with built-in login protection. See ⚠️ below | A$0 (unconfirmed plan — see note) |
-| **Supabase** | DB, Auth, Storage, Edge Functions | Free tier: 500 MB DB, 1 GB storage, 5 GB egress, 50k MAU, 500k function calls. **Pauses after 1 week idle. No backups** | A$0 (planned upgrade to Pro — see §3.1) |
+| **Supabase** | DB, Auth, Storage, Edge Functions | Pro: 8 GB DB, 100 GB storage, 250 GB egress, 100k MAU, 2M function calls. Daily database backups, 7 days kept (stored files aren't in them) | ≈ A$38.75 (US$25, see §3.1) |
 | **Zoho CRM** | Lead capture from the enquiry form, converted to contacts on enrolment | Free edition: API included, 5,000 API credits / day, 5,000 records | A$0 |
 | **Zoho Invoice** | Family invoicing, customer portal, connected to Zoho CRM | Free / included with the CRM Free setup; finance integrations (e.g. Connect) may not be in CRM Free — see [leads-and-crm.md §4](requirements/release-2/leads-and-crm.md) | A$0 |
 | **Resend** | Auth + transactional email (sign-in, invite (Resend API since ADR-0010), reset, Zoho-adjacent enquiry mail), and the app's portal emails: "work returned", "new assignment" and "due tomorrow" (one app cap for all three: 70 per rolling 24 h, so sign-in always keeps 30; ADR-0008) | 3,000 / mo, **100 / day**, 3 domains | A$0 |
@@ -80,7 +79,7 @@ USD prices exclude GST. Overseas suppliers don't charge GST to a GST-registered 
 
 ### 3.1 Supabase: Free vs Pro
 
-| | **Free (current)** | **Pro (planned — owner decision O3)** |
+| | **Free (until 2 Jan 2027)** | **Pro (current — owner decision O3)** |
 |---|---|---|
 | **Price** | US$0 | **US$25 / mo per organisation** (includes US$10 compute credit) |
 | Projects | 2 active (paused ones don't count) | Unlimited. Each project on Micro compute costs about **US$10 / mo**, and the first is covered by the credit |
@@ -96,16 +95,14 @@ USD prices exclude GST. Overseas suppliers don't charge GST to a GST-registered 
 | Support | Community | Email |
 | Spend cap | n/a (hard limits) | On by default, so no surprise bills |
 
-**Current state:** the project runs on the **Free** tier (US$0 / A$0). This is a deliberate,
-known gap, not an oversight: [go-live.md §6, owner decision O3](requirements/release-2/go-live.md)
-records that the project should **move to Pro before real family data** goes live — specifically
-to get daily backups and stop the project pausing on idle. As of this revision that move has not
-happened yet, so Supabase Pro is a **planned, upcoming cost**, not one currently being paid.
+**Current state:** the project has been on **Pro** since 2 Jan 2027 ([go-live.md, owner decision
+O3](requirements/release-2/go-live.md)), for daily database backups, no idle pausing and room for
+homework uploads. The backups cover the database only, not the files students and tutors upload.
 
 | Setup | How | USD / mo | **≈ AUD / mo** |
 |---|---|---|---|
-| **Current: Free** | Single free project | $0 | **A$0** |
-| **Planned: Pro** | Move the project to Pro (owner decision O3) | $25 | **A$38.75** |
+| Before: Free | Single free project | $0 | **A$0** |
+| **Now: Pro** | The project on Pro (owner decision O3) | $25 | **A$38.75** |
 
 > **Trigger to act:** before real family/student data is stored (student submissions, marks,
 > enquiry PII at scale). Moving to Pro adds **≈ A$38.75 / mo** on top of the current A$12.65 / mo
@@ -137,8 +134,8 @@ The fixed costs are the domain and Google Workspace: **A$12.65 / mo** (A$152 / y
 
 | Scenario | Web | Supabase | **≈ AUD / mo** | **≈ AUD / yr** |
 |---|---|---|---|---|
-| **A: Current state** ⭐ | Vercel Hobby (unconfirmed — see §2) | Free | **A$12.65** | **A$152** |
-| **B: Supabase Pro** (planned, O3) | Vercel Hobby (unconfirmed) | Pro | **A$51.40** | **A$617** |
+| A: Before Pro | Vercel Hobby (unconfirmed — see §2) | Free | A$12.65 | A$152 |
+| **B: Current state, Supabase Pro** ⭐ | Vercel Hobby (unconfirmed) | Pro | **A$51.40** | **A$617** |
 | C: Vercel Pro, Supabase free | Vercel Pro | Free | A$43.65 | A$524 |
 | D: Vercel Pro, Supabase Pro | Vercel Pro | Pro | A$82.40 | A$989 |
 
@@ -148,9 +145,9 @@ The fixed costs are the domain and Google Workspace: **A$12.65 / mo** (A$152 / y
 
 | Constraint | Impact | Free workaround |
 |---|---|---|
-| Supabase project **pauses after 7 days idle** | The project may pause before real users arrive or between quiet periods | A daily cron/health check keeps it warm, or restore from the dashboard in about a minute |
-| Supabase **no backups** on Free | Losing data (student submissions, marks, enquiries) can't be undone | Until the Pro move (O3), take manual `pg_dump` snapshots periodically; this is the main reason Pro is planned |
-| Supabase **1 GB storage** | Submissions (PDF / JPG / DOCX) are the main thing that fills it | 10 MB per-file limit, compress images on the client |
+| Supabase project **pauses after 7 days idle** (Free only; gone on Pro) | The project may pause before real users arrive or between quiet periods | A daily cron/health check keeps it warm, or restore from the dashboard in about a minute |
+| Supabase backups **don't include stored files** | A deleted or lost homework file can't be restored; the database goes back up to 7 days | Accepted for now; a separate copy of the files is a possible later step |
+| Supabase storage (**100 GB on Pro**, since 2 Jan 2027) | Submissions (PDF / JPG / DOCX) are the main thing that fills it. Student uploads exist from build-queue item 2; on Free, ≈ 3–6 MB per 3-photo hand-in fills 1 GB within a few hundred submissions | 10 MB per document, 5 files and 20 MB per student per assignment; photos are shrunk to 2000 px and re-encoded as JPEG in the browser (≤ 2 MB each; a synthetic 12 MP test photo stored at about 0.6 MB) |
 | Resend **100 emails / day** | A busy day (invites, resets, enquiry-adjacent mail) could approach the limit | Portal emails (all three kinds together) are capped at 70 per rolling 24 h; overflow waits and shows as "Daily limit" in Admin → Emails, and "new assignment" / "due tomorrow" emails that would go out after their deadline show as "Too late to send". At item 3's planning volume the three kinds come to ≈ 135 a day, so the cap covers about **30 active portal students** (02b §8.6). Monitor that page; upgrade trigger below |
 | Zoho CRM Free **5,000 API credits / day** | Shared across all lead-sync calls | Far above a tutoring business's enquiry volume today (see [leads-and-crm.md G7](requirements/release-2/leads-and-crm.md)) |
 | Mux **10 videos** | Caps private tutoring video library | Switch to pay-as-you-go when the library grows (see below) |
@@ -161,16 +158,14 @@ The fixed costs are the domain and Google Workspace: **A$12.65 / mo** (A$152 / y
 
 | Trigger | Upgrade | Extra cost / mo |
 |---|---|---|
-| Real family/student data goes live and you want managed backups, no pausing, or storage > 1 GB (**owner decision O3** — planned, not yet done) | Supabase **Pro** (see §3.1) | **≈ A$38.75** (US$25) |
+| Real family/student data goes live and you want managed backups, no pausing, or storage > 1 GB (**owner decision O3** — done 2 Jan 2027) | Supabase **Pro** (see §3.1) | **≈ A$38.75** (US$25) |
 | Vercel Hobby's non-commercial restriction becomes a compliance concern, or usage exceeds Hobby limits | Vercel **Pro** (see §3.2) | **≈ A$31** (US$20), **≈ A$62** with password-protected preview |
 | More than 10 private videos, or you want the Mux badge removed | Mux pay-as-you-go (includes US$20 / mo usage credit) | **≈ A$0** at small scale (a card on file is required) |
 | More than 100 emails / day | Resend Pro (50k / mo) | **≈ A$31** (US$20) |
 | Portal emails outgrow the 70-a-day app cap: active portal students go over about 30, or "Daily limit" rows show up on Admin → Emails in two separate weeks (02b Decision 1's proposed rule, **pending Q27**: Saurabh hasn't approved it yet, and it gates item 8's release only) | Resend Pro (50k / mo), then raise the app cap | **≈ A$31** (US$20) |
 | A second developer joins | Google Workspace user #2, additional Vercel seat | Varies |
 
-**Likely first upgrade:** Supabase Pro, once real family data is stored — this is already an
-owner decision (O3), just not yet executed. That takes the running cost to about **A$51.40 / mo**
-(Scenario B in §3.3).
+**First upgrade, done 2 Jan 2027:** Supabase Pro (Scenario B in §3.3).
 
 ---
 
@@ -183,7 +178,7 @@ owner decision (O3), just not yet executed. That takes the running cost to about
 | Domain (`.com.au`, registered at Squarespace) | AJ Classes (registrant ABN) | Technical contact | Eligibility is tied to the registrant's ABN |
 | Google Workspace | AJ Classes (owner is super admin) | None needed, or a delegated admin later | Keep recovery details on the owner's phone |
 | Vercel | AJ Classes | Invited member | Confirm plan tier (see §2 flag) |
-| Supabase | AJ Classes | Invited member (**Developer** role) | Currently Free tier; move to Pro per O3 before real family data |
+| Supabase | AJ Classes | Invited member (**Developer** role) | Pro since 2 Jan 2027 (O3) |
 | Zoho CRM (Free) + Zoho Invoice | AJ Classes (created by the owner, 23 Oct 2026) | API credentials only (self client); no seat needed for the developer | See [leads-and-crm.md §4](requirements/release-2/leads-and-crm.md) |
 | GitHub | AJ Classes organisation (free) | Member / repo admin | Code IP assignment belongs in the consulting agreement |
 | Resend, Cloudflare (Turnstile only), Mux | AJ Classes | Invited member | |

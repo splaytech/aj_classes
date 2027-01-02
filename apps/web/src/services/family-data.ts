@@ -4,6 +4,7 @@
 import type { FamilyStatus } from '@/constants';
 
 import type {
+  AssignmentFile,
   DayOfWeek,
   Delivery,
   FamilyAssignment,
@@ -29,6 +30,7 @@ export type FamilyAssignmentRow = {
   mark: number | null;
   comment: string;
   is_past_class: boolean;
+  is_file_handin: boolean;
 };
 
 export type FamilyTimetableRow = {
@@ -46,10 +48,18 @@ export type FamilyTimetableRow = {
   ends_on: string | null;
 };
 
+/** A file in the view's JSON: whose it is comes from where it's listed. */
+type FamilyFileJson = Omit<AssignmentFile, 'studentId'>;
+
 /** JSON from student_assignment / parent_child_assignment (keys already camelCase). */
-export type FamilyAssignmentJson = Omit<FamilyAssignmentView, 'questions' | 'mark'> & {
+export type FamilyAssignmentJson = Omit<
+  FamilyAssignmentView,
+  'questions' | 'mark' | 'attachments' | 'files'
+> & {
   mark: number | string | null;
   questions: (Omit<FamilyQuestion, 'awardedMarks'> & { awardedMarks: number | string | null })[];
+  attachments: FamilyFileJson[];
+  files: FamilyFileJson[];
 };
 
 function toNumberOrNull(value: number | string | null): number | null {
@@ -65,6 +75,7 @@ export function toFamilyAssignment(row: FamilyAssignmentRow): FamilyAssignment {
     dueOn: row.due_on,
     publishedAt: row.published_at,
     questionCount: row.question_count,
+    isFileHandin: row.is_file_handin,
     answeredCount: row.answered_count,
     totalMarks: row.total_marks,
     status: row.status,
@@ -85,6 +96,8 @@ export function toFamilyAssignmentView(json: FamilyAssignmentJson): FamilyAssign
       ...question,
       awardedMarks: toNumberOrNull(question.awardedMarks),
     })),
+    attachments: json.attachments.map((file) => ({ ...file, studentId: null })),
+    files: json.files.map((file) => ({ ...file, studentId: json.studentId })),
   };
 }
 

@@ -34,6 +34,7 @@ function submission(questions: Question[]): Submission {
       classId: 'c1',
       className: 'Maths',
       totalMarks: 4,
+      isFileHandin: false,
       questions,
     },
     student: { id: 's1', fullName: 'Aarav Demo', yearLevel: 8, isActive: true },
@@ -47,6 +48,7 @@ function submission(questions: Question[]): Submission {
       submittedAt: '2026-10-26T01:00:00Z',
       returnedAt: null,
     },
+    files: [],
     answers: questions.map((item) => ({
       questionId: item.id,
       selectedOption: item.kind === 'multiple_choice' ? 1 : null,
@@ -98,6 +100,7 @@ describe('marking page: feedback on multiple-choice answers (item 7 AC-7.4)', ()
         [{ questionId: 'q1', feedback: 'Check six sevens.' }],
         '',
         false,
+        undefined, // no overall mark: only a file hand-in has one
       ),
     );
   });
@@ -122,6 +125,7 @@ describe('marking page: feedback on multiple-choice answers (item 7 AC-7.4)', ()
         ],
         '',
         false,
+        undefined, // no overall mark: only a file hand-in has one
       ),
     );
   });
