@@ -121,7 +121,8 @@ approved (Q7 / B17); B1 done first, or released together at the same SHA.
 ## 7b. Homework file uploads (pending-requirements item 2, ADR-0003)
 
 Release steps for Saurabh (04-plan §6.2). Preconditions: Q3 (B3) = yes, so the project is on
-Supabase Pro; the item 2 Privacy sentence approved (Q7 / B17); T2.15 done and the release SHA
+Supabase Pro; the item 2 Privacy sentence approved
+(approved by Saurabh as written, 2 Jan 2027); T2.15 done and the release SHA
 named. Next to §7a because the two items share the release discipline (deploy and merge the same
 SHA).
 
