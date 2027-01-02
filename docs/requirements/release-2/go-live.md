@@ -118,6 +118,20 @@ approved (Q7 / B17); B1 done first, or released together at the same SHA.
 - [ ] Dashboard → Project Settings → API → Exposed schemas is still only `public` and `graphql_public` (never `net`).
 - [ ] AC-3.11 test-family check (same README section): both emails arrive within 5 minutes; Admin → Emails is empty; delete the test class.
 
+## 7b. Homework file uploads (pending-requirements item 2, ADR-0003)
+
+Release steps for Saurabh (04-plan §6.2). Preconditions: Q3 (B3) = yes, so the project is on
+Supabase Pro; the item 2 Privacy sentence approved (Q7 / B17); T2.15 done and the release SHA
+named. Next to §7a because the two items share the release discipline (deploy and merge the same
+SHA).
+
+- [ ] **Release order: database and function before the web app.** From `release/homework-file-uploads` at the item 2 `develop` merge SHA, run `supabase/scripts/deploy.sh` first. It applies the `assignment_files` migration and deploys the `assignment-files` function. Only then merge that branch into `main`. The new web app deletes assignments through that function and reads the new columns, so a web release without them breaks the assignment pages (review-5 item 2).
+- [ ] Keep the Pro **spend cap on** (Dashboard → Organization → Billing), so stored files can't run up the bill (Security item 2, S4).
+- [ ] After deploy, with a test class and a test student only: upload a file, then in a private window open its Download link and check the response headers (DevTools → Network) show `Content-Disposition: attachment` and a short or zero `Cache-Control`, not `max-age=3600` (Security item 2, S6). Delete the test assignment through the app afterwards.
+- [ ] After deploy, check the function's CORS. In a terminal: `curl -si -X OPTIONS -H 'Origin: https://evil.example' <project URL>/functions/v1/assignment-files`. The response must have **no** `Access-Control-Allow-Origin` header. Run it again with `Origin: https://ajclasses.com.au`; that one must echo the origin. Locally the gateway answers `*` for every function, so this can only be checked hosted (TSR item 2, ruling R2).
+- [ ] Phone check (04-plan §6.2 step 5): the picker offers the camera and the photo library; an iPhone photo uploads; Hand in works.
+- [ ] **Weekly, from release:** Dashboard → Storage → usage (or Reports → Storage). Note the `assignment-files` total; look into any jump bigger than the week's hand-ins explain (left-over uploads aren't capped until the orphan sweep exists; Security item 2, S4 and R2).
+
 ## 7c. Public CSP (pending-requirements item 5, ADR-0005)
 
 Release steps for Saurabh, then the team (03b §5.8). No migration or function.

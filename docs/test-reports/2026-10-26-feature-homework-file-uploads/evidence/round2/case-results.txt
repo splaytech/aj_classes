@@ -1,0 +1,123 @@
+E-01 PASS URL http://127.0.0.1:55321; key matches; E2E .env all local; supabase.co 0; no secret names in shell; project-ref file 20 B (no banned command run)
+E-02 PASS mailpit + localhost SITE_URL; RESEND unset; objects 0, files 0, results on UPLOAD/FRACQ/TABLES 0, due +5; snapshot (profiles 6, guardians 2, enrolments 7, assignments 9, results 5, answers 6, posts 1, outbox 2; cron t/t)
+E-03 PASS .env.deploy ignored (0), never opened
+E-04 PASS feature/homework-file-uploads; not in develop; 0 remote branches; migration last; descends from 2cf8598, 2613ec1, 53a08e7, a318c40, 4817dc7; HEAD 5dbb72c
+E-05 PASS exit 0; format clean; lint 0; typecheck clean; prod build OK (0 hosted refs in JS); pnpm test 55 files / 476 tests; db:test 14 files / 612 tests PASS; test:functions 209 ok, 0 NOT OK (assignment-files 40); errors.imageTooLarge count 2
+E-06 PASS 40 ok, 0 NOT OK, exit 0; parallel 6 of 6 past the soft cap; objects 0; test-files assignments 0; UPLOAD result empty
+E-07 PASS bundle check "done"; SB=dist-DvjAMUvs.js MUI=portal-AtbUrLmY.js
+E-08 PASS [TBC 0; +TODO 0; 13 test files present, each next to its source
+E-09 PASS templates/vercel.json/serve.railway.json unchanged; config.toml only the assignment-files block (4 lines); deploy.sh only the FUNCTIONS line
+E-10 PASS bash -n 0; sandbox .env.deploy absent; fakes resolve; dry run exit 0; step 5/6 "account-admin leads notifications assignment-files"; secret matches 0; calls.log absent; sandbox removed
+E-11 PASS bucket f|10485760|5; policies DELETE/INSERT/SELECT {authenticated}, no UPDATE, no anon; anon execute false ×6; authenticated true except assignment_storage_objects; table insert f, anon select f
+E-122 PASS script failed-list checks ok (200, {0, -1}, row deleted); edge log "assignment-files: objects left -1 99f6455c-… unknown 42501"; 0 path matches; service_role grant t; bucket 0
+E-12 PASS isla student active, islap parent active (guardian of Isla), tutor2 tutor active, leo student invited; Leo's invited token saved; 0 console errors on each join and the admin pages
+E-13 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-14 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-15 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-16 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-17 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-18 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-19 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-20 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-21 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-22 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-24 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-25 PASS all checks ok (p3a.log, 239 checks across E-13–E-25; matrix as round 1)
+E-23 PASS deactivated in the UI (0 console errors); with the saved token: view 403 not_student; FA/A1 get+sign 400; upload "403"; register/remove/submit 403 not_student; objects 6, rows 5, in_progress; reactivated, student@ signs in, active
+E-26 PASS submitted (no auto-return), outbox 0, SUB read matrix (p3b.log)
+E-27 PASS every lock after hand-in holds; ISL adds+removes her own (p3b.log)
+E-28 PASS returned 18.0 by tutor; reads as SUB; locks hold; cron t (p3b.log)
+E-29 PASS invalid_status ×6; Isla in_progress; FI hidden from TUT/AD2/IPA (p3b.log)
+E-30 PASS reset_work UPLOAD objects=0 rows=0; D1, E1 removed (RPC 200 + del); bucket 0; files 0
+E-31 PASS dialog texts exact; 0/1001 refused; abc can't be typed; 20 saves; draft note, no Questions editor, staff empty text; DB true|20|draft; 0 console errors
+E-32 PASS draft switch off/on; RATIO no switch; API RATIO flag → file_handin_has_questions; question on a file hand-in (app columns) → file_handin_has_no_questions; RATIO false|2; published: switch disabled + locked hint; API → assignment_published
+E-33 PASS sizes 1 KB / 2 KB / 1 KB; HTML name literal, 0 img, 0 dialogs; Remove dialog text; Cancel keeps; confirm removes; 5 attachments; 6th refused, 0 POSTs; 0 console errors
+E-34 PASS publish text exact; published; remove + add on published work
+E-35 PASS student + parent download worksheet.pdf on paper and online (name, bytes, URL unchanged); no Remove/inputs; removed again; 0 console errors
+E-36 PASS "No files attached" on FRACP, WORD, PATT for student and parent; 0 console errors
+E-37 PASS admin adds/removes; tutor2 sees no T2 data and no list entry; 0 console errors
+E-38 PASS T2/UPLOAD "Upload your work" + Start; after an API file Continue; paper chip + Open; online not started: Start, no answered chip (in-progress only, as on develop); T2 deleted via the UI (function 200); 0 console errors
+E-39 PASS (re-run with an in-page MutationObserver: the first run's 50 ms poll missed the short states) states Getting ready… → Uploading… → Uploaded; Download + Remove; 1 KB; 1 POST + 1 register; DB in_progress; 0 console errors
+E-40 PASS (R1) forced abort: "We couldn't reach the server…" + Try again; nothing stored; Try again → rows 1/objects 1; only console line is Chromium's ERR_FAILED for the forced abort; 0 app console.error, 0 pageerror
+E-41 PASS (R1) forced 500 on register: error + Try again; object removed (0/0); no unfinished row; Try again → 1/1; only console line is the forced 500's "Failed to load resource"; 0 app errors
+E-42 PASS BUG-11 FIXED: PDF, typed DOCX, empty-type DOCX (type '' confirmed) → application/vnd…wordprocessingml.document .docx, JPEG; PNG→scan.jpg, WebP→photo.jpg; 0 console errors. Repro script: empty-type .docx and .pdf both "Uploaded", stored DOCX/PDF, 0 console errors. (First run's FAIL was the checker reading a 5-character path suffix)
+E-43 PASS all refused types with the exact messages; HEIC + empty-type .HEIC heicUnsupported; broken.jpg photoUnreadable; 0 POSTs; no result row; 0 console errors
+E-44 PASS 10 MB+1 and 11 MB DOCX "This file is over 10 MB.", 0 POSTs; exactly 10 MB stored; 0 console errors
+E-45 PASS 7 at once: 5 sequential uploads, 6th/7th tooMany; with an unfinished: 4 + 5th refused; 0 console errors
+E-46 PASS third file "Files can add up to 20 MB in total.", 0 POSTs; exactly 20 MB allowed; 0 console errors
+E-47 PASS empty.pdf "This file is empty. Check it opens, then add it again.", 0 POSTs, nothing stored
+E-48 PASS 415 html, 415 svg, 413 11 MB, 2 MB+1 image file_too_large, 2 MB OK, files_too_large, <p1> unfinished then removed (1), 6th "403"
+E-49 PASS BUG-10 FIXED: "Aarav’s working – Q1 ✓.pdf" downloads under exactly that name (download= encoded once; Content-Disposition filename*=UTF-8''Aarav%E2%80%99s%20working…); HTML name literal on 3 pages + dialog; 200-char long name; 360 px overflow 0; 0 console errors on all legs
+E-50 PASS unfinished row (Remove only), hidden from parent/tutor, removed; 0 console errors
+E-51 PASS paper: no input, no Add files, Attachments, paper note; 0 console errors
+E-52 PASS online with a file: submitted, read-only, tutor sees it; 0 console errors
+E-53 PASS all-MCQ with a file: auto-returned, outbox 0, read-only, tutor + parent see it; 0 console errors
+E-54 PASS accept exact, no capture, multiple; LABEL tabindex=0 role=button, Tab-reachable, Enter and Space open the chooser; accessible names; 0 console errors
+E-108 PASS (a) notFound text after the object vanished; (b) notAllowed after an API hand-in, object stays; 0 console errors
+E-113 PASS unsafeName for RLO and backslash names, student and tutor; 0 POSTs; 0 console errors
+E-116 PASS cacheControl max-age=0 on all 3 app uploads; no max-age=3600 on the download; 0 console errors
+E-118 PASS empty.pdf/empty.jpg empty message, 0 POSTs; API :0 → file_empty; cleaned
+E-55 PASS [ASSUMPTION] synthetic: photo-1 4,935,218 → 478,171 B 2000×1500; photo-2 5,451,223 → 550,866 B 2000×1500; photo-3 4,933,818 → 482,624 B 1500×2000; JPEG, no Exif; 3-photo total 1,511,661 B; 0 console errors
+E-56 PASS original Exif + GPS pointer; stored no Exif / no APP1
+E-57 PASS photo-rotated stored 1500×2000 upright
+E-58 PASS small 1200×900; scan.png → 2000×1500 JPEG; WebP → JPEG; noise 1,362,828 / 1,740,432 B; all JPEG, no Exif, ≤ 2 MB
+E-59 PASS [ASSUMPTION] synthetic (no real photos supplied): photo-1, photo-2, photo-rotated ≤ 2 MB, Exif 0, upright
+E-107 PASS clear.png → clear.jpg image/jpeg; corner and centre 255,255,255
+E-60 PASS disabled with 0 files + needsOneFile; API no_files; no result row; 0 console errors
+E-61 PASS dialog texts; Cancel → in_progress; confirm → handed-in message; submitted, submitted_at; outbox 0; still submitted after a worker run; read-only; home "Waiting for marking" + "Handed in <date>"; 0 console errors
+E-62 PASS stale tab: add → fileNotAllowed text, 0 new rows/objects; Remove → "This work has already been submitted, so answers can’t change." (S4), file stays; 0 pageerror, 0 app console.error (2 "Failed to load resource 400" lines for must-refuse requests, R1)
+E-63 PASS disabled during the throttled upload, enabled after; objects 2 = rows 2; unregistered 0; 0 console errors
+E-64 PASS double-click: one submit 200, no error, submitted; 0 console errors
+E-65 PASS "Late" on tutor list, tutor page, student and parent pages; 0 console errors; XL restored
+E-66 PASS (R1) unpublish refused "Students have already started this assignment…"; still published; T3 unpublish + re-publish; T3 deleted; only console line is the must-refuse 400, 0 app console.error
+E-67 PASS Files column Aarav 3, Isla blank, Leo blank; "Returned x of y"; 0 console errors
+E-68 PASS 3 rows Download only, downloads correct, URL unchanged, no signed URL in the DOM; Mark (out of 20) + hint; 0 console errors
+E-69 PASS 21/-1/20.5 refused inline; abc can't be typed; 0 and 18.5 saved; API 21 → mark_too_high
+E-70 PASS no mark shown before Return (student, parent, JSON)
+E-71 PASS returned 18 + "Clear working"; student/parent 18 / 20, feedback, 3 read-only files; 0 console errors
+E-79 PASS (straight after E-71) outbox parent+student pending; worker sent 2; Mailpit 1/1/0; subjects exact; no mark/feedback; links land exactly with mark + files; 0 console errors, 0 refused RPCs
+E-80 PASS returnedNote; re-save: outbox 2 sent, worker claimed 0, Mailpit 1 each; cron t
+E-72 PASS empty mark → null; "No mark" + feedback for student and parent; T4 deleted
+E-73 PASS no Mark field; Return works; API mark → no_marks; T5 deleted
+E-74 PASS Leo/Isla notSubmittedFiles, no files card, no Return, Isla's file hidden
+E-75 PASS WORD "Files handed in" + "No files handed in"; no Mark field; Score line; answers
+E-76 PASS parent in progress: attachment only, child's files hidden, JSON [] / []
+E-77 PASS parent after hand-in: read-only list (0 inputs/Remove/Add/Try again), download; after return mark + same list
+E-78 PASS paper: attachments only; online submitted: child's file read-only
+E-110 PASS (1) file hand-in and (2) online FRACQ: Hand in disabled during the upload, enabled after, objects = rows, unregistered 0; 0 console errors
+E-120 PASS in-page sampling: disabled through the removal (24 samples; DELETE back ~4067 ms), enabled after (14 samples); rows 1 = objects 1; unregistered 0; 0 app console errors
+E-123 PASS BUG-12 FIXED: student card after removing essay.docx without reload: only worksheet.pdf (Download + Remove), no essay.docx row; rows 1 = objects 1, unregistered 0; tutor Attachments card (temp T16): same, rows 1 = objects 1; 0 console errors and 0 pageerror on both legs; T16 deleted
+E-81 PASS UI delete of T6 (5 objects, outbox rows): 1 POST 200 {5, 0}; lands on the class assignments tab; objects/files/results/outbox/row 0; 0 console errors
+E-82 PASS (R2) anon 401; GET 405; bad JSON/unknown action/"x" 400; random uuid not_found; STU/PAR/ISL/IPA/TU2/AD1 not_found, objects unchanged; AD2 deletes {2}. CORS recorded only: local Kong answers "*" (hosted check is go-live §7b)
+E-83 PASS 101 objects → {101, 0}; objects 0
+E-84 PASS admin UI delete of the T9 draft: 200 {2}; row gone; 0 console errors
+E-85 PASS removed from class (admin UI): STU/PAR views refused; STU get/sign refused; PAR sign refused; upload refused; student_remove_file FX refused (not_found); del 0; TUT still sees FY, not FX; unchanged; XR restored with the saved enrolled_at; FX visible again
+E-86 PASS app sign request {"expiresIn":60}, life 60, download=own.pdf (now appended by the app, once-encoded), GET 200 attachment own.pdf, application/pdf; nosniff absent locally (recorded); student + tutor; 0 console errors
+E-87 PASS +50 s 200; +62 s 400 "exp" claim; deleted-object link 400 (404 not_found)
+E-88 PASS STU/TUT life 604800 recorded (non-bug 15); ISL refused
+E-89 PASS HTML-as-PDF served application/pdf + attachment, 0 dialogs, stays on the site; direct URL downloads; .pdf path with image/png registers (recorded for Security)
+E-90 PASS 6 of 6 past the soft cap; exactly 5 registered, 1 too_many_files; 1 unfinished shown and removed; objects 5; 0 console errors
+E-91 PASS two tabs: 5 registered; every other file has a message; after reload 5/5, 0 unfinished; 0 pageerror (one must-refuse 400 line, R1)
+E-92 PASS tutor + admin parallel: rows 5; refusals too_many_files; T10 deleted
+E-93 PASS 5 race trials: submitted, no file after submitted_at, late registers already_submitted (leftover unregistered recorded, non-bug 3); XA–XD restored afterwards (profiles 6, guardians 2)
+E-111 PASS refused callers left objects unchanged; serviceClient() after the if (!deleted.data) check; ADR-0003 "the list runs after a successful delete"
+E-114 PASS answers.exe→answers.pdf, report→report.pdf, scan.pdf(png)→scan.png, essay.pdf(docx)→essay.docx in suggestedFilename, download= and Content-Disposition, student and tutor; 0 console errors
+E-115 PASS 0 path matches in the edge logs since E-81; only console.error (leftover line index.ts:58, "assignment-files failed" index.ts:91); no console.log
+E-117 PASS after XR: student_remove_file FX not_found; del UX 200/0; unchanged; after restore both UI removals work; 0 console errors
+E-121 PASS "Chapter 3.2 notes.docx" and "report.pdf" in all three places; 0 console errors
+E-112 PASS (run after E-85, before the XA–XD restore; independent) 8 unsafe names invalid_input; 2 allowed names OK; staff RLO invalid_input; cleaned
+E-94 PASS 66 captures (11 screens × 360/375/1280 × light/dark): overflow 0, 1 h1, 0 console errors, controls in the viewport on every one; 33 dark captures rgb(11, 18, 32); screenshots in evidence/round2 (S2)
+E-95 PASS 14 sitemap URLs × 375/1280 = 28 loads all clean (200, overflow 0, 1 h1, robots 0, 0 console errors) with the accepted Vercel Analytics stand-in
+E-96 PASS 404 page: 1 robots meta, status 404; /subscribed 1
+E-97 PASS uploaded-work sentences 1 and 1; item 3 sentences present; privacy.test 7 passed (S3)
+E-98 PASS portal pages 200 with CSP, X-Robots-Tag noindex, nofollow, Cache-Control no-store; connect-src has the hosted Supabase origin; form-action 'self'
+E-119 PASS new sentences 1, 1, 1; old "photos or PDFs of their work" 0; privacy.test passes
+E-99 PASS paper mock returned in the UI: outbox 2 pending → worker sent 2; Mailpit 1/1/0/0; subjects exact; no 42 / feedback; 0 console errors
+E-100 PASS signed-out links → /portal/login?next= → exact pages with title + mark; wrong roles no data; 0 console errors; X2 restored, cron t
+E-101 PASS strict wrong-role legs ×4: access message, 0 refused RPCs, 0 Storage calls, 0 console errors; right roles ×2: all 2xx, 0 console errors
+E-102 PASS student WORD/PATT/FRACP; FRACQ answer kept, home chip "1 of 5 answered"; parent PATT/PERS; tutor paper marking (Isla 30, reset); online page; online and paper publish texts and deletes via the function; 0 console errors
+E-103 PASS 5 roles land on their homes and survive reload; inactive refused, no session; 0 console errors
+E-109 PASS (all 3 legs) file hand-in, online draft, paper draft delete dialog text exact
+E-104 PASS E2E @ 488dde1: 9 passed (1.9 min); hygiene posts/enquiries/profiles e2e-% 0, e2e-item2 assignments 0
+E-105 PASS db:test 14 files / 612 tests PASS; pnpm test:functions 209 ok, 0 NOT OK; bucket 0; cron t; service_role grant t
+E-106 PASS snapshot-end equals snapshot-start (no diff); objects 0; files 0; UPLOAD due +5; maths enrolments 3; git status: only the uncommitted TSR, bugs and evidence

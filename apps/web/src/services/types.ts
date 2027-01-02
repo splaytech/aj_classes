@@ -367,6 +367,8 @@ export type AssignmentSummary = {
   holdResults: boolean;
   /** Online work has questions; paper homework has none (R3b D6). */
   questionCount: number;
+  /** Online work with no questions: the student hands in files (ADR-0002). */
+  isFileHandin: boolean;
   /** Sum of the question marks, or maxMark for paper homework; null: feedback only. */
   totalMarks: number | null;
   /** Ids of students currently in the class. */
@@ -374,6 +376,23 @@ export type AssignmentSummary = {
   /** Status per student who has a result row. */
   statuses: { studentId: string; status: ResultStatus }[];
 };
+
+/** A file on an assignment (ADR-0003). studentId null: a tutor attachment. */
+export type AssignmentFile = {
+  id: string;
+  path: string;
+  name: string;
+  size: number;
+  mimeType: string;
+  createdAt: string;
+  studentId: string | null;
+};
+
+/** A student's own upload that never got registered (tab closed mid-way); shown with Remove. */
+export type UnfinishedUpload = { path: string; size: number; createdAt: string };
+
+/** A file ready to upload: photos already shrunk and re-encoded as JPEG. */
+export type PreparedFile = { blob: Blob; name: string; type: string };
 
 export type AssignmentResult = {
   studentId: string;
@@ -390,6 +409,10 @@ export type AssignmentDetail = AssignmentSummary & {
   students: StudentSummary[];
   results: AssignmentResult[];
   questions: Question[];
+  /** The tutor's files on the assignment (AC-2.1). */
+  attachments: AssignmentFile[];
+  /** Students' files; the database lists them only once handed in (AC-2.7). */
+  studentFiles: AssignmentFile[];
 };
 
 /** One question of an online assignment (R3b FT1). Options are numbered from 0. */
@@ -421,10 +444,12 @@ export type Submission = {
   assignment: Pick<
     AssignmentSummary,
     'id' | 'title' | 'dueOn' | 'classId' | 'className' | 'totalMarks'
-  > & { questions: Question[] };
+  > & { questions: Question[]; isFileHandin: boolean };
   student: StudentSummary;
   result: AssignmentResult | null;
   answers: SubmissionAnswer[];
+  /** The student's files; listed by the database only once handed in (AC-2.7). */
+  files: AssignmentFile[];
 };
 
 /** The tutor's mark and feedback on one answer. Multiple choice omits `awardedMarks`: it keeps
@@ -438,6 +463,8 @@ export type AssignmentInput = {
   instructions: string;
   dueOn: string | null;
   maxMark: number | null;
+  /** Can be set on a draft with no questions only; locked once published (ADR-0002). */
+  isFileHandin: boolean;
 };
 
 export type ResultInput = {
@@ -503,7 +530,8 @@ export type FamilyAssignment = {
   subject: string;
   dueOn: string | null;
   publishedAt: string | null;
-  questionCount: number; // 0: paper homework
+  questionCount: number; // 0: paper homework or a file hand-in
+  isFileHandin: boolean;
   /** Questions answered so far; null for parents (draft work stays private, FP2). */
   answeredCount: number | null;
   totalMarks: number | null;
@@ -549,7 +577,19 @@ export type FamilyAssignmentView = Pick<
   | 'mark'
   | 'comment'
   | 'isPastClass'
-> & { instructions: string; questions: FamilyQuestion[] };
+> & {
+  instructions: string;
+  questions: FamilyQuestion[];
+  isFileHandin: boolean;
+  /** The student the work belongs to (the signed-in student, or the parent's child). */
+  studentId: string;
+  /** The tutor's files (AC-2.1). */
+  attachments: AssignmentFile[];
+  /** The student's files; for a parent only once handed in (AC-2.7, AC-2.10). */
+  files: AssignmentFile[];
+  /** The student's own uploads that never got registered; never shown to parents. */
+  unfinishedUploads: UnfinishedUpload[];
+};
 
 export type ChildAccountStatus = 'none' | 'invited' | 'active' | 'deactivated';
 

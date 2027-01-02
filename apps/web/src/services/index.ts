@@ -61,6 +61,14 @@ export {
   setAssignmentPublished,
   setHoldResults,
 } from './assignments.service';
+export {
+  addAttachment,
+  addMyWorkFile,
+  getFileDownloadUrl,
+  removeAttachment,
+  removeMyUnfinishedUpload,
+  removeMyWorkFile,
+} from './assignment-files.service';
 export { deleteQuestion, moveQuestion, saveQuestion } from './questions.service';
 export {
   addMockComponent,
@@ -191,6 +199,9 @@ export type {
   AccessState,
   AnswerMark,
   AssignmentDetail,
+  AssignmentFile,
+  PreparedFile,
+  UnfinishedUpload,
   AssignmentInput,
   AssignmentResult,
   AssignmentSummary,

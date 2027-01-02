@@ -338,18 +338,18 @@ function `notifications` (03 §3.4). All email goes to the local Mailpit
 Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge function
 `assignment-files` (03 §2.5). Uploads use local Storage only.
 
-- [ ] **T2.0 Branch and migration file.** `git checkout develop && git pull --ff-only && git checkout -b feature/homework-file-uploads && supabase migration new assignment_files`.
+- [x] **T2.0 Branch and migration file.** `git checkout develop && git pull --ff-only && git checkout -b feature/homework-file-uploads && supabase migration new assignment_files`.
   Then `ls supabase/migrations | tail -2`: if the new file isn't last (UTC stamp earlier than
   `20261025110100`, item 3's posts migration), `git mv` it to one minute after the newest file on `develop` (e.g.
   `20261025110200_assignment_files.sql`) and `pnpm db:reset` (§2 rule 3).
-- [ ] **T2.1 The flag (DB).** Files: 03 §2.1 #1 migration steps 1–3 only (flag, flag guards,
+- [x] **T2.1 The flag (DB).** Files: 03 §2.1 #1 migration steps 1–3 only (flag, flag guards,
   `is_online_assignment`) with their step 12 grants (keep 03 §2.2's step order in the file;
   steps 4–11 slot in at T2.2); #2 `assignment_files.test.sql` (first cases); #8 `seed.sql` (the
   file hand-in assignment). Tests: AC-2.2 (flag on insert, draft toggle, locked when published,
   questions guards), AC-2.8 (staff Submitted/Marked on a file hand-in → `invalid_status`). The
   family functions are untouched here, so the full pgTAP suite stays green. Run:
   `pnpm db:reset && pnpm db:test`.
-- [ ] **T2.2 Table, bucket, storage policies, RPCs, submit rule and family functions (DB).**
+- [x] **T2.2 Table, bucket, storage policies, RPCs, submit rule and family functions (DB).**
   Files: #1 steps 4–11 in order (steps 10 `student_submit` and 11 `assignment_view` both read the
   step 4 table) + remaining step 12 grants; #2 more cases; #17 `database.types.ts`. Tests: AC-2.1
   (5 attachments, 6th `too_many_files`, tutor 2 `not_found`), AC-2.3 (first register → in
@@ -360,7 +360,7 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   6th upload refused. **Regression:** `family_portal.test.sql` and every other pgTAP file stay
   green (the family functions are dropped and recreated). Run:
   `pnpm db:reset && pnpm db:test && pnpm db:types`.
-- [ ] **T2.3 File hand-in in the web app.** Files: #12 `assignments.service.ts` (columns, mapping,
+- [x] **T2.3 File hand-in in the web app.** Files: #12 `assignments.service.ts` (columns, mapping,
   save), #14 `family-data.ts` (`is_file_handin`), #15 `types.ts`, #20–21 `lib/assignments.ts` +
   test (`assignmentKind`, `acceptsStudentWork`), #30 `AssignmentDialog.tsx`, #32
   `assignment-detail.tsx` (kind, no question editor, submissions table), #34 `student-home.tsx`,
@@ -369,48 +369,48 @@ Design: 03 §2 (48 files). Migration created in T2.0 (name per §2 rule 3), edge
   File hand-in draft, switch locked once published (AC-2.2); student home shows "Upload your
   work"; existing student and parent assignment pages still load. Run:
   `pnpm --filter web exec vitest run src/lib/assignments.test.ts && pnpm typecheck`.
-- [ ] **T2.4 File checks and photo compression.** Files: #22–23 `lib/work-files.ts` + test, #24–25
+- [x] **T2.4 File checks and photo compression.** Files: #22–23 `lib/work-files.ts` + test, #24–25
   `lib/photo.ts` (`fitWithin`, `prepareWorkPhoto`, `canvasToBlob` quality) + `photo.test.ts`, #37
   `WORK_FILE_LIMITS`, #38–39 `files.constants.ts` + export, #40 `error.constants.ts`, #18–19
   `auth-errors.ts` + test. Tests: `work-files.test.ts` (AC-2.4 types, empty-type `.docx`, 6th file,
   sizes, total), `photo.test.ts` (AC-2.5 `fitWithin`), `auth-errors.test.ts` (each new key). Run:
   `pnpm --filter web exec vitest run src/lib/work-files.test.ts src/lib/photo.test.ts src/services/auth-errors.test.ts`.
-- [ ] **T2.5 Tutor attachments, end to end.** Files: #11 `assignment-files.service.ts` (map the
+- [x] **T2.5 Tutor attachments, end to end.** Files: #11 `assignment-files.service.ts` (map the
   storage error body's `statusCode`, not the HTTP status), #16 `services/index.ts`, #26–27
   `FilesCard.tsx` + test, #29 `components/portal/index.ts`, #32 attachments card, #12
   `assignments.service.ts` (`getAssignment` loads files). Tests: `FilesCard.test.tsx` (upload states and Try again AC-2.3, refusals
   AC-2.4, HTML file name as text AC-2.12, empty text AC-2.13, `accept` set and no `capture`
   AC-2.15). Visible: tutor attaches a PDF; student downloads it once published (AC-2.1). Run:
   `pnpm --filter web exec vitest run src/components/portal/FilesCard.test.tsx`.
-- [ ] **T2.6 Student hand-in.** Files: #28 `FileHandInForm.tsx`, #35 `student-assignment.tsx`,
+- [x] **T2.6 Student hand-in.** Files: #28 `FileHandInForm.tsx`, #35 `student-assignment.tsx`,
   #14 view keys (`isFileHandin`, `studentId`, `attachments`, `files`, `unfinishedUploads`).
   Browser: upload on file hand-in and online work, none on paper (AC-2.3); Hand in needs 1 file
   and confirms (AC-2.6); "No files attached" (AC-2.13). Run: `pnpm typecheck && pnpm test`.
-- [ ] **T2.7 Tutor marking.** Files: #31 `SubmissionsTable.tsx` (Files column), #33
+- [x] **T2.7 Tutor marking.** Files: #31 `SubmissionsTable.tsx` (Files column), #33
   `submission.tsx` (file list, optional overall mark, score line), #13 `submissions.service.ts`
   (`overallMark`, `files`). Browser (AC-2.9): file count; Download; mark field only when a max
   exists; Return works without a mark and the student then sees no mark; online return
   unchanged; "No files handed in" on a submitted online assignment with none (AC-2.13). Run:
   `pnpm typecheck && pnpm test`.
-- [ ] **T2.8 Parent view.** File: #36 `parent-child-assignment.tsx`. Browser (AC-2.10): files
+- [x] **T2.8 Parent view.** File: #36 `parent-child-assignment.tsx`. Browser (AC-2.10): files
   after submit, read only, no Remove; none before. Run: `pnpm typecheck && pnpm test`.
-- [ ] **T2.9 Delete through the edge function.** Files: #3 `functions/assignment-files/index.ts`,
+- [x] **T2.9 Delete through the edge function.** Files: #3 `functions/assignment-files/index.ts`,
   #4 `_shared/auth.ts` (`requireSignedIn`), #5 `config.toml`, #12 `deleteAssignment` →
   `callEdgeFunction`, #7 `deploy.sh` (append only `assignment-files`). Browser: delete an
   assignment with files; it's gone and the delete flow looks unchanged. Run: `bash -n supabase/scripts/deploy.sh && pnpm typecheck`.
-- [ ] **T2.10 Real Storage API script.** Files: #6 `test-assignment-files.mjs`, #10 `/package.json`
+- [x] **T2.10 Real Storage API script.** Files: #6 `test-assignment-files.mjs`, #10 `/package.json`
   (`test:functions` appends it), #9 `supabase/README.md`. Tests: AC-2.4 (`text/html` → body
   `"415"`, 11 MB PDF → `"413"`, HTTP 400), AC-2.11 (no public URL; signed URL `exp - iat = 60`),
   AC-2.12 (`Content-Disposition: attachment`), AC-2.14 (prefix delete incl. an orphan; tutor 2
   `not_found`), carry-over 3 (sequential 6th → `"403"`; 6 parallel → at most 5 register, extras in
   `unfinishedUploads`). Run: `pnpm test:functions`.
-- [ ] **T2.11 Item 3 cross-check** (under the 1 → 2 → 3 swap this moves into T3.1 and is skipped here). Add the "file hand-in return queues student + parents" case to
+- [x] **T2.11 Item 3 cross-check** (done in `540eac5`: item 3 merged first, so no swap; the brief moved it into this build) (under the 1 → 2 → 3 swap this moves into T3.1 and is skipped here). Add the "file hand-in return queues student + parents" case to
   `email_outbox.test.sql` (03 §3.10 AC-3.1, "if item 2 is in"). Run: `pnpm db:test`.
-- [ ] **T2.12 Privacy sentence and docs.** Files: #43 `PRIVACY` (the 03 §2.8 sentence only;
+- [x] **T2.12 Privacy sentence and docs.** Files: #43 `PRIVACY` (the 03 §2.8 sentence only;
   `[TBC: B17]` is a docs marker, never a literal or TODO in the constant; approval is Q7 / §6.2),
   #48 `privacy.test.tsx`, #44 `arch.md`, #45 `r3b/design.md` D6, #46 `budget.md`, #47
   `release-3/PRP.md` ("built, pending release"). Run: `pnpm --filter web exec vitest run src/routes/privacy.test.tsx && pnpm format:check`.
-- [ ] **T2.13 Full check and manual passes.** Run:
+- [x] **T2.13 Full check and manual passes.** Run:
   `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && VITE_APP_ENV=production pnpm build && pnpm db:test && pnpm test:functions`,
   plus the item 1 bundle check (AC-2.16). Manual: 3 real 12 MP phone photos uploaded, stored
   sizes from Studio recorded (each ≤ 2 MB, AC-2.5); Chrome device mode 360 px; `.heic` in Chrome
