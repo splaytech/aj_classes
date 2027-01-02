@@ -13,6 +13,11 @@ export type MockAnnouncement = {
   opensAt: string | null;
 };
 
+/** True while at least one test can be taken. */
+export function isMockTestLive(notices: MockNotice[], now: Date): boolean {
+  return notices.some((notice) => new Date(notice.opensAt) <= now);
+}
+
 export function describeMockNotices(notices: MockNotice[], now: Date): MockAnnouncement | null {
   const [soonest] = notices
     .map((notice) => notice.opensAt)

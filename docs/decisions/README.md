@@ -19,3 +19,4 @@ Status is Proposed, Accepted or Superseded (link the replacement). Same format a
 | [0010](0010-own-invite-token-with-supabase-sign-in-hop.md) | Invites use our own 14-day token, then a one-time Supabase sign-in hop | Accepted |
 | [0011](0011-open-sign-up-supabase-public-and-google.md) | Open sign-up uses Supabase public sign-up with Google; new accounts are a `user` role, guarded by a hook and two triggers | Proposed |
 | [0012](0012-mock-tests-own-tables-rpc-only-taker-access.md) | Mock tests get their own tables; takers reach them only through server functions | Proposed |
+| [0013](0013-nightly-homework-file-cleanup.md) | A nightly job removes homework files whose student or assignment is gone (extends 0003) | Accepted |

@@ -14,7 +14,7 @@ import {
   cleanUpAfterDelete,
   inBatches,
   removeObjects,
-} from '../functions/assignment-files/remove.ts';
+} from '../functions/_shared/remove-objects.ts';
 import { API, adminTwoStepToken, api, check, finish, signIn, sql } from './local-test-helpers.mjs';
 
 const BUCKET = 'assignment-files';

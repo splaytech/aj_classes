@@ -19,6 +19,7 @@ export const LOGO = {
 export const A11Y = {
   skipToContent: 'Skip to main content',
   mainNavigation: 'Main navigation',
+  quickLinks: 'Fees and mock tests',
   openMenu: 'Open menu',
   closeMenu: 'Close menu',
   homeLink: 'AJ Classes home',
@@ -50,6 +51,10 @@ export const NAV = {
   // FAQ and News live in the footer, not here: the bar stays at five links (2026-10-30 tidy).
   // A page, not a home-page section, so it sits outside `links`. Always shown, last (DEC-HL-2).
   careersLink: { label: CAREERS.linkLabel, href: ROUTES.careers },
+  // What most visitors come for, so always in view: a row under the logo on phones and tablets,
+  // beside the menu on desktop.
+  feesLink: { label: 'Fees', href: ROUTES.fees },
+  mockTestsLink: { label: 'Mock tests', liveTag: 'Live' },
   cta: 'Register Interest',
   // One link for everyone: the portal sends each person to their own home by role.
   signIn: 'Sign in',

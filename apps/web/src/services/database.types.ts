@@ -1474,6 +1474,7 @@ export type Database = {
       invite_token_claim: { Args: { client_ip_hash: string; hash: string }; Returns: string };
       invite_token_release: { Args: { hash: string }; Returns: undefined };
       invite_token_store: { Args: { hash: string; target: string }; Returns: string };
+      left_behind_assignment_objects: { Args: Record<PropertyKey, never>; Returns: string[] };
       mock_cancel_code: { Args: { target: string }; Returns: undefined };
       mock_close_now: { Args: { target: string }; Returns: undefined };
       mock_component_open: { Args: { target: string }; Returns: Json };

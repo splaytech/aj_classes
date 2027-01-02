@@ -23,6 +23,8 @@ import {
 } from '@/constants';
 import { trackEvent } from '@/lib/analytics';
 
+import { QuickLinks } from './QuickLinks';
+
 import styles from './Header.module.css';
 
 /** True when a link points at the page being shown (ignores a trailing slash). */
@@ -66,6 +68,8 @@ export function Header() {
           >
             {isMenuOpen ? A11Y.closeMenu : A11Y.openMenu}
           </button>
+
+          <QuickLinks onFollow={closeMenu} />
 
           <nav
             id={ELEMENT_IDS.mainNavigation}

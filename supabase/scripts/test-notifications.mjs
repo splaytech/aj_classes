@@ -8,12 +8,8 @@
 
 import { API, MAILPIT, api, check, finish, signIn, sql } from './local-test-helpers.mjs';
 import { processBatch } from '../functions/notifications/batch.ts';
-import { secretMatches } from '../functions/notifications/secret.ts';
-import {
-  LOCAL_WORKER_SECRET,
-  gateRequest,
-  isUsableConfig,
-} from '../functions/notifications/config.ts';
+import { LOCAL_WORKER_SECRET, secretMatches } from '../functions/_shared/worker-secret.ts';
+import { gateRequest, isUsableConfig } from '../functions/notifications/config.ts';
 import { isHostedProject } from '../functions/_shared/email/config.ts';
 import { escapeHtml, oneLine } from '../functions/_shared/email/html.ts';
 import { claimRows } from '../functions/notifications/claim.ts';

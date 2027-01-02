@@ -8,13 +8,16 @@
 
 .bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  min-height: var(--header-height);
 }
 
 .logoLink {
+  display: flex;
   flex-shrink: 0;
+  align-items: center;
+  min-height: var(--header-bar);
   white-space: nowrap; /* "AJ Classes" stays on one line */
   text-decoration: none;
 }
@@ -169,9 +172,14 @@
   color: var(--color-primary);
 }
 
-/* Desktop: links sit in one row, no menu button. From 1024px: below that the full menu (with
-   Sign in) doesn't fit on one line, so it folds into the menu button like on phones. */
-@media (min-width: 1024px) {
+/* Desktop: links sit in one row, no menu button. From 1200px: below that the full menu (with
+   Fees, Mock tests and Sign in) doesn't fit on one line, so it folds into the menu button like on
+   phones. */
+@media (min-width: 1200px) {
+  .bar {
+    flex-wrap: nowrap;
+  }
+
   .menuButton {
     display: none;
   }
@@ -182,7 +190,7 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: var(--space-6);
+    gap: var(--space-4);
     max-height: none;
     overflow: visible;
     padding: 0;
@@ -192,7 +200,7 @@
   .actions {
     flex-direction: row;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   /* One line each: names never wrap inside the bar. */
@@ -202,9 +210,21 @@
     white-space: nowrap;
   }
 
+  /* A smaller button and no Sign in icon, to leave room for Fees and Mock tests. */
+  .actions a:last-child {
+    padding-inline: var(--space-4);
+    font-size: var(--font-size-sm);
+  }
+
+  .signIn svg {
+    display: none;
+  }
+
+  /* The page is at most 1120px wide, so the full bar has little room to spare: re-measure at
+     1200px, with the Live tag showing, before adding or lengthening a link. */
   .links {
     flex-direction: row;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   /* Top-level links and Sign in at 15px keep the bar on one row with room to spare (DEC-HL-3).
@@ -253,19 +273,5 @@
   .hasSubLinks:focus-within .subLinks {
     visibility: visible;
     opacity: 1;
-  }
-}
-
-/* Five links plus Sign in. From 1280px there is room to space the links out evenly, so the bar
-   reads as one tidy group. Below that the normal gaps leave about 50px at 1024 (measured
-   30 Oct 2026); re-measure before adding or lengthening a link. */
-@media (min-width: 1280px) {
-  .nav,
-  .navOpen {
-    gap: var(--space-8);
-  }
-
-  .links {
-    gap: var(--space-6);
   }
 }
